@@ -81,11 +81,12 @@ export function agregarSinonimo(
     const p = partes(l);
     return p.length >= 2 && p.some((x) => firma(x) === destino);
   });
-  if (i >= 0) {
-    if (partes(lineas[i]).some((x) => firma(x) === propio)) {
+  const linea = i >= 0 ? lineas[i] : undefined;
+  if (linea !== undefined) {
+    if (partes(linea).some((x) => firma(x) === propio)) {
       return { ok: true, texto: actual ?? "", cambio: "estaba", termino, apunta };
     }
-    lineas[i] = `${lineas[i].replace(/[\s=,;]+$/, "")} = ${termino}`;
+    lineas[i] = `${linea.replace(/[\s=,;]+$/, "")} = ${termino}`;
     return { ok: true, texto: lineas.join("\n"), cambio: "sumado", termino, apunta };
   }
 

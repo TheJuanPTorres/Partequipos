@@ -33,6 +33,8 @@ const CASOS: { coleccion: CollectionSlug; nombre: "nombre" | "titulo"; oculta: b
   // Sin «Mostrar en la web»: nace en borrador.
   { coleccion: "articulos", nombre: "titulo", oculta: false },
   { coleccion: "equipos-usados", nombre: "nombre", oculta: true },
+  // Páginas: con borradores, como los artículos.
+  { coleccion: "paginas", nombre: "titulo", oculta: false },
 ];
 
 for (const { coleccion, nombre, oculta } of CASOS) {

@@ -82,6 +82,7 @@ export const ORDEN_DE_ENTRADAS = [
   "correo-formularios",
   "redirects",
   "users",
+  "registro-actividad",
   "animaciones",
   "fuentes",
   "apariencia-panel",
@@ -128,6 +129,7 @@ export const ETIQUETAS_DEL_MENU: Record<string, string> = {
   "correo-formularios": "Correo de los formularios",
   redirects: "Redirecciones",
   users: "Usuarios",
+  "registro-actividad": "Registro de actividad",
   animaciones: "Animaciones",
   fuentes: "Fuentes",
   "apariencia-panel": "Apariencia del panel",
@@ -137,6 +139,7 @@ export const ETIQUETAS_DEL_MENU: Record<string, string> = {
 export const SOLO_ADMINISTRADOR = new Set([
   "redirects",
   "users",
+  "registro-actividad",
   "animaciones",
   "fuentes",
   "apariencia-panel",

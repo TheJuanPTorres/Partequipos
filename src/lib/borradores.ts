@@ -25,7 +25,10 @@ export const MAXIMO_VERSIONES = 25;
 
 export const VERSIONES_CON_BORRADORES: NonNullable<CollectionConfig["versions"]> = {
   // Sin guardado automático: el borrador se guarda cuando el editor lo pide.
-  drafts: { autosave: false },
+  // «Programar publicación» (2026-11-28, dirección): el botón «Publicar» deja elegir fecha y hora
+  // para publicar o despublicar. Hora de 24 h y pasos de 5 min. Lo ejecuta la cola de Payload
+  // (`src/lib/publicacionProgramada.ts`), que en Vercel la dispara un cron.
+  drafts: { autosave: false, schedulePublish: { timeFormat: "HH:mm", timeIntervals: 5 } },
   maxPerDoc: MAXIMO_VERSIONES,
 };
 

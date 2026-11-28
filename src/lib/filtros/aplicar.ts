@@ -60,11 +60,19 @@ export function facetasConCuenta<T>(
     if (faceta.tipo === "lista") {
       // Etiquetas de TODO el listado: una opción elegida que hoy cuenta 0
       // sigue teniendo su nombre.
-      const etiquetas = new Map<string, string>();
+      // Si una opción se escribe de varias formas («Bogotá» y «bogota»), gana la más usada y, a
+      // igualdad, la mejor escrita (`etiquetaPreferida`), no la primera que aparezca.
+      const variantes = new Map<string, Map<string, number>>();
       for (const item of items) {
         const o = faceta.de(item);
-        if (o && !etiquetas.has(o.valor)) etiquetas.set(o.valor, o.etiqueta);
+        if (!o) continue;
+        const porEtiqueta = variantes.get(o.valor) ?? new Map<string, number>();
+        porEtiqueta.set(o.etiqueta, (porEtiqueta.get(o.etiqueta) ?? 0) + 1);
+        variantes.set(o.valor, porEtiqueta);
       }
+      const etiquetas = new Map(
+        [...variantes].map(([valor, porEtiqueta]) => [valor, etiquetaPreferida(porEtiqueta)]),
+      );
       const cuentas = new Map<string, number>();
       for (const item of base) {
         const o = faceta.de(item);
@@ -141,4 +149,29 @@ export function compararNumeros(
   const fb = typeof b !== "number" || !Number.isFinite(b);
   if (fa || fb) return fa === fb ? 0 : fa ? 1 : -1;
   return sentido === "asc" ? a - b : b - a;
+}
+
+/**
+ * La etiqueta de una opción escrita de varias formas: la más usada; a igualdad, la que lleva más
+ * tildes o eñes y después más mayúsculas («Bogotá» antes que «bogota»); y si no, la primera.
+ */
+export function etiquetaPreferida(porEtiqueta: ReadonlyMap<string, number>): string {
+  // Cada tilde o eñe se descompone en NFD en letra + marca: cuántas tiene.
+  const especiales = (t: string) => t.normalize("NFD").length - t.normalize("NFC").length;
+  const mayusculas = (t: string) => t.replace(/[^\p{Lu}]/gu, "").length;
+  let mejor = "";
+  let veces = -1;
+  for (const [etiqueta, n] of porEtiqueta) {
+    const gana =
+      n > veces ||
+      (n === veces &&
+        (especiales(etiqueta) > especiales(mejor) ||
+          (especiales(etiqueta) === especiales(mejor) &&
+            mayusculas(etiqueta) > mayusculas(mejor))));
+    if (gana) {
+      mejor = etiqueta;
+      veces = n;
+    }
+  }
+  return mejor;
 }

@@ -8,7 +8,10 @@ import { formatSlug } from "../utils/formatSlug";
  * las facetas y cómo se lee cada una en una unidad.
  *
  * Las facetas son las del listado de WordPress y de ux-9 («Categoría
- * secundaria»): marca, año, horas y toneladas. Los tramos salen del
+ * secundaria»): marca, año, horas y toneladas, y la ciudad (2026-11-28,
+ * dirección), que sale del campo «Ubicación» y solo se pinta si alguna unidad
+ * la tiene (una faceta sin opciones no sale en el panel). Sin precio: la venta
+ * es por cotización y las unidades no tienen ese dato; no se inventa. Los tramos salen del
  * inventario del preview (2026-10-13, 143 unidades disponibles): ninguno queda
  * vacío salvo el de 40 t o más, que tiene una.
  */
@@ -24,6 +27,8 @@ export type UnidadFiltrable = {
   anio?: number | null;
   horometro?: number | null;
   pesoOperativo?: number | null;
+  /** Ciudad donde está la máquina (campo «Ubicación»), texto libre del panel. */
+  ubicacion?: string | null;
   /** Fecha de publicación (ISO), la que ordena «Más recientes». */
   fechaPublicacion?: string | null;
 };
@@ -36,6 +41,17 @@ export type UnidadFiltrable = {
  */
 export function marcaDeUnidad(marca: string | null | undefined) {
   const etiqueta = marca?.trim();
+  if (!etiqueta) return null;
+  const valor = formatSlug(etiqueta);
+  return valor ? { valor, etiqueta } : null;
+}
+
+/**
+ * La ciudad como opción: el valor es el slug del texto, así «Bogotá», «bogota»
+ * y « Bogotá » caen en la misma opción. La etiqueta es el texto tal cual.
+ */
+export function ciudadDeUnidad(ubicacion: string | null | undefined) {
+  const etiqueta = ubicacion?.trim().replace(/\s+/g, " ");
   if (!etiqueta) return null;
   const valor = formatSlug(etiqueta);
   return valor ? { valor, etiqueta } : null;
@@ -106,6 +122,12 @@ const FACETAS_COMUNES: Faceta<UnidadFiltrable>[] = [
     etiqueta: "Peso operativo",
     tramos: TRAMOS_PESO,
     de: (u) => u.pesoOperativo ?? null,
+  },
+  {
+    tipo: "lista",
+    clave: "ciudad",
+    etiqueta: "Ciudad",
+    de: (u) => ciudadDeUnidad(u.ubicacion),
   },
 ];
 

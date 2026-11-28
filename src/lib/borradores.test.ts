@@ -140,7 +140,7 @@ describe("borradores: la web nunca lee uno", () => {
 describe("borradores: la configuración", () => {
   const colecciones = [Articulo, PaginaInstitucional];
 
-  it("artículos y páginas guardan versiones con borradores, sin guardado automático", () => {
+  it("artículos y páginas guardan versiones con borradores, sin guardado automático y con publicación programada", () => {
     assert.deepEqual(
       colecciones.map((c) => c.slug),
       [...COLECCIONES_CON_BORRADORES],
@@ -149,7 +149,12 @@ describe("borradores: la configuración", () => {
       const v = c.versions;
       assert.ok(v && typeof v === "object", c.slug);
       assert.equal(v.maxPerDoc, MAXIMO_VERSIONES, c.slug);
-      assert.deepEqual(v.drafts, { autosave: false }, c.slug);
+      // Programar: hora de 24 h y pasos de 5 min (`publicacionProgramada.ts`).
+      assert.deepEqual(
+        v.drafts,
+        { autosave: false, schedulePublish: { timeFormat: "HH:mm", timeIntervals: 5 } },
+        c.slug,
+      );
       assert.ok(c.hooks?.beforeOperation?.includes(nacePublicado), c.slug);
     }
   });

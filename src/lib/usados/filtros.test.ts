@@ -146,8 +146,8 @@ describe("«Más recientes» ordena por la fecha de publicación", () => {
 
 describe("ciudad (campo «Ubicación»)", () => {
   const unidades = [
-    { id: 1, marca: "Hitachi", ubicacion: "Bogotá" },
-    { id: 2, marca: "Hitachi", ubicacion: " bogota " },
+    { id: 1, marca: "Hitachi", ubicacion: " bogota " },
+    { id: 2, marca: "Hitachi", ubicacion: "Bogotá" },
     { id: 3, marca: "CASE", ubicacion: "Medellín" },
     { id: 4, marca: "CASE", ubicacion: "" },
     { id: 5, marca: "CASE", ubicacion: null },
@@ -177,10 +177,10 @@ describe("ciudad (campo «Ubicación»)", () => {
     const s = leerSeleccion({}, CATALOGO_USADOS);
     const ciudad = facetasConCuenta(unidades, CATALOGO_USADOS, s).find((f) => f.clave === "ciudad");
     assert.deepEqual(
-      ciudad?.opciones.map((o) => [o.valor, o.cuenta]),
+      ciudad?.opciones.map((o) => [o.valor, o.etiqueta, o.cuenta]),
       [
-        ["bogota", 2],
-        ["medellin", 1],
+        ["bogota", "Bogotá", 2],
+        ["medellin", "Medellín", 1],
       ],
     );
     const sinUbicacion = unidades.map((u) => ({ ...u, ubicacion: null }));

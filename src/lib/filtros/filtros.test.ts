@@ -360,3 +360,38 @@ describe("resolverListado", () => {
     });
   });
 });
+
+describe("etiquetaPreferida", () => {
+  it("gana la más usada; a igualdad, la que lleva tildes y después mayúsculas", async () => {
+    const { etiquetaPreferida } = await import("./aplicar");
+    assert.equal(
+      etiquetaPreferida(
+        new Map([
+          ["bogota", 3],
+          ["Bogotá", 1],
+        ]),
+      ),
+      "bogota",
+    );
+    assert.equal(
+      etiquetaPreferida(
+        new Map([
+          ["bogota", 1],
+          ["Bogota", 1],
+          ["Bogotá", 1],
+        ]),
+      ),
+      "Bogotá",
+    );
+    assert.equal(
+      etiquetaPreferida(
+        new Map([
+          ["liugong", 1],
+          ["LiuGong", 1],
+        ]),
+      ),
+      "LiuGong",
+    );
+    assert.equal(etiquetaPreferida(new Map([["Cali", 2]])), "Cali");
+  });
+});

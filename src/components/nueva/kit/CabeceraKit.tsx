@@ -51,7 +51,9 @@ export function CabeceraKit({
             src={fondo.url}
             alt=""
             fill
-            priority
+            // Es la imagen principal (LCP): se precarga y se pide con prioridad alta.
+            preload
+            fetchPriority="high"
             sizes="100vw"
             style={{ objectFit: "cover", objectPosition: fondo.posicion } as CSSProperties}
           />

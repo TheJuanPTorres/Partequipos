@@ -36,7 +36,7 @@ import wa from "@/components/whatsapp/botonWhatsapp.module.css";
  * nada. Server Component salvo la galería y el botón de imprimir.
  */
 
-/** Ancla del formulario de cotización: «Cotizar el equipo» y «Contáctanos» bajan aquí. */
+/** Ancla del formulario de cotización: «Cotizar este equipo» y «Contáctanos» bajan aquí. */
 export const ANCLA_COTIZAR = "cotizar";
 
 export type Miga = { nombre: string; path: string };
@@ -206,7 +206,7 @@ export function FichaProducto({
               formulario={formulario}
             >
               <IconCirclePlus aria-hidden="true" stroke={1.75} />
-              Cotizar el equipo
+              Cotizar este equipo
             </BotonFormulario>
             {experto ? (
               <a

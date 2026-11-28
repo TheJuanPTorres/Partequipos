@@ -155,6 +155,8 @@ export async function PaginaFichaNueva({
     boton: texto(global.contactoBoton),
     marca: marca.nombre,
     equipo: { id: equipo.id, nombre: equipo.nombre },
+    // «Cotizar este equipo»: la máquina ya escrita en el mensaje (la persona sigue desde ahí).
+    mensajeInicial: `Quiero cotizar ${articulo} ${equipo.nombre}. `,
     formulario: {
       titulo: `Cotización: ${equipo.nombre}`,
       conCiudad: true,

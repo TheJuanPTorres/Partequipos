@@ -68,6 +68,8 @@ export interface Config {
   blocks: {};
   collections: {
     solicitudes: Solicitude;
+    formularios: Formulario;
+    'respuestas-formularios': RespuestasFormulario;
     'modelos-repuesto': ModelosRepuesto;
     marcas: Marca;
     'tipos-equipo': TiposEquipo;
@@ -120,6 +122,8 @@ export interface Config {
   };
   collectionsSelect: {
     solicitudes: SolicitudesSelect<false> | SolicitudesSelect<true>;
+    formularios: FormulariosSelect<false> | FormulariosSelect<true>;
+    'respuestas-formularios': RespuestasFormulariosSelect<false> | RespuestasFormulariosSelect<true>;
     'modelos-repuesto': ModelosRepuestoSelect<false> | ModelosRepuestoSelect<true>;
     marcas: MarcasSelect<false> | MarcasSelect<true>;
     'tipos-equipo': TiposEquipoSelect<false> | TiposEquipoSelect<true>;
@@ -1379,6 +1383,115 @@ export interface Video {
   height?: number | null;
 }
 /**
+ * Constructor de formularios para landings (p. ej. una Open House). Se coloca en una página con el bloque «Formulario del constructor». La casilla de autorización del tratamiento de datos va SIEMPRE y no se puede quitar. Las respuestas llegan a «Respuestas de formularios».
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "formularios".
+ */
+export interface Formulario {
+  id: number;
+  titulo: string;
+  /**
+   * Es la última parte de la dirección web de esta página. Se crea sola a partir del nombre. Después ya no se puede cambiar, porque Google ya conoce esa dirección. Si tiene una errata, pide a un administrador el permiso «Puede cambiar direcciones web ya publicadas»: la dirección antigua seguirá llevando a la nueva.
+   */
+  slug: string;
+  /**
+   * Desmarcado, el formulario no se pinta ni acepta envíos (las respuestas se conservan).
+   */
+  activo?: boolean | null;
+  /**
+   * Opcional. Texto simple bajo el título (no admite formato ni HTML).
+   */
+  descripcion?: string | null;
+  /**
+   * Pide la cédula solo si es imprescindible (p. ej., control de entrada): es un dato personal. Los campos salen en este orden; «medio» pone dos campos en la misma fila en pantallas grandes.
+   */
+  campos?:
+    | {
+        tipo: 'texto' | 'correo' | 'telefono' | 'numero' | 'area' | 'lista' | 'opciones' | 'si-no' | 'casilla';
+        /**
+         * La pregunta o el nombre del campo.
+         */
+        etiqueta: string;
+        obligatorio?: boolean | null;
+        ancho?: ('completo' | 'medio') | null;
+        /**
+         * Interno: se genera solo y no cambia al renombrar el campo.
+         */
+        clave?: string | null;
+        /**
+         * Opcional: una línea bajo el campo.
+         */
+        ayuda?: string | null;
+        /**
+         * Lo que la persona puede elegir. Una lista u opciones sin opciones no se pinta.
+         */
+        opciones?:
+          | {
+              etiqueta: string;
+              /**
+               * Vacío: el mismo texto.
+               */
+              valor?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  textoBoton?: string | null;
+  /**
+   * Lo que ve la persona al enviar bien. Texto simple.
+   */
+  mensajeExito?: string | null;
+  terminosActivos?: boolean | null;
+  terminosTexto?: string | null;
+  /**
+   * Opcional. Una ruta del sitio o una dirección https://. Se abre en otra pestaña.
+   */
+  terminosEnlace?: string | null;
+  /**
+   * A este buzón llega un aviso por cada respuesta. Sin él, las respuestas se guardan igual y se ven en «Respuestas de formularios». En los previews el aviso va solo al buzón de pruebas.
+   */
+  correoAviso?: string | null;
+  actualizadoPor?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Lo que la gente envía por los formularios del constructor. Contienen datos personales: no se publican y solo los ve el personal. Filtra por formulario para descargar el CSV (solo el Administrador).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "respuestas-formularios".
+ */
+export interface RespuestasFormulario {
+  id: number;
+  formulario: number | Formulario;
+  formularioTitulo?: string | null;
+  valores?:
+    | {
+        etiqueta?: string | null;
+        valor?: string | null;
+        clave?: string | null;
+        tipo?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Ley 1581 de 2012: la casilla va siempre en estos formularios.
+   */
+  autorizacionDatos?: boolean | null;
+  autorizacionTexto?: string | null;
+  /**
+   * Vacío si el formulario no los pedía.
+   */
+  terminosAceptados?: boolean | null;
+  terminosTexto?: string | null;
+  origen?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Inventario de maquinaria usada. Cada unidad sale en la página de su categoría y en la de su marca, con filtros, y tiene su propia página.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1554,7 +1667,7 @@ export interface MarcasUsada {
   createdAt: string;
 }
 /**
- * Páginas fijas del sitio (Nosotros, Contacto, textos legales…) y la portada. No cambies la ruta de una página publicada: Google ya conoce esa dirección.
+ * Páginas del sitio: institucionales, legales y páginas nuevas (campañas, avisos…).
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "paginas".
@@ -1620,6 +1733,7 @@ export interface Pagina {
         | BloqueGaleria
         | BloqueVideoYoutube
         | BloqueFormularioContacto
+        | BloqueFormularioConstructor
         | BloqueProcesoPasos
         | BloqueDocumentoVisor
       )[]
@@ -2040,7 +2154,7 @@ export interface Pagina {
    */
   diseno?: ('bloques' | 'servicioTecnico') | null;
   /**
-   * La dirección de la página, sin barras al principio ni al final. Ej.: «nosotros» o «nosotros/trabaja-con-nosotros». La portada usa «inicio». Después de crearla ya no se puede cambiar; si tiene una errata, pide a un administrador el permiso «Puede cambiar direcciones web ya publicadas»: la dirección antigua seguirá llevando a la nueva.
+   * La dirección de la página: minúsculas sin tildes ni ñ, números y guiones, con «/» entre tramos y sin barras al principio ni al final. Ej.: «nosotros» o «nosotros/trabaja-con-nosotros». La portada usa «inicio». No puede empezar por una sección propia de la web (maquinaria-pesada, repuestos-maquinaria-pesada-colombia, lubricantes, noticias, buscar…) ni ser el origen de una redirección. Después de crearla ya no se puede cambiar; si tiene una errata, pide a un administrador el permiso «Puede cambiar direcciones web ya publicadas»: la dirección antigua seguirá llevando a la nueva.
    */
   slug: string;
   /**
@@ -2426,6 +2540,31 @@ export interface BloqueFormularioContacto {
   id?: string | null;
   blockName?: string | null;
   blockType: 'formularioContacto';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BloqueFormularioConstructor".
+ */
+export interface BloqueFormularioConstructor {
+  /**
+   * Opcional. Identificador para enlazar a este bloque, sin «#» (p. ej. «taller» para /servicio-tecnico/#taller). Cópialo exacto del sitio actual: distingue mayúsculas.
+   */
+  ancla?: string | null;
+  /**
+   * Texto corto encima del título. Opcional.
+   */
+  antetitulo?: string | null;
+  /**
+   * Opcional. Vacío: el título del formulario, solo para lectores.
+   */
+  titulo?: string | null;
+  /**
+   * Uno de «Formularios» (el constructor). Las respuestas llegan a «Respuestas de formularios». La casilla de autorización del tratamiento de datos va siempre.
+   */
+  formulario: number | Formulario;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'formulario';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2832,6 +2971,14 @@ export interface PayloadLockedDocument {
         value: number | Solicitude;
       } | null)
     | ({
+        relationTo: 'formularios';
+        value: number | Formulario;
+      } | null)
+    | ({
+        relationTo: 'respuestas-formularios';
+        value: number | RespuestasFormulario;
+      } | null)
+    | ({
         relationTo: 'modelos-repuesto';
         value: number | ModelosRepuesto;
       } | null)
@@ -3010,6 +3157,67 @@ export interface SolicitudesSelect<T extends boolean = true> {
   autorizacionDatos?: T;
   autorizacionTexto?: T;
   updatedAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "formularios_select".
+ */
+export interface FormulariosSelect<T extends boolean = true> {
+  titulo?: T;
+  slug?: T;
+  activo?: T;
+  descripcion?: T;
+  campos?:
+    | T
+    | {
+        tipo?: T;
+        etiqueta?: T;
+        obligatorio?: T;
+        ancho?: T;
+        clave?: T;
+        ayuda?: T;
+        opciones?:
+          | T
+          | {
+              etiqueta?: T;
+              valor?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  textoBoton?: T;
+  mensajeExito?: T;
+  terminosActivos?: T;
+  terminosTexto?: T;
+  terminosEnlace?: T;
+  correoAviso?: T;
+  actualizadoPor?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "respuestas-formularios_select".
+ */
+export interface RespuestasFormulariosSelect<T extends boolean = true> {
+  formulario?: T;
+  formularioTitulo?: T;
+  valores?:
+    | T
+    | {
+        etiqueta?: T;
+        valor?: T;
+        clave?: T;
+        tipo?: T;
+        id?: T;
+      };
+  autorizacionDatos?: T;
+  autorizacionTexto?: T;
+  terminosAceptados?: T;
+  terminosTexto?: T;
+  origen?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3558,6 +3766,7 @@ export interface PaginasSelect<T extends boolean = true> {
         galeria?: T | BloqueGaleriaSelect<T>;
         videoYoutube?: T | BloqueVideoYoutubeSelect<T>;
         formularioContacto?: T | BloqueFormularioContactoSelect<T>;
+        formulario?: T | BloqueFormularioConstructorSelect<T>;
         procesoPasos?: T | BloqueProcesoPasosSelect<T>;
         documentoVisor?: T | BloqueDocumentoVisorSelect<T>;
       };
@@ -3918,6 +4127,18 @@ export interface BloqueFormularioContactoSelect<T extends boolean = true> {
   titulo?: T;
   texto?: T;
   botonTexto?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BloqueFormularioConstructor_select".
+ */
+export interface BloqueFormularioConstructorSelect<T extends boolean = true> {
+  ancla?: T;
+  antetitulo?: T;
+  titulo?: T;
+  formulario?: T;
   id?: T;
   blockName?: T;
 }

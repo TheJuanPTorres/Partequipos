@@ -549,6 +549,33 @@ export const BloqueFormularioContacto: Block = {
   ],
 };
 
+export const BloqueFormularioConstructor: Block = {
+  slug: "formulario",
+  interfaceName: "BloqueFormularioConstructor",
+  labels: { singular: "Formulario del constructor", plural: "Formularios del constructor" },
+  fields: [
+    ancla,
+    antetitulo,
+    {
+      name: "titulo",
+      type: "text",
+      label: "Título",
+      admin: { description: "Opcional. Vacío: el título del formulario, solo para lectores." },
+    },
+    {
+      name: "formulario",
+      type: "relationship",
+      relationTo: "formularios",
+      required: true,
+      label: "Formulario",
+      admin: {
+        description:
+          "Uno de «Formularios» (el constructor). Las respuestas llegan a «Respuestas de formularios». La casilla de autorización del tratamiento de datos va siempre.",
+      },
+    },
+  ],
+};
+
 export const BLOQUES_PAGINA: Block[] = [
   BloqueCabeceraVideo,
   BloquePresentacionImagen,
@@ -559,6 +586,7 @@ export const BLOQUES_PAGINA: Block[] = [
   BloqueGaleria,
   BloqueVideoYoutube,
   BloqueFormularioContacto,
+  BloqueFormularioConstructor,
   BloqueProcesoPasos,
   BloqueDocumentoVisor,
 ];

@@ -203,6 +203,16 @@ export type VistaFormularioContacto = {
   botonTexto?: string | null;
 };
 
+export type VistaFormularioConstructor = {
+  blockType: "formulario";
+  id?: string | null;
+  ancla?: string | null;
+  antetitulo?: string | null;
+  titulo?: string | null;
+  /** El id del formulario del constructor. */
+  formularioId: number | string;
+};
+
 export type VistaBloque =
   | VistaCabeceraVideo
   | VistaPresentacionImagen
@@ -213,6 +223,7 @@ export type VistaBloque =
   | VistaGaleria
   | VistaVideoYoutube
   | VistaFormularioContacto
+  | VistaFormularioConstructor
   | VistaProcesoPasos
   | VistaDocumentoVisor;
 

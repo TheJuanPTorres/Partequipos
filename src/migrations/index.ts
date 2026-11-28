@@ -133,6 +133,7 @@ import * as migration_20261126_142737_buzon_pruebas from './20261126_142737_buzo
 import * as migration_20261126_145016_enlace_tienda from './20261126_145016_enlace_tienda';
 import * as migration_20261127_062610_busqueda_tienda from './20261127_062610_busqueda_tienda';
 import * as migration_20261127_064529_autorizacion_datos from './20261127_064529_autorizacion_datos';
+import * as migration_20261127_164834_constructor_formularios from './20261127_164834_constructor_formularios';
 
 export const migrations = [
   {
@@ -808,6 +809,11 @@ export const migrations = [
   {
     up: migration_20261127_064529_autorizacion_datos.up,
     down: migration_20261127_064529_autorizacion_datos.down,
-    name: '20261127_064529_autorizacion_datos'
+    name: '20261127_064529_autorizacion_datos',
+  },
+  {
+    up: migration_20261127_164834_constructor_formularios.up,
+    down: migration_20261127_164834_constructor_formularios.down,
+    name: '20261127_164834_constructor_formularios'
   },
 ];

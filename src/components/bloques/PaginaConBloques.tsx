@@ -7,6 +7,7 @@ import { DocumentoVisor } from "@/components/documentos/DocumentoVisor";
 
 import { BloqueCabeceraVideo } from "./BloqueCabeceraVideo";
 import { BloqueCifras } from "./BloqueCifras";
+import { BloqueFormularioConstructor } from "./BloqueFormularioConstructor";
 import { BloqueFormularioContacto, type ContextoFormulario } from "./BloqueFormularioContacto";
 import { BloqueFranjaMarquee } from "./BloqueFranjaMarquee";
 import { BloqueGaleria } from "./BloqueGaleria";
@@ -46,6 +47,8 @@ function bloque(b: VistaBloque, clave: string, formulario: ContextoFormulario) {
       return <BloqueVideoYoutube key={clave} {...b} />;
     case "formularioContacto":
       return <BloqueFormularioContacto key={clave} {...b} contexto={formulario} />;
+    case "formulario":
+      return <BloqueFormularioConstructor key={clave} {...b} origen={formulario.origen} />;
     case "procesoPasos":
       return <BloqueProcesoPasos key={clave} {...b} />;
     case "documentoVisor":

@@ -81,6 +81,12 @@ export const LISTADOS: Record<string, Listado> = {
     ],
     busqueda: ["nombre", "correo", "empresa", "mensaje"],
   },
+  // Respuestas del constructor de formularios (2026-11-27).
+  "respuestas-formularios": {
+    columnas: ["formularioTitulo", "autorizacionDatos", "origen", "createdAt"],
+    busqueda: ["formularioTitulo"],
+  },
+  formularios: { columnas: ["titulo", "activo", "updatedAt"], busqueda: ["titulo"] },
   media: { columnas: ["filename", "alt", "width", "updatedAt"], busqueda: ["filename", "alt"] },
   paginas: { columnas: ["titulo", "slug", "diseno"], busqueda: ["titulo"] },
 };

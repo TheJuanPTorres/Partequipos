@@ -49,7 +49,7 @@ export function Campo({ id, etiqueta, error, obligatorio, ayuda, children }: Pro
       </label>
 
       {ayuda ? (
-        <p id={idAyuda} className="mt-1 text-xs text-gray-500">
+        <p id={idAyuda} className="mt-1 text-xs text-texto-suave">
           {ayuda}
         </p>
       ) : null}

@@ -165,6 +165,8 @@ export function GaleriaFicha({
             src={foto.url}
             alt=""
             fill
+            // Ocupa toda la tarjeta y a veces es el LCP: sin carga diferida (es una miniatura de 64 px).
+            loading="eager"
             sizes="max(64px, 4vw)"
             className={estilos.fondoFoto}
           />
@@ -247,7 +249,9 @@ export function GaleriaFicha({
                   src={f.url}
                   alt={f.alt}
                   fill
-                  priority={i === 0}
+                  // La primera foto es la imagen principal (LCP): se precarga y se pide con prioridad alta.
+                  preload={i === 0}
+                  fetchPriority={i === 0 ? "high" : undefined}
                   sizes={sizesDeFoto(sizesFoto, f)}
                   className={
                     encajeDeFoto(f) === "entera"

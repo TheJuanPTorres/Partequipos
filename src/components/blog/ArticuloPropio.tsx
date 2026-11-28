@@ -224,7 +224,9 @@ export async function ArticuloPropio({ articulo }: { articulo: Articulo }) {
               sizes="(min-width: 1240px) max(1200px, 75vw), calc(100vw - 32px)"
               className={estilos.destacadaImg}
               style={{ objectPosition: imagen.posicion }}
+              // Es la imagen principal (LCP): se precarga y se pide con prioridad alta.
               preload
+              fetchPriority="high"
             />
           </div>
         ) : null}

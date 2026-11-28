@@ -65,4 +65,25 @@ describe("configContactoMarca", () => {
     assert.equal(c.etiquetaMensaje, "¿Qué necesitas?");
     assert.equal(c.titulo, "Cotización: Lubricante Eni I-RIDE RACING 5W-40");
   });
+
+  it("«Cotizar este equipo»: el equipo y el producto llevan la máquina ya escrita en el mensaje", () => {
+    const m = "Quiero cotizar la Excavadora ZX130-5B. ";
+    const equipo = configContactoMarca({
+      ...base,
+      equipo: { id: 12, nombre: "Excavadora ZX130-5B" },
+      mensajeInicial: m,
+    });
+    assert.equal(equipo.mensajeInicial, m);
+    const unidad = configContactoMarca({
+      ...base,
+      producto: "Excavadora Hitachi ZX350 2016",
+      mensajeInicial: m,
+    });
+    assert.equal(unidad.mensajeInicial, m);
+    // Sin mensaje inicial, no se añade la clave.
+    assert.equal(
+      "mensajeInicial" in configContactoMarca({ ...base, equipo: { id: 1, nombre: "X" } }),
+      false,
+    );
+  });
 });

@@ -1,9 +1,15 @@
 import { ContextoWhatsApp } from "@/components/layout/ContextoWhatsApp";
-import { IconBrandWhatsapp, IconFileTypePdf, IconView360 } from "@tabler/icons-react";
+import {
+  IconBrandWhatsapp,
+  IconCirclePlus,
+  IconFileTypePdf,
+  IconView360,
+} from "@tabler/icons-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 
+import { BotonFormulario } from "@/components/forms/BotonFormulario";
 import { BotonVisorPdf } from "@/components/ficha/BotonVisorPdf";
 import { BotonVista360 } from "@/components/ficha/BotonVista360";
 import { DescripcionPlegable } from "@/components/ficha/DescripcionPlegable";
@@ -173,35 +179,44 @@ export function FichaNueva({
 }: Props) {
   // La izquierda es solo la galería: las características van a la derecha (2026-11-12).
   const hayIzquierda = fotos.length > 0;
-  const botones =
-    pdf || experto ? (
-      // El WhatsApp flotante no tapa los botones de la tarjeta (tanda 24, t6).
-      <div className={`${estilos.botones} ${nueva.botones}`} data-evita-flotante="">
-        {pdf ? (
-          <BotonVisorPdf
-            titulo={`Ficha técnica: ${nombre}`}
-            pdf={{ url: pdf.url, tamano: pdf.tamano }}
-            paginas={pdf.paginas}
-            className={`${estilos.boton} ${estilos.botonGrande}`}
-          >
-            <IconFileTypePdf aria-hidden="true" stroke={1.75} />
-            Ficha técnica
-          </BotonVisorPdf>
-        ) : null}
-        {experto ? (
-          <a
-            href={experto.href}
-            className={`${estilos.boton} ${estilos.botonOscuro} ${estilos.botonGrande} ${wa.botonWhatsapp}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <IconBrandWhatsapp aria-hidden="true" stroke={1.75} />
-            Habla con un experto
-            <span className="sr-only"> (abre WhatsApp)</span>
-          </a>
-        ) : null}
-      </div>
-    ) : null;
+  const botones = (
+    // El WhatsApp flotante no tapa los botones de la tarjeta (tanda 24, t6).
+    <div className={`${estilos.botones} ${nueva.botones}`} data-evita-flotante="">
+      {/* «Cotizar este equipo» (2026-11-28): abre la ventana del formulario con la máquina ya
+            escrita; sin JavaScript baja al formulario de la página. */}
+      <BotonFormulario
+        href={`#${anclaContacto}`}
+        className={`${estilos.boton} ${estilos.botonGrande}`}
+        formulario={formulario}
+      >
+        <IconCirclePlus aria-hidden="true" stroke={1.75} />
+        Cotizar este equipo
+      </BotonFormulario>
+      {pdf ? (
+        <BotonVisorPdf
+          titulo={`Ficha técnica: ${nombre}`}
+          pdf={{ url: pdf.url, tamano: pdf.tamano }}
+          paginas={pdf.paginas}
+          className={`${estilos.boton} ${estilos.botonGrande}`}
+        >
+          <IconFileTypePdf aria-hidden="true" stroke={1.75} />
+          Ficha técnica
+        </BotonVisorPdf>
+      ) : null}
+      {experto ? (
+        <a
+          href={experto.href}
+          className={`${estilos.boton} ${estilos.botonOscuro} ${estilos.botonGrande} ${wa.botonWhatsapp}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <IconBrandWhatsapp aria-hidden="true" stroke={1.75} />
+          Habla con un experto
+          <span className="sr-only"> (abre WhatsApp)</span>
+        </a>
+      ) : null}
+    </div>
+  );
   const boton360 = vista360 ? (
     <BotonVista360 url={vista360} nombre={nombre} className={nueva.boton360}>
       <IconView360 aria-hidden="true" stroke={1.75} />

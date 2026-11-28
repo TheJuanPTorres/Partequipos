@@ -546,6 +546,26 @@ texto legal nuevo…
    **Pie de página**) añade un enlace con su dirección, por ejemplo
    `/campana-filtros-2027/`, y guarda (§5.9).
 
+### 5.12 El buscador del sitio: lo que nadie encontró
+
+**Configuración → Búsquedas sin resultado** lista lo que los visitantes buscaron
+y no encontraron, de lo más repetido a lo menos. Solo se guarda el texto, nunca
+quién buscó.
+
+Si lo que buscaron existe con otro nombre, pulsa **Crear sinónimo** en su fila:
+
+1. **Lo que buscaron** ya viene escrito. Si son varias palabras, deja solo la
+   que el buscador no conoce (los sinónimos se aplican palabra a palabra).
+2. En **Es lo mismo que**, escribe la palabra que sí usa el catálogo (por
+   ejemplo, el nombre de la categoría o de la máquina).
+3. **Guardar sinónimo.** El panel prueba antes que con ese sinónimo se
+   encuentra algo: si no, no lo guarda y te lo dice.
+
+La búsqueda sale de la lista si ya encuentra resultados (casilla marcada por
+defecto). Los sinónimos guardados se ven y se corrigen en **Configuración →
+Buscador → Sinónimos propios**. Si lo que buscaron no existe en el sitio, no
+hace falta un sinónimo: falta la página o el producto.
+
 ## 6. Retirar algo sin borrarlo
 
 | Qué                  | Cómo                         |

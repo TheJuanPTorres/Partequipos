@@ -166,7 +166,10 @@ export function planear(textoCsv: string, ctx: Contexto): Plan {
     if (!existente) {
       if (idCelda === "") {
         for (const c of editables(ctx.coleccion).filter((x) => x.obligatoriaAlCrear)) {
-          if (!nuevos.has(c.clave) && !errorFila.some((e) => e.columna === c.clave)) {
+          if (
+            (!nuevos.has(c.clave) || nuevos.get(c.clave)?.valor === null) &&
+            !errorFila.some((e) => e.columna === c.clave)
+          ) {
             error("Falta para poder crear la máquina.", c.clave);
           }
         }

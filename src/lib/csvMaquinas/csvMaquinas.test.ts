@@ -167,6 +167,16 @@ describe("planear una importación", () => {
       assert.equal(p.bloqueado, true, csv);
     }
   });
+  it("crear con «-» en un obligatorio BLOQUEA en la simulación", () => {
+    const p = planear(
+      `nombre;categoria
+-;excavadoras
+`,
+      ctxUsadas(),
+    );
+    assert.equal(p.bloqueado, true);
+    assert.equal(p.errores[0]?.columna, "nombre");
+  });
   it("la misma máquina dos veces BLOQUEA", () => {
     const p = planear(`id;anio\n10;2017\n10;2018\n`, ctxUsadas());
     assert.equal(p.bloqueado, true);

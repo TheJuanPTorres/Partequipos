@@ -69,6 +69,7 @@ import { VacantesBuk } from "./globals/VacantesBuk";
 import { CorreoFormularios } from "./globals/CorreoFormularios";
 import { adaptadorCorreo } from "./lib/correo/adaptador";
 import { conListados } from "./lib/panel/listados";
+import { colaSoloPersonal, ejecutarColaSoloCron } from "./lib/publicacionProgramada";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -370,6 +371,13 @@ export default buildConfig({
    * 404 (`@payloadcms/next`, `routes/graphql/handler.js`).
    */
   graphQL: { disable: true },
+  /*
+   * La cola de trabajos (publicación programada, `src/lib/publicacionProgramada.ts`): ejecutarla
+   * por HTTP, solo el cron de Vercel con `CRON_SECRET`; encolar y cancelar, solo el personal.
+   */
+  jobs: {
+    access: { run: ejecutarColaSoloCron, queue: colaSoloPersonal, cancel: colaSoloPersonal },
+  },
   plugins: [
     // Almacenamiento de `media` en Vercel Blob. El plugin desactiva el
     // almacenamiento en disco local (Vercel = FS de solo lectura en producción).

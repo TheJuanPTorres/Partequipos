@@ -3,6 +3,7 @@ import {
   IconCalendar,
   IconFileDescription,
   IconFilter,
+  IconMapPin,
   IconPlus,
   type Icon,
 } from "@tabler/icons-react";
@@ -22,12 +23,13 @@ const ICONO_ACORDEON: Record<string, Icon> = {
   categoria: IconBulldozer,
   modelo: IconFileDescription,
   anio: IconCalendar,
+  ciudad: IconMapPin,
 };
 
 /**
  * El lateral «Filtrar» con el aspecto de ux-9, para cualquier listado con el
  * módulo común de filtros: la faceta «marca» con logo y casilla, las de tramos
- * (peso, horas) en píldoras y el resto (tipo, modelo, categoría, año) en
+ * (peso, horas) en píldoras y el resto (tipo, modelo, categoría, año, ciudad) en
  * acordeones, en el orden del catálogo.
  *
  * Es un formulario GET con casillas, sin JavaScript (como `PanelFiltros` de

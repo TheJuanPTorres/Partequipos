@@ -68,12 +68,21 @@ lo mismo:
 
 Facetas de usados (tramos sacados del inventario del preview del 2026-10-13):
 
-| Faceta         | Clave   | Tipo   | Valores                                                     |
-| -------------- | ------- | ------ | ----------------------------------------------------------- |
-| Marca          | `marca` | lista  | Slug del texto de la marca (hasta el paso b)                |
-| Año            | `anio`  | lista  | El año                                                      |
-| Horas de uso   | `horas` | tramos | `0-2000`, `2000-4000`, `4000-6000`, `6000-8000`, `8000-mas` |
-| Peso operativo | `peso`  | tramos | `0-6`, `6-10`, `10-20`, `20-30`, `30-40`, `40-mas` (t)      |
+| Faceta         | Clave    | Tipo   | Valores                                                     |
+| -------------- | -------- | ------ | ----------------------------------------------------------- |
+| Marca          | `marca`  | lista  | Slug del texto de la marca (hasta el paso b)                |
+| Año            | `anio`   | lista  | El año                                                      |
+| Horas de uso   | `horas`  | tramos | `0-2000`, `2000-4000`, `4000-6000`, `6000-8000`, `8000-mas` |
+| Peso operativo | `peso`   | tramos | `0-6`, `6-10`, `10-20`, `20-30`, `30-40`, `40-mas` (t)      |
+| Ciudad         | `ciudad` | lista  | Slug del campo «Ubicación» (2026-11-28)                     |
+
+**Ciudad (2026-11-28, dirección):** sale del campo «Ubicación» de la unidad;
+«Bogotá» y «bogota» caen en la misma opción. Como toda faceta, **solo se
+pinta si alguna unidad del listado tiene el dato**: el 2026-11-28 las 134
+unidades del preview la tenían vacía (las de WordPress no la traen), así que
+aparecerá sola cuando se rellene en el panel. **Sin faceta de precio:** la
+venta es por cotización y las unidades no tienen ese dato; no se inventa
+(añadirla exigiría un campo y su migración).
 
 Órdenes: `recientes` (por defecto: año descendente, como antes),
 `menos-horas`, `menor-peso` y `mayor-peso`.
@@ -139,7 +148,7 @@ Maquinaria):
 
 **Crear una marca crea su página:**
 `/maquinaria-pesada/maquinaria-pesada-usada/marcas/<marca>/`. Pagina como
-las categorías y filtra por tipo de máquina, año, horas y peso
+las categorías y filtra por tipo de máquina, año, horas, peso y ciudad
 (`CATALOGO_USADOS_MARCA`). Sin unidades disponibles, no se indexa ni sale en
 el sitemap (D4). El índice de usados enlaza las marcas que tienen unidades.
 

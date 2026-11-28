@@ -56,6 +56,18 @@ sitio público: en cuanto alguien recarga la página, lo ve.
 (solo a quien tiene sesión en el panel) y «Publicar» lo pone en la web. Cada
 publicación queda en **Versiones**, y desde ahí se puede volver a una anterior.
 
+**Programar la publicación (artículos y páginas).** En la flecha junto a
+«Publicar», **Programar publicación** deja elegir el día y la hora (reloj de
+24 h, de 5 en 5 minutos) para **publicar** o **despublicar**. Se publica lo
+último guardado en ese momento: guarda el borrador antes de programar. La lista
+**Próximos eventos** del mismo cuadro enseña lo programado y deja quitarlo.
+
+> **Aviso:** lo programado **no se publica solo hasta que se active la
+> ejecución automática** (un cron de Vercel, pendiente). Mientras tanto queda
+> guardado y en espera: si es urgente, publícalo a mano. Una vez activa, la
+> publicación sale con unos minutos de retraso sobre la hora elegida (como mucho,
+> el intervalo con que corra el cron).
+
 Consecuencias prácticas:
 
 - **Un artículo a medio escribir se publica al guardar.** Redáctalo fuera

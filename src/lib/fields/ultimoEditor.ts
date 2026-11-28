@@ -17,7 +17,7 @@ import type { CollectionConfig, Field, FieldHook } from "payload";
  * portada. Solo registra las ediciones desde que existe (antes: «—»).
  */
 export const CAMPO_ULTIMO_EDITOR = "actualizadoPor";
-export const SIN_ULTIMO_EDITOR = new Set(["solicitudes", "users"]);
+export const SIN_ULTIMO_EDITOR = new Set(["solicitudes", "respuestas-formularios", "users"]);
 
 /** Valor que se guarda: el usuario de la sesión o, sin sesión, el anterior. */
 export function ultimoEditor(

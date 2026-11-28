@@ -50,6 +50,8 @@ import { PreguntaFrecuente } from "./collections/PreguntaFrecuente";
 import { Redirects } from "./collections/Redirects";
 import { BusquedaSinResultado } from "./collections/BusquedaSinResultado";
 import { Sede } from "./collections/Sede";
+import { Formulario } from "./collections/Formulario";
+import { RespuestaFormulario } from "./collections/RespuestaFormulario";
 import { Solicitud } from "./collections/Solicitud";
 import { Testimonio } from "./collections/Testimonio";
 import { TipoEquipo } from "./collections/TipoEquipo";
@@ -239,6 +241,9 @@ export default buildConfig({
           // su control de acceso de lectura es privado, no publico como el catalogo.
           // Primero en el menu: es lo mas urgente de revisar (CLAUDE.md §10.11).
           Solicitud,
+          // Constructor de formularios (2026-11-27, tarea 7) y sus respuestas (datos personales: privadas).
+          Formulario,
+          RespuestaFormulario,
           // Repuestos: la ficha primero, luego sus clasificaciones.
           ModeloRepuesto,
           Marca,

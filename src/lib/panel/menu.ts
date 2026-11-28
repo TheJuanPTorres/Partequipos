@@ -38,6 +38,8 @@ export type GrupoDelMenu = (typeof GRUPOS_DEL_MENU)[number];
 export const ORDEN_DE_ENTRADAS = [
   // Mensajes recibidos
   "solicitudes",
+  "respuestas-formularios",
+  "formularios",
   // Portada (+ la página de inicio, directa)
   "testimonios",
   "preguntas-frecuentes",
@@ -93,6 +95,8 @@ export const ORDEN_DE_ENTRADAS = [
  */
 export const ETIQUETAS_DEL_MENU: Record<string, string> = {
   solicitudes: "Solicitudes y contacto",
+  "respuestas-formularios": "Respuestas de formularios",
+  formularios: "Formularios (constructor)",
   testimonios: "Testimonios",
   "preguntas-frecuentes": "Preguntas frecuentes",
   "equipos-nuevos": "Máquinas nuevas",

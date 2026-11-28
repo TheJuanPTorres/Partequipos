@@ -3,6 +3,10 @@ import { default as default_4fdf05aabfcf02e659803b82d700369d } from '../../../co
 import { default as default_2d2b3b1a9ba08c290690127a2b7ca4ef } from '../../../components/admin/celdas/CeldaTituloEnlace'
 import { default as default_9cbbbe6c2ef2f8e5217bab8672cfd1e6 } from '../../../components/admin/celdas/CeldaAutorizo'
 import { default as default_0c32825fe60d0fe4ee2f9fbf6df19841 } from '../../../components/admin/aviso/AvisoSolicitudes'
+import { default as default_130b1cca49b969e3e53c81f5f3e95d45 } from '../../../components/admin/formularios/EtiquetaCampo'
+import { default as default_31b8d8a0561f2fe24685d7c56c3c69aa } from '../../../components/admin/formularios/AvisoCorreoFormulario'
+import { default as default_3bed59620156da85430ea24c115b6e26 } from '../../../components/admin/formularios/EtiquetaRespuesta'
+import { default as default_0f1d98cf1b2e0f530974e23c0a435c07 } from '../../../components/admin/formularios/BarraRespuestas'
 import { default as default_995c62da4474a980dc2501c7f5652493 } from '../../../components/admin/ResumenWeb'
 import { default as default_c3a501d4d9c91de728cb4e1b04127878 } from '../../../components/admin/Nada'
 import { default as default_c64705a92d0796cedaffd68920a37f81 } from '../../../components/admin/celdas/CeldaEstadoFicha'
@@ -82,6 +86,10 @@ export const importMap = {
   "/components/admin/celdas/CeldaTituloEnlace#default": default_2d2b3b1a9ba08c290690127a2b7ca4ef,
   "/components/admin/celdas/CeldaAutorizo#default": default_9cbbbe6c2ef2f8e5217bab8672cfd1e6,
   "/components/admin/aviso/AvisoSolicitudes#default": default_0c32825fe60d0fe4ee2f9fbf6df19841,
+  "/components/admin/formularios/EtiquetaCampo#default": default_130b1cca49b969e3e53c81f5f3e95d45,
+  "/components/admin/formularios/AvisoCorreoFormulario#default": default_31b8d8a0561f2fe24685d7c56c3c69aa,
+  "/components/admin/formularios/EtiquetaRespuesta#default": default_3bed59620156da85430ea24c115b6e26,
+  "/components/admin/formularios/BarraRespuestas#default": default_0f1d98cf1b2e0f530974e23c0a435c07,
   "/components/admin/ResumenWeb#default": default_995c62da4474a980dc2501c7f5652493,
   "/components/admin/Nada#default": default_c3a501d4d9c91de728cb4e1b04127878,
   "/components/admin/celdas/CeldaEstadoFicha#default": default_c64705a92d0796cedaffd68920a37f81,

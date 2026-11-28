@@ -78,9 +78,9 @@ describe("la API no se lee sin sesión ni token", () => {
     process.env.API_LECTURA_TOKEN = TOKEN;
     try {
       const todas = [...(await configs("collections")), ...(await configs("globals"))];
-      // 29 colecciones («Atributos de ficha», 2026-11-24) + 10 globales («Apariencia del panel», 2026-11-19). Si cambia, revisa el
+      // 31 colecciones («Formularios» y sus respuestas, 2026-11-27) + 10 globales («Apariencia del panel», 2026-11-19). Si cambia, revisa el
       // acceso de la nueva.
-      assert.equal(todas.length, 39);
+      assert.equal(todas.length, 41);
       for (const c of todas) {
         const anonimo = await leer(c.access?.read as Access, new Headers());
         assert.equal(anonimo, false, `«${c.slug}» se lee por la API sin sesión ni token`);
@@ -88,6 +88,8 @@ describe("la API no se lee sin sesión ni token", () => {
       // Las que el sitio publica se leen con el token (las privadas, no).
       const privadas = new Set([
         "solicitudes",
+        "formularios",
+        "respuestas-formularios",
         "users",
         "redirects",
         "correo-formularios",

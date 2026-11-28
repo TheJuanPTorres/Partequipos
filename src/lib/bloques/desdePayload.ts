@@ -225,6 +225,19 @@ function vistaSinAncla(b: BloqueDoc, videos: ReadonlyMap<number, Video>): VistaB
         texto: b.texto?.trim() || null,
         botonTexto: b.botonTexto?.trim() || null,
       };
+    case "formulario": {
+      const formulario = typeof b.formulario === "object" ? b.formulario?.id : b.formulario;
+      return formulario
+        ? {
+            blockType: b.blockType,
+            id: b.id,
+            ancla: b.ancla,
+            antetitulo: b.antetitulo,
+            titulo: b.titulo?.trim() || null,
+            formularioId: formulario,
+          }
+        : null;
+    }
     case "documentoVisor": {
       const documento = typeof b.documento === "object" ? b.documento?.id : b.documento;
       return documento

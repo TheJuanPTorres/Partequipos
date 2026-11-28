@@ -5,6 +5,7 @@ import { facetasConCuenta, filtrar, leerSeleccion, ordenar } from "../filtros";
 import {
   CATALOGO_USADOS,
   CATALOGO_USADOS_MARCA,
+  ciudadDeUnidad,
   marcaDeUnidad,
   opcionDeMarca,
   TRAMOS_HORAS,
@@ -99,7 +100,7 @@ describe("CATALOGO_USADOS_MARCA", () => {
   it("en una marca se filtra por tipo de máquina en lugar de por marca", () => {
     assert.deepEqual(
       CATALOGO_USADOS_MARCA.facetas.map((f) => f.clave),
-      ["categoria", "anio", "horas", "peso"],
+      ["categoria", "anio", "horas", "peso", "ciudad"],
     );
     const unidades = [
       { id: 1, categoriaRef: { slug: "excavadoras", nombre: "Excavadoras" } },
@@ -140,5 +141,61 @@ describe("«Más recientes» ordena por la fecha de publicación", () => {
       ordenar(lista, CATALOGO_USADOS, s).map((x) => x.id),
       [4, 1, 3, 2],
     );
+  });
+});
+
+describe("ciudad (campo «Ubicación»)", () => {
+  const unidades = [
+    { id: 1, marca: "Hitachi", ubicacion: "Bogotá" },
+    { id: 2, marca: "Hitachi", ubicacion: " bogota " },
+    { id: 3, marca: "CASE", ubicacion: "Medellín" },
+    { id: 4, marca: "CASE", ubicacion: "" },
+    { id: 5, marca: "CASE", ubicacion: null },
+  ];
+
+  it("el valor es el slug del texto: las variantes de escritura caen juntas", () => {
+    assert.deepEqual(ciudadDeUnidad("  Bogotá   D.C. "), {
+      valor: "bogota-d-c",
+      etiqueta: "Bogotá D.C.",
+    });
+    assert.equal(ciudadDeUnidad("bogota")?.valor, ciudadDeUnidad("Bogotá")?.valor);
+    assert.equal(ciudadDeUnidad("  "), null);
+    assert.equal(ciudadDeUnidad(null), null);
+  });
+
+  it("filtra por ciudad desde la URL, en categorías y en marcas", () => {
+    for (const catalogo of [CATALOGO_USADOS, CATALOGO_USADOS_MARCA]) {
+      const s = leerSeleccion({ ciudad: "bogota" }, catalogo);
+      assert.deepEqual(
+        filtrar(unidades, catalogo, s).map((u) => u.id),
+        [1, 2],
+      );
+    }
+  });
+
+  it("sale en el panel con su recuento; sin datos, la faceta no sale", () => {
+    const s = leerSeleccion({}, CATALOGO_USADOS);
+    const ciudad = facetasConCuenta(unidades, CATALOGO_USADOS, s).find((f) => f.clave === "ciudad");
+    assert.deepEqual(
+      ciudad?.opciones.map((o) => [o.valor, o.cuenta]),
+      [
+        ["bogota", 2],
+        ["medellin", 1],
+      ],
+    );
+    const sinUbicacion = unidades.map((u) => ({ ...u, ubicacion: null }));
+    assert.equal(
+      facetasConCuenta(sinUbicacion, CATALOGO_USADOS, s).some((f) => f.clave === "ciudad"),
+      false,
+    );
+  });
+
+  it("no hay faceta de precio: la venta es por cotización", () => {
+    for (const catalogo of [CATALOGO_USADOS, CATALOGO_USADOS_MARCA]) {
+      assert.equal(
+        catalogo.facetas.some((f) => /precio/i.test(f.clave)),
+        false,
+      );
+    }
   });
 });

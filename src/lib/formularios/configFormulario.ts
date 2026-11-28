@@ -61,6 +61,7 @@ export function configContactoMarca(e: Entrada): ConfigFormulario {
       clasificacion: false,
       conCiudad: formulario?.conCiudad ?? true,
       etiquetaMensaje: formulario?.etiquetaMensaje ?? "¿Qué necesitas?",
+      ...(e.mensajeInicial ? { mensajeInicial: e.mensajeInicial } : {}),
     };
   }
   if (equipo) {
@@ -75,6 +76,7 @@ export function configContactoMarca(e: Entrada): ConfigFormulario {
       clasificacion: false,
       conCiudad: formulario?.conCiudad ?? true,
       etiquetaMensaje: formulario?.etiquetaMensaje ?? "¿Qué necesitas?",
+      ...(e.mensajeInicial ? { mensajeInicial: e.mensajeInicial } : {}),
     };
   }
   return {

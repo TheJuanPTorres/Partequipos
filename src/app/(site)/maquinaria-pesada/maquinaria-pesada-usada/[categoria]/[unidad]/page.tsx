@@ -177,6 +177,8 @@ export default async function UnidadUsadaPage({ params }: { params: Promise<Para
     boton: texto(global.contactoBoton),
     marca: marca ?? "",
     producto: unidad.nombre,
+    // «Cotizar este equipo»: la máquina ya escrita en el mensaje (la persona sigue desde ahí).
+    mensajeInicial: `Quiero cotizar ${articulo} ${unidad.nombre}. `,
     formulario: {
       titulo: `Cotización: ${unidad.nombre}`,
       conCiudad: true,

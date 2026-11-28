@@ -31,7 +31,8 @@
  *   filtrar y buscar, §24), `orden` (las listas de tipos y equipos nuevos de Case por su
  *   «Orden», #379), `arrastrar` (ordena «Categorías de maquinaria nueva» arrastrando y lo
  *   devuelve a como estaba, #441), `pestanas` (cada pestaña de una ficha de maquinaria y una de
- *   lubricantes, solo a 1440, #507) y `oscuro`, solo o detrás de otro modo
+ *   lubricantes, solo a 1440, #507), `publicar` (publicar y despublicar en bloque las filas QA- de
+ *   artículos y páginas, que deja como estaban) y `oscuro`, solo o detrás de otro modo
  *   («avisos oscuro»). Sin modo, la pasada normal en claro.
  * - No escribe nada en el panel, salvo el modo `arrastrar`, que cambia el orden y lo devuelve: solo navega y lee. En modo `ficha` pulsa
  *   «Guardar» con 5 «Destacar» marcados, que la validación rechaza, y comprueba
@@ -418,6 +419,103 @@ try {
      * «Duplicar» desde el formulario de una de ellas: la copia lleva «(copia)», otra dirección y
      * nace oculta, el original no cambia, y la copia se BORRA.
      */
+    /*
+     * Modo `publicar` (2026-11-28, dirección): PUBLICAR Y DESPUBLICAR EN BLOQUE, los botones de
+     * Payload 3.89 en la barra de selección (PublishMany/UnpublishMany), en artículos y páginas, a
+     * 1440. Solo con las filas «QA- publicar en bloque» que crea
+     * `scripts/qa/filas-qa-borradores.ts crear` (publicadas): las marca, «Despublicar» →
+     * «Confirmar», comprueba en la API que quedaron en borrador; «Publicar» → «Confirmar», que
+     * vuelven a publicadas. Acaban como empezaron. Las demás filas, sin tocar.
+     */
+    if (MODO === "publicar") {
+      if (ancho.movil) {
+        await contexto.close();
+        continue;
+      }
+      const api = (ruta) =>
+        pagina.evaluate(async (r) => {
+          const res = await fetch(r, { credentials: "include" });
+          return { estado: res.status, cuerpo: await res.json().catch(() => null) };
+        }, `${base}/api${ruta}`);
+      const MARCA = "QA- publicar en bloque";
+      const filtro = `where[titulo][like]=${encodeURIComponent(MARCA)}`;
+      const resultado = [];
+      const ok = (texto, bien) => {
+        resultado.push(`${bien ? "✓" : "✗"} ${texto}`);
+        decir(`${bien ? "✓" : "✗"} ${texto}`);
+      };
+      const estados = async (coleccion) => {
+        const { cuerpo } = await api(`/${coleccion}?${filtro}&draft=true&depth=0&limit=10&sort=id`);
+        return (cuerpo?.docs ?? []).map((d) => ({ id: d.id, titulo: d.titulo, estado: d._status }));
+      };
+      const todasNoQa = async (coleccion) => {
+        const { cuerpo } = await api(`/${coleccion}?draft=true&depth=0&limit=0&sort=id`);
+        return Object.fromEntries(
+          (cuerpo?.docs ?? [])
+            .filter((d) => !String(d.titulo ?? "").startsWith(MARCA))
+            .map((d) => [d.id, d._status]),
+        );
+      };
+      for (const coleccion of ["articulos", "paginas"]) {
+        const inicial = await estados(coleccion);
+        if (inicial.length !== 2 || !inicial.every((d) => d.titulo.startsWith(MARCA))) {
+          ok(
+            `${coleccion}: hacen falta las 2 filas «${MARCA}» (filas-qa-borradores.ts crear)`,
+            false,
+          );
+          continue;
+        }
+        const otrasAntes = await todasNoQa(coleccion);
+        const ruta = `/admin/collections/${coleccion}?${filtro}&sort=id&limit=10`;
+        for (const [boton, esperado] of [
+          ["Despublicar", "draft"],
+          ["Publicar", "published"],
+        ]) {
+          await pagina.goto(`${base}${ruta}`, { waitUntil: "networkidle" });
+          await pagina.waitForTimeout(1500);
+          const filas = pagina.locator("table tbody tr");
+          const n = await filas.count();
+          if (n !== 2) {
+            ok(`${coleccion}: la lista filtrada enseña ${n} filas (esperadas 2)`, false);
+            break;
+          }
+          for (let i = 0; i < n; i++)
+            await filas.nth(i).locator('input[type="checkbox"]').first().check();
+          const barra = pagina.locator(".collection-list__list-selection");
+          const btn = barra.getByRole("button", { name: boton, exact: true });
+          const visible = await btn.isVisible().catch(() => false);
+          ok(`${coleccion}: con 2 filas marcadas se ve «${boton}» en la barra`, visible);
+          await pagina.screenshot({
+            path: path.join(salida, `publicar-${coleccion}-${esperado}-barra-1440.png`),
+          });
+          if (!visible) break;
+          await btn.click();
+          const confirmar = pagina.getByRole("button", { name: "Confirmar", exact: true });
+          await confirmar.waitFor({ timeout: 10_000 }).catch(() => null);
+          await pagina.screenshot({
+            path: path.join(salida, `publicar-${coleccion}-${esperado}-confirmar-1440.png`),
+          });
+          await confirmar.click();
+          await pagina.waitForTimeout(4000);
+          const ahora = await estados(coleccion);
+          ok(
+            `${coleccion} · «${boton}»: las 2 QA- en ${esperado} (${ahora.map((d) => d.estado).join(", ")})`,
+            ahora.length === 2 && ahora.every((d) => d.estado === esperado),
+          );
+        }
+        const otrasDespues = await todasNoQa(coleccion);
+        ok(
+          `${coleccion}: las ${Object.keys(otrasAntes).length} filas que no son QA- sin cambios de estado`,
+          JSON.stringify(otrasAntes) === JSON.stringify(otrasDespues),
+        );
+      }
+      hallazgos.push({ pantalla: "publicar-en-bloque", ancho: ancho.nombre, resultado });
+      hallazgos.push({ pantalla: "consola", ancho: ancho.nombre, errores });
+      hallazgos.push({ pantalla: "peticiones-fallidas", ancho: ancho.nombre, fallidas });
+      await contexto.close();
+      continue;
+    }
+
     if (MODO === "bloque") {
       if (ancho.movil) {
         await contexto.close();

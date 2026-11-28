@@ -43,11 +43,13 @@ import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997e
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { default as default_ee64598c7457a4d9197213cdb580e4d5 } from '../../../components/admin/ContadorDestacadas'
+import { BarraCsvNuevas as BarraCsvNuevas_d8bb9985deecbb2643e43e0e808174d2 } from '../../../components/admin/csv/BarraCsv'
 import { default as default_c9244e8895bab58e2ad878b2dd00ff58 } from '../../../components/admin/ResumenWebUsada'
 import { default as default_f4cc75fc08a2745957afd6c38c455745 } from '../../../components/admin/celdas/CeldaEstadoUsada'
 import { default as default_6dd5387c7f2e5f0ef6f0dcb5c3b7a99a } from '../../../components/admin/aviso/AvisoNoDisponible'
 import { default as default_6e0a7f95b752e38279b0c95732beef83 } from '../../../components/admin/CampoModeloUsada'
 import { default as default_62f5c571abea184f2a2009cb72fbc5c0 } from '../../../components/admin/CampoSoloAditamentos'
+import { BarraCsvUsadas as BarraCsvUsadas_d8bb9985deecbb2643e43e0e808174d2 } from '../../../components/admin/csv/BarraCsv'
 import { default as default_f4712ba04226872691305c226599165d } from '../../../components/admin/celdas/CeldaVisible'
 import { default as default_5d7e611db279a1e64d6ebeff0181e8da } from '../../../components/admin/EtiquetaProducto'
 import { default as default_7afa784110d90c3c093bacc977ecd19b } from '../../../components/admin/AvisoBloques'
@@ -122,11 +124,13 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/ContadorDestacadas#default": default_ee64598c7457a4d9197213cdb580e4d5,
+  "/components/admin/csv/BarraCsv#BarraCsvNuevas": BarraCsvNuevas_d8bb9985deecbb2643e43e0e808174d2,
   "/components/admin/ResumenWebUsada#default": default_c9244e8895bab58e2ad878b2dd00ff58,
   "/components/admin/celdas/CeldaEstadoUsada#default": default_f4cc75fc08a2745957afd6c38c455745,
   "/components/admin/aviso/AvisoNoDisponible#default": default_6dd5387c7f2e5f0ef6f0dcb5c3b7a99a,
   "/components/admin/CampoModeloUsada#default": default_6e0a7f95b752e38279b0c95732beef83,
   "/components/admin/CampoSoloAditamentos#default": default_62f5c571abea184f2a2009cb72fbc5c0,
+  "/components/admin/csv/BarraCsv#BarraCsvUsadas": BarraCsvUsadas_d8bb9985deecbb2643e43e0e808174d2,
   "/components/admin/celdas/CeldaVisible#default": default_f4712ba04226872691305c226599165d,
   "/components/admin/EtiquetaProducto#default": default_5d7e611db279a1e64d6ebeff0181e8da,
   "/components/admin/AvisoBloques#default": default_7afa784110d90c3c093bacc977ecd19b,

@@ -69,6 +69,7 @@ import { VacantesBuk } from "./globals/VacantesBuk";
 import { CorreoFormularios } from "./globals/CorreoFormularios";
 import { adaptadorCorreo } from "./lib/correo/adaptador";
 import { conListados } from "./lib/panel/listados";
+import { conCsvDeMaquinas } from "./collections/csvMaquinas";
 import { colaSoloPersonal, ejecutarColaSoloCron } from "./lib/publicacionProgramada";
 
 const filename = fileURLToPath(import.meta.url);
@@ -232,50 +233,53 @@ export default buildConfig({
    */
   // Último editor en las de contenido (§25), nunca en Solicitudes ni Usuarios.
   // Columnas, búsqueda y miniaturas de las listas (organización del panel, PR 5): `listados.ts`.
-  collections: conListados(
-    sinPestanaApi(
-      conUltimoEditor(
-        conVerEnElSitio([
-          // Leads de los formularios publicos. Unica coleccion con datos personales:
-          // su control de acceso de lectura es privado, no publico como el catalogo.
-          // Primero en el menu: es lo mas urgente de revisar (CLAUDE.md §10.11).
-          Solicitud,
-          // Repuestos: la ficha primero, luego sus clasificaciones.
-          ModeloRepuesto,
-          Marca,
-          TipoEquipo,
-          CategoriaTecnica,
-          // Maquinaria (ADR 0007): colecciones propias, separadas de las de repuestos.
-          EquipoNuevo,
-          EquipoUsado,
-          MarcaMaquinaria,
-          TipoMaquinaria,
-          CategoriaMaquinaria,
-          AtributoFicha,
-          CategoriaUsada,
-          MarcaUsada,
-          // Lubricantes: marca -> categoria de aplicacion. Dos niveles, no tres.
-          MarcaLubricante,
-          CategoriaLubricante,
-          // Páginas y blog. Los articulos se sirven en la raiz /{slug}/, igual que las
-          // paginas institucionales: de ahi el guardarrail de unicidad entre ambas.
-          PaginaInstitucional,
-          Articulo,
-          CategoriaBlog,
-          PreguntaFrecuente,
-          Testimonio,
-          Sede,
-          BusquedaSinResultado,
-          // Archivos. Los PDF (ficha técnica de los equipos nuevos) nunca en Media.
-          Media,
-          Documento,
-          Video,
-          Animacion,
-          Fuente,
-          // Configuracion (el global de SEO va el primero del grupo en el menú).
-          Redirects,
-          Users,
-        ]),
+  // CSV de las máquinas usadas y nuevas (2026-11-29, tarea 6): endpoints y barra, solo Administrador.
+  collections: conCsvDeMaquinas(
+    conListados(
+      sinPestanaApi(
+        conUltimoEditor(
+          conVerEnElSitio([
+            // Leads de los formularios publicos. Unica coleccion con datos personales:
+            // su control de acceso de lectura es privado, no publico como el catalogo.
+            // Primero en el menu: es lo mas urgente de revisar (CLAUDE.md §10.11).
+            Solicitud,
+            // Repuestos: la ficha primero, luego sus clasificaciones.
+            ModeloRepuesto,
+            Marca,
+            TipoEquipo,
+            CategoriaTecnica,
+            // Maquinaria (ADR 0007): colecciones propias, separadas de las de repuestos.
+            EquipoNuevo,
+            EquipoUsado,
+            MarcaMaquinaria,
+            TipoMaquinaria,
+            CategoriaMaquinaria,
+            AtributoFicha,
+            CategoriaUsada,
+            MarcaUsada,
+            // Lubricantes: marca -> categoria de aplicacion. Dos niveles, no tres.
+            MarcaLubricante,
+            CategoriaLubricante,
+            // Páginas y blog. Los articulos se sirven en la raiz /{slug}/, igual que las
+            // paginas institucionales: de ahi el guardarrail de unicidad entre ambas.
+            PaginaInstitucional,
+            Articulo,
+            CategoriaBlog,
+            PreguntaFrecuente,
+            Testimonio,
+            Sede,
+            BusquedaSinResultado,
+            // Archivos. Los PDF (ficha técnica de los equipos nuevos) nunca en Media.
+            Media,
+            Documento,
+            Video,
+            Animacion,
+            Fuente,
+            // Configuracion (el global de SEO va el primero del grupo en el menú).
+            Redirects,
+            Users,
+          ]),
+        ),
       ),
     ),
   ),

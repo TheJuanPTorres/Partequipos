@@ -19,6 +19,7 @@ import { validarYouTube } from "../lib/fields/youtube";
 import { enlace, parrafo, texto } from "../lib/fields/textosPortada";
 import { revalidarPagina, revalidarPaginaBorrada } from "./hooks/revalidateHooks";
 import { slugEditable } from "../lib/fields/slugField";
+import { conCopia, duplicarComoBorrador, slugDeCopia } from "../lib/fields/duplicar";
 import { direccionDePaginaValida, enlacesDeTextoSeguros } from "./hooks/direccionDePagina";
 import { slugUnicoFrenteA } from "./hooks/slugUnicoEntreColecciones";
 import {
@@ -85,7 +86,8 @@ export const PaginaInstitucional: CollectionConfig = {
   // previa del borrador, que pide el personal con sesión.
   versions: VERSIONES_CON_BORRADORES,
   hooks: {
-    beforeOperation: [nacePublicado],
+    // Al duplicar, la copia nace en borrador (`duplicar.ts`).
+    beforeOperation: [duplicarComoBorrador, nacePublicado],
     // Lado inverso del guardarraiz: una pagina no puede tapar un articulo del
     // blog, que vive en el mismo espacio de nombres raiz.
     beforeValidate: [
@@ -104,6 +106,8 @@ export const PaginaInstitucional: CollectionConfig = {
         type: "text",
         required: true,
         label: "Título",
+        // Al duplicar, «(copia)» (`duplicar.ts`).
+        hooks: { beforeDuplicate: [conCopia] },
       },
       {
         name: "slug",
@@ -122,6 +126,8 @@ export const PaginaInstitucional: CollectionConfig = {
         // Igual que el resto de slugs (ADR 0005, parte B): solo al crear, o con el
         // permiso. El 301 desde la ruta anterior ya lo crea `revalidarPagina`.
         access: { update: slugEditable },
+        // Al duplicar, una dirección libre: «<dirección>-copia», «-copia-2»… (`duplicar.ts`).
+        hooks: { beforeDuplicate: [slugDeCopia] },
       },
       // Sin uso en la web: solo era una columna del panel (limpieza, paso 1).
       ocultoSinUso({

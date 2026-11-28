@@ -1,7 +1,8 @@
 import type { CollectionConfig } from "payload";
 
 import { ETIQUETAS_DATOS, revalidarDatos } from "../lib/cacheDatos";
-import { escrituraContenido, lecturaContenido } from "../lib/seguridad/acceso";
+import { crearSinonimoDesdeBusqueda } from "../lib/buscador/sinonimoDesdeBusqueda";
+import { escrituraContenido, esPersonal, lecturaContenido } from "../lib/seguridad/acceso";
 
 /**
  * BÚSQUEDAS SIN RESULTADO (2026-11-18): lo que los visitantes buscaron en el sitio y no encontraron,
@@ -12,6 +13,10 @@ import { escrituraContenido, lecturaContenido } from "../lib/seguridad/acceso";
  * correo, un documento o una dirección web (`src/lib/buscador/registro.ts`), y hay límite de
  * frecuencia. Solo lo escribe el servidor (con `overrideAccess`): por la API nadie crea ni edita
  * filas; el editor puede borrarlas una vez atendidas.
+ *
+ * «CREAR SINÓNIMO» (2026-11-28): un botón en cada fila (y en la ficha) guarda en «Sinónimos propios»
+ * del global «Buscador» que lo buscado es lo mismo que otra palabra. Solo para el personal, por el
+ * endpoint `POST /api/busquedas-sin-resultado/<id>/sinonimo/` (`sinonimoDesdeBusqueda.ts`).
  */
 const soloServidor = { update: () => false, create: () => false };
 
@@ -20,10 +25,10 @@ export const BusquedaSinResultado: CollectionConfig = {
   labels: { singular: "Búsqueda sin resultado", plural: "Búsquedas sin resultado" },
   admin: {
     useAsTitle: "texto",
-    defaultColumns: ["texto", "veces", "ultimaVez"],
+    defaultColumns: ["texto", "veces", "ultimaVez", "sinonimo"],
     group: "Configuración",
     description:
-      "Lo que los visitantes buscaron y no encontraron, de la más repetida a la menos. Solo se guarda el texto y cuántas veces se repitió: nada de quien buscó. Si una se repite, añade un sinónimo en «Buscador» o crea la página que falta. Bórrala cuando la hayas atendido.",
+      "Lo que los visitantes buscaron y no encontraron, de la más repetida a la menos. Solo se guarda el texto y cuántas veces se repitió: nada de quien buscó. Si una se repite, pulsa «Crear sinónimo» en su fila o crea la página que falta. Bórrala cuando la hayas atendido.",
     listSearchableFields: ["texto"],
   },
   defaultSort: "-veces",
@@ -41,6 +46,28 @@ export const BusquedaSinResultado: CollectionConfig = {
       },
     ],
   },
+  endpoints: [
+    {
+      path: "/:id/sinonimo",
+      method: "post",
+      handler: async (req) => {
+        let cuerpo: unknown;
+        try {
+          cuerpo = await req.json?.();
+        } catch {
+          cuerpo = undefined;
+        }
+        const { status, ...respuesta } = await crearSinonimoDesdeBusqueda({
+          payload: req.payload,
+          user: req.user,
+          esPersonal: esPersonal(req.user),
+          id: req.routeParams?.id,
+          cuerpo,
+        });
+        return Response.json(respuesta, { status, headers: { "cache-control": "no-store" } });
+      },
+    },
+  ],
   fields: [
     {
       name: "texto",
@@ -68,6 +95,18 @@ export const BusquedaSinResultado: CollectionConfig = {
       admin: {
         readOnly: true,
         date: { pickerAppearance: "dayAndTime", displayFormat: "d MMM yyyy, HH:mm" },
+      },
+    },
+    {
+      // No guarda nada (campo `ui`): es el botón «Crear sinónimo» de la fila y de la ficha.
+      name: "sinonimo",
+      type: "ui",
+      label: "Sinónimo",
+      admin: {
+        components: {
+          Cell: "/components/admin/buscador/CeldaCrearSinonimo",
+          Field: "/components/admin/buscador/CampoCrearSinonimo",
+        },
       },
     },
   ],

@@ -58,8 +58,10 @@ import { default as default_38155e6ccfa1f9d03d1b91a6c770c6b5 } from '../../../co
 import { default as default_7a6e305d8e2e86840bb8274b902265b1 } from '../../../components/admin/aviso/AvisoAutorizacion'
 import { default as default_378e28b57cd32b82d600ec46d2fb7572 } from '../../../components/admin/buscador/CeldaCrearSinonimo'
 import { default as default_1a70dedfeee3eb7327b1e7632a2faf12 } from '../../../components/admin/buscador/CampoCrearSinonimo'
+import { default as default_ea24e9bd7ed565ad359d6f967854c5e5 } from '../../../components/admin/archivos/CeldaAcciones'
 import { default as default_0fd5939e7377923b57680e833dbb83a0 } from '../../../components/admin/AltFlojos'
 import { default as default_930a67e39ecaac12b5ba85a9d056a63d } from '../../../components/admin/listados/FiltroFotosPequenas'
+import { default as default_45271d355687d4c6a68f537ff0e14a98 } from '../../../components/admin/archivos/ColumnaAccionesSiempre'
 import { default as default_5e454bdf69bfb354952f5c8e3b0d94e6 } from '../../../components/admin/aviso/AvisoRedirecciones'
 import { default as default_26ab6d6832a1a0f01610473a5c49ccf3 } from '../../../components/admin/celdas/CeldaDestino'
 import { default as default_9af1848d5dcab59a1614e613a8bc44fd } from '../../../components/admin/celdas/CeldaColeccionRegistro'
@@ -142,8 +144,10 @@ export const importMap = {
   "/components/admin/aviso/AvisoAutorizacion#default": default_7a6e305d8e2e86840bb8274b902265b1,
   "/components/admin/buscador/CeldaCrearSinonimo#default": default_378e28b57cd32b82d600ec46d2fb7572,
   "/components/admin/buscador/CampoCrearSinonimo#default": default_1a70dedfeee3eb7327b1e7632a2faf12,
+  "/components/admin/archivos/CeldaAcciones#default": default_ea24e9bd7ed565ad359d6f967854c5e5,
   "/components/admin/AltFlojos#default": default_0fd5939e7377923b57680e833dbb83a0,
   "/components/admin/listados/FiltroFotosPequenas#default": default_930a67e39ecaac12b5ba85a9d056a63d,
+  "/components/admin/archivos/ColumnaAccionesSiempre#default": default_45271d355687d4c6a68f537ff0e14a98,
   "/components/admin/aviso/AvisoRedirecciones#default": default_5e454bdf69bfb354952f5c8e3b0d94e6,
   "/components/admin/celdas/CeldaDestino#default": default_26ab6d6832a1a0f01610473a5c49ccf3,
   "/components/admin/celdas/CeldaColeccionRegistro#default": default_9af1848d5dcab59a1614e613a8bc44fd,

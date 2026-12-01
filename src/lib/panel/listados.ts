@@ -1,5 +1,7 @@
 import type { CollectionConfig, Field } from "payload";
 
+import { conAccionesDeArchivo } from "./archivos/acciones";
+
 /**
  * LISTADOS DEL PANEL (organización del panel, fase 2, PR 5, 2026-11-19; plan
  * `2026-11-18-panel-organizacion-fase1.md` §5): qué columnas salen por defecto en la lista de cada
@@ -175,8 +177,16 @@ const ENCIMA_DE_LA_TABLA: Record<string, string | ReturnType<typeof enBloque>> =
   "modelos-repuesto": enBloque("modelos-repuesto"),
 };
 
+/**
+ * Al final, la columna «Acciones» de «Fotos y archivos» (la vista previa, tanda 27 t5;
+ * `archivos/acciones.ts`): va detrás de las columnas de esta tabla.
+ */
 export function conListados(colecciones: CollectionConfig[]): CollectionConfig[] {
-  return colecciones.map((c) => {
+  return conAccionesDeArchivo(colecciones.map(conListado));
+}
+
+function conListado(c: CollectionConfig): CollectionConfig {
+  {
     const listado = LISTADOS[c.slug];
     if (!listado) return c;
     const encima = ENCIMA_DE_LA_TABLA[c.slug];
@@ -203,5 +213,5 @@ export function conListados(colecciones: CollectionConfig[]): CollectionConfig[]
           : campos;
       })(conMiniatura(c.fields, new Set(listado.columnas))),
     };
-  });
+  }
 }

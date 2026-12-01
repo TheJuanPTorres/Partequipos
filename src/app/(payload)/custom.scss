@@ -2743,3 +2743,299 @@ html[data-theme="dark"] :is(.auth-fields, .where-builder, .group-by-builder, .up
     margin-bottom: 0;
   }
 }
+
+/* =========================================================================
+   VISTA PREVIA DE ARCHIVOS (tanda 27 t5)
+   La columna «Acciones» de «Fotos y archivos» (`CeldaAcciones`) y la ventana
+   del ojo (`VentanaVistaPrevia`). Sin animaciones: nada que apagar con
+   «reducir movimiento».
+   ========================================================================= */
+
+/* El contenedor de los botones de cada archivo: uno al lado de otro. */
+.pq-acciones-archivo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pq-accion-archivo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--pq-campo-borde);
+  border-radius: var(--pq-radius-lg);
+  background: var(--pq-background);
+  color: var(--pq-foreground);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--pq-muted);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--pq-foreground);
+    outline-offset: 2px;
+  }
+}
+
+.pq-vp {
+  width: min(1100px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--pq-border);
+  border-radius: var(--pq-radius-2xl);
+  background: var(--pq-background);
+  color: var(--pq-foreground);
+  font-family: var(--pq-font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: start;
+  white-space: normal;
+
+  &::backdrop {
+    background: rgb(0 0 0 / 60%);
+  }
+
+  /* `display` solo abierto: cerrado, el navegador lo oculta. */
+  &[open] {
+    display: flex;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  video:focus-visible {
+    outline: 2px solid var(--pq-foreground);
+    outline-offset: 2px;
+  }
+
+  .pq-aviso {
+    margin: 0;
+  }
+
+  &__caja {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  &__cabecera {
+    display: flex;
+    flex: none;
+    gap: 12px;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--pq-border);
+  }
+
+  &__titulo {
+    min-width: 0;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  &__antetitulo {
+    display: block;
+    color: var(--pq-muted-foreground);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  &__cerrar {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--pq-campo-borde);
+    border-radius: var(--pq-radius-lg);
+    background: var(--pq-background);
+    color: var(--pq-foreground);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--pq-muted);
+    }
+  }
+
+  &__cuerpo {
+    display: grid;
+    flex: 1;
+    gap: 16px;
+    align-content: start;
+    min-height: 0;
+    padding: 16px;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  &__estado {
+    margin: 0;
+    color: var(--pq-muted-foreground);
+  }
+
+  /* La imagen o el vídeo, enteros: hasta lo que dé la ventana, sin recortar. */
+  &__lienzo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    border-radius: var(--pq-radius-xl);
+    background: var(--pq-muted);
+  }
+
+  &__imagen,
+  &__video {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: min(62dvh, 720px);
+    object-fit: contain;
+  }
+
+  &__video {
+    width: 100%;
+    background: #000;
+  }
+
+  /* El visor tipo libro es del sitio, con sus colores claros: sobre blanco también en oscuro. */
+  &__libro {
+    min-width: 0;
+    padding: 12px;
+    border-radius: var(--pq-radius-xl);
+    background: #fff;
+    color: #171717;
+  }
+
+  &__sin-vista {
+    display: grid;
+    gap: 8px;
+    justify-items: center;
+    padding: 24px 16px;
+    border-radius: var(--pq-radius-xl);
+    background: var(--pq-muted);
+    color: var(--pq-muted-foreground);
+    text-align: center;
+
+    p {
+      max-width: 46ch;
+      margin: 0;
+      color: var(--pq-foreground);
+    }
+  }
+
+  &__muestra {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    padding: 16px;
+    border-radius: var(--pq-radius-xl);
+    background: var(--pq-muted);
+
+    p {
+      margin: 0;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__tamano {
+    display: block;
+    color: var(--pq-muted-foreground);
+    font-family: var(--pq-font-sans);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  &__datos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+    gap: 12px 16px;
+    margin: 0;
+
+    div {
+      min-width: 0;
+    }
+
+    dt {
+      color: var(--pq-muted-foreground);
+      font-size: 12px;
+    }
+
+    dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__enlaces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin: 0;
+
+    a {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+      min-height: 24px;
+    }
+  }
+
+  &__usos {
+    padding-top: 16px;
+    border-top: 1px solid var(--pq-border);
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    ul {
+      display: grid;
+      gap: 6px;
+      margin: 0 0 8px;
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__coleccion {
+    display: inline-block;
+    margin-right: 4px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--pq-muted);
+    color: var(--pq-foreground);
+    font-size: 12px;
+  }
+}

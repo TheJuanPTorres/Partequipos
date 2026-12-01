@@ -69,7 +69,6 @@ import { AparienciaPanel } from "./globals/AparienciaPanel";
 import { VacantesBuk } from "./globals/VacantesBuk";
 import { CorreoFormularios } from "./globals/CorreoFormularios";
 import { adaptadorCorreo } from "./lib/correo/adaptador";
-import { conAccionesDeArchivo } from "./lib/panel/archivos/acciones";
 import { BLOQUES_DE_TEXTO } from "./lib/panel/archivos/consultaUsos";
 import { conListados } from "./lib/panel/listados";
 import { colaSoloPersonal, ejecutarColaSoloCron } from "./lib/publicacionProgramada";
@@ -240,54 +239,51 @@ export default buildConfig({
    * (`src/lib/registro/`). Va por fuera, sobre las colecciones ya completas.
    */
   collections: conRegistro(
-    // Columna «Acciones» con la vista previa en «Fotos y archivos» (tanda 27 t5): `acciones.ts`.
-    conAccionesDeArchivo(
-      conListados(
-        sinPestanaApi(
-          conUltimoEditor(
-            conVerEnElSitio([
-              // Leads de los formularios publicos. Unica coleccion con datos personales:
-              // su control de acceso de lectura es privado, no publico como el catalogo.
-              // Primero en el menu: es lo mas urgente de revisar (CLAUDE.md §10.11).
-              Solicitud,
-              // Repuestos: la ficha primero, luego sus clasificaciones.
-              ModeloRepuesto,
-              Marca,
-              TipoEquipo,
-              CategoriaTecnica,
-              // Maquinaria (ADR 0007): colecciones propias, separadas de las de repuestos.
-              EquipoNuevo,
-              EquipoUsado,
-              MarcaMaquinaria,
-              TipoMaquinaria,
-              CategoriaMaquinaria,
-              AtributoFicha,
-              CategoriaUsada,
-              MarcaUsada,
-              // Lubricantes: marca -> categoria de aplicacion. Dos niveles, no tres.
-              MarcaLubricante,
-              CategoriaLubricante,
-              // Páginas y blog. Los articulos se sirven en la raiz /{slug}/, igual que las
-              // paginas institucionales: de ahi el guardarrail de unicidad entre ambas.
-              PaginaInstitucional,
-              Articulo,
-              CategoriaBlog,
-              PreguntaFrecuente,
-              Testimonio,
-              Sede,
-              BusquedaSinResultado,
-              // Archivos. Los PDF (ficha técnica de los equipos nuevos) nunca en Media.
-              Media,
-              Documento,
-              Video,
-              Animacion,
-              Fuente,
-              // Configuracion (el global de SEO va el primero del grupo en el menú).
-              Redirects,
-              Users,
-              RegistroActividad,
-            ]),
-          ),
+    conListados(
+      sinPestanaApi(
+        conUltimoEditor(
+          conVerEnElSitio([
+            // Leads de los formularios publicos. Unica coleccion con datos personales:
+            // su control de acceso de lectura es privado, no publico como el catalogo.
+            // Primero en el menu: es lo mas urgente de revisar (CLAUDE.md §10.11).
+            Solicitud,
+            // Repuestos: la ficha primero, luego sus clasificaciones.
+            ModeloRepuesto,
+            Marca,
+            TipoEquipo,
+            CategoriaTecnica,
+            // Maquinaria (ADR 0007): colecciones propias, separadas de las de repuestos.
+            EquipoNuevo,
+            EquipoUsado,
+            MarcaMaquinaria,
+            TipoMaquinaria,
+            CategoriaMaquinaria,
+            AtributoFicha,
+            CategoriaUsada,
+            MarcaUsada,
+            // Lubricantes: marca -> categoria de aplicacion. Dos niveles, no tres.
+            MarcaLubricante,
+            CategoriaLubricante,
+            // Páginas y blog. Los articulos se sirven en la raiz /{slug}/, igual que las
+            // paginas institucionales: de ahi el guardarrail de unicidad entre ambas.
+            PaginaInstitucional,
+            Articulo,
+            CategoriaBlog,
+            PreguntaFrecuente,
+            Testimonio,
+            Sede,
+            BusquedaSinResultado,
+            // Archivos. Los PDF (ficha técnica de los equipos nuevos) nunca en Media.
+            Media,
+            Documento,
+            Video,
+            Animacion,
+            Fuente,
+            // Configuracion (el global de SEO va el primero del grupo en el menú).
+            Redirects,
+            Users,
+            RegistroActividad,
+          ]),
         ),
       ),
     ),

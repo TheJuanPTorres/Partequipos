@@ -10,8 +10,8 @@ import { vistaPreviaDe } from "./vistaPrevia";
  * «Acciones» con el botón «Vista previa» (y los que vengan: «Copiar dirección»), también en el
  * selector «Elegir existente» de los campos de subida, que pinta la misma lista.
  *
- * Se aplica por fuera en `payload.config.ts` (`conAccionesDeArchivo`), como `conListados`: la
- * colección no se toca. Añade a cada una:
+ * Se aplica por fuera, al final de `conListados` (`listados.ts`): la colección no se toca.
+ * Añade a cada una:
  * - el campo `ui` `acciones` (sin esquema), con su celda `CeldaAcciones`;
  * - la columna al final de las de por defecto, y el componente que la activa a quien ya tenía
  *   sus columnas guardadas (Payload deja apagada una columna nueva en ese caso);

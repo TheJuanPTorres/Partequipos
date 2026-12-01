@@ -156,7 +156,19 @@ for (const vista of vistas) {
     const resp = await pagina.goto(pagina_url, { waitUntil: "load", timeout: 60000 });
     if (!resp || resp.status() !== 200) throw new Error(`HTTP ${resp?.status()}`);
     await pagina.waitForTimeout(800);
-    const boton = pagina.locator("a[aria-haspopup='dialog']", { hasText: "Ver productos" }).first();
+    // El grupo con MÁS productos: ahí se ven todas las columnas.
+    const indice = await pagina.evaluate(() => {
+      const enlaces = [...document.querySelectorAll("a[aria-haspopup='dialog']")].filter((a) =>
+        /Ver productos/.test(a.textContent ?? ""),
+      );
+      const cuenta = enlaces.map(
+        (a) => a.closest("li")?.querySelectorAll("[class*='listaProductos'] > li").length ?? 0,
+      );
+      return cuenta.indexOf(Math.max(...cuenta));
+    });
+    const boton = pagina
+      .locator("a[aria-haspopup='dialog']", { hasText: "Ver productos" })
+      .nth(Math.max(indice, 0));
     await boton.scrollIntoViewIfNeeded({ timeout: 8000 });
     await pagina.waitForTimeout(500);
     const a = await pagina.evaluate(medirAcciones);

@@ -45,10 +45,13 @@ const navegador = await pw.chromium.launch({
   headless: true,
 });
 const secreto = process.env.VERCEL_AUTOMATION_BYPASS_SECRET ?? "";
+const decir = (t) =>
+  process.stdout.write(`${t}
+`);
 const fallos = [];
 const nota = (vista, msg) => {
   fallos.push(`✗ ${vista}: ${msg}`);
-  console.log(`✗ ${vista}: ${msg}`);
+  decir(`✗ ${vista}: ${msg}`);
 };
 
 /** En la página: comprueba la fila de acciones de TODAS las tarjetas. */
@@ -172,7 +175,7 @@ for (const vista of vistas) {
     await boton.scrollIntoViewIfNeeded({ timeout: 8000 });
     await pagina.waitForTimeout(500);
     const a = await pagina.evaluate(medirAcciones);
-    console.log(`${v}: ${a.n} tarjetas, ${a.problemas.length} problemas en las acciones`);
+    decir(`${v}: ${a.n} tarjetas, ${a.problemas.length} problemas en las acciones`);
     for (const p of a.problemas) nota(v, p);
     const tarjeta = boton.locator("xpath=ancestor::li[1]");
     await tarjeta.screenshot({ path: path.join(carpeta, `tarjeta-${v.replace("@", "z")}.png`) });
@@ -181,7 +184,7 @@ for (const vista of vistas) {
     await boton.click();
     await pagina.waitForTimeout(700);
     const p = await pagina.evaluate(medirPanel);
-    console.log(`${v}: panel`, JSON.stringify({ ...p, problemas: undefined }));
+    decir(`${v}: panel`, JSON.stringify({ ...p, problemas: undefined }));
     for (const x of p.problemas) nota(v, `panel: ${x}`);
     if (p.htmlOverflow !== "hidden") nota(v, "la página de atrás se puede desplazar");
     await pagina.screenshot({ path: path.join(carpeta, `panel-${v.replace("@", "z")}.png`) });
@@ -214,5 +217,5 @@ for (const vista of vistas) {
   await contexto.close();
 }
 await navegador.close();
-console.log(fallos.length ? `\n${fallos.length} fallo(s)` : "\nTodo en orden");
+decir(fallos.length ? `\n${fallos.length} fallo(s)` : "\nTodo en orden");
 process.exit(fallos.length ? 1 : 0);

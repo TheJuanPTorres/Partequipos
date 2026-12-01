@@ -324,6 +324,10 @@ oficial, no lo pongas.
   importante. Cuando el sitio tiene que recortarla para encajarla (por ejemplo,
   en la portada), conserva esa zona.
 - Fotos grandes, sí; enormes, no: con 2.000–2.500 px de ancho sobra.
+- **Vista previa (el ojo):** en la lista de Imágenes y al «Elegir existente»
+  desde una ficha, el ojo de cada fila abre la imagen en grande, con sus
+  medidas y su peso, y **«Dónde se usa»**: las fichas que la tienen puesta.
+  Mira ahí antes de borrar una. Esc o la X la cierran, sin perder lo elegido.
 
 ### 5.6 Subir vídeos
 
@@ -335,6 +339,10 @@ oficial, no lo pongas.
 
 ### 5.6 bis Un PDF para leer como libro («Documento en visor»)
 
+- **Vista previa (el ojo)** en **Fotos y archivos → Documentos** (y en Vídeos
+  y Fuentes): abre el PDF como libro si ya tiene sus «Páginas como imágenes»
+  (si no, el enlace para abrirlo en otra pestaña), con el número de páginas,
+  el peso y **«Dónde se usa»**.
 - En una página, el bloque **«Documento en visor»** muestra un PDF de
   **Fotos y archivos → Documentos** como un libro: se pasan las páginas, hay
   miniaturas, zoom, pantalla completa y el botón **«Descargar PDF»**. Se puede

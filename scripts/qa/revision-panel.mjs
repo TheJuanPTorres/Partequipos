@@ -34,6 +34,8 @@
  *   lubricantes, solo a 1440, #507), `publicar` (publicar y despublicar en bloque las filas QA- de
  *   artículos y páginas, que deja como estaban) y `oscuro`, solo o detrás de otro modo
  *   («avisos oscuro»). Sin modo, la pasada normal en claro.
+ * - Modo `vista-previa` (tanda 27 t5): el ojo de «Fotos y archivos» y de «Elegir existente», con
+ *   capturas de la ventana de una imagen, un PDF, un vídeo y una fuente; solo lee.
  * - Modo `sinonimo` (#631): «Crear sinónimo» desde «Búsquedas sin resultado», por efecto; crea una
  *   búsqueda de prueba y devuelve «Sinónimos propios» a como estaba.
  * - No escribe nada en el panel, salvo el modo `arrastrar`, que cambia el orden y lo devuelve: solo navega y lee. En modo `ficha` pulsa
@@ -1131,6 +1133,200 @@ try {
       hallazgos.push({ pantalla: "consola", ancho: ancho.nombre, errores });
       hallazgos.push({ pantalla: "peticiones-fallidas", ancho: ancho.nombre, fallidas });
       decir(`${bien ? "✓" : "✗"} sinónimo (${ancho.nombre}): ${JSON.stringify(r)}`);
+      await contexto.close();
+      continue;
+    }
+
+    /*
+     * Modo `vista-previa` (tanda 27 t5): el ojo de «Fotos y archivos». En la lista de Imágenes,
+     * Documentos (uno con «Páginas como imágenes» y otro sin ellas, si los hay), Vídeos y Fuentes
+     * abre la ventana de la primera fila y anota: que no sale de la lista, que la ventana cabe en
+     * la pantalla, que el foco queda dentro (también con Tab), los datos, «Dónde se usa», y que
+     * Escape cierra y devuelve el foco al ojo. Después, en «Elegir existente» de una ficha nueva
+     * sin guardar: la ventana se abre sobre el cajón y Escape cierra SOLO la ventana. Y sin
+     * sesión, el endpoint responde 403. Solo lee.
+     */
+    if (MODO === "vista-previa") {
+      const api = (ruta) =>
+        pagina.evaluate(async (r) => {
+          const x = await fetch(r, { credentials: "include" });
+          return { status: x.status, cuerpo: await x.json().catch(() => null) };
+        }, ruta);
+      await pagina.goto(`${base}/admin`, { waitUntil: "networkidle" });
+
+      const primero = async (coleccion, filtro = "") =>
+        (await api(`/api/${coleccion}/?depth=0&limit=1${filtro}`)).cuerpo?.docs?.[0]?.id ?? null;
+      const casos = [
+        { nombre: "imagen", coleccion: "media", id: await primero("media") },
+        {
+          nombre: "pdf-libro",
+          coleccion: "documentos",
+          id: await primero("documentos", "&where[paginas][exists]=true"),
+        },
+        {
+          nombre: "pdf-sin-paginas",
+          coleccion: "documentos",
+          id: await primero("documentos", "&where[paginas][exists]=false"),
+        },
+        { nombre: "video", coleccion: "videos", id: await primero("videos") },
+        { nombre: "fuente", coleccion: "fuentes", id: await primero("fuentes") },
+      ];
+
+      // Lo que se mira de la ventana abierta.
+      const medir = () =>
+        pagina.evaluate(() => {
+          const d = document.querySelector("dialog.pq-vp[open]");
+          if (!d) return null;
+          const c = d.getBoundingClientRect();
+          const cuerpo = d.querySelector(".pq-vp__cuerpo");
+          return {
+            cabeEnVentana:
+              c.left >= 0 &&
+              c.top >= 0 &&
+              c.right <= window.innerWidth + 1 &&
+              c.bottom <= window.innerHeight + 1,
+            sinDesbordeHorizontal: cuerpo ? cuerpo.scrollWidth <= cuerpo.clientWidth + 1 : null,
+            focoDentro: d.contains(document.activeElement),
+            titulo: d.querySelector(".pq-vp__titulo")?.textContent?.trim().slice(0, 120),
+            datos: [...d.querySelectorAll(".pq-vp__datos div")].map((x) =>
+              x.textContent.trim().slice(0, 80),
+            ),
+            usos:
+              d.querySelectorAll(".pq-vp__usos li").length ||
+              d.querySelector(".pq-vp__usos p")?.textContent?.trim(),
+            aviso: d.querySelector(".pq-aviso")?.textContent?.trim().slice(0, 120) ?? null,
+            dentroDeCajon: Boolean(d.parentElement?.closest('[class*="modal-item"]')),
+          };
+        });
+      const tabDentro = async () => {
+        let dentro = true;
+        for (let i = 0; i < 12; i++) {
+          await pagina.keyboard.press(i % 4 === 3 ? "Shift+Tab" : "Tab");
+          dentro &&= await pagina.evaluate(() =>
+            Boolean(document.querySelector("dialog.pq-vp[open]")?.contains(document.activeElement)),
+          );
+        }
+        return dentro;
+      };
+      const focoEnElOjo = () =>
+        pagina.evaluate(() =>
+          (document.activeElement?.getAttribute("aria-label") ?? "").startsWith("Vista previa de "),
+        );
+
+      const resultados = [];
+      for (const caso of casos) {
+        const r = { caso: caso.nombre, ancho: ancho.nombre };
+        if (caso.id === null) {
+          resultados.push({ ...r, omitido: "no hay ninguno en este preview", bien: true });
+          continue;
+        }
+        const lista = `${base}/admin/collections/${caso.coleccion}?where[id][equals]=${caso.id}`;
+        await pagina.goto(lista, { waitUntil: "networkidle" });
+        await pagina.waitForTimeout(1500);
+        const ojo = pagina.getByRole("button", { name: /^Vista previa de / }).first();
+        r.boton = await ojo.count();
+        if (!r.boton) {
+          resultados.push({ ...r, bien: false });
+          continue;
+        }
+        await ojo.scrollIntoViewIfNeeded();
+        await ojo.click();
+        await pagina.locator("dialog.pq-vp[open] .pq-vp__usos").waitFor({ timeout: 30_000 });
+        // La imagen, las páginas del libro o el contador de páginas, antes de la captura.
+        await pagina.waitForTimeout(3500);
+        r.sigueEnLaLista = new URL(pagina.url()).pathname
+          .replace(/\/$/, "")
+          .endsWith(`/collections/${caso.coleccion}`);
+        Object.assign(r, await medir());
+        await pagina.screenshot({
+          path: path.join(salida, `vista-previa-${caso.nombre}-${ancho.nombre}.png`),
+        });
+        r.tabDentro = await tabDentro();
+        await pagina.keyboard.press("Escape");
+        await pagina.waitForTimeout(400);
+        r.escapeCierra = (await pagina.locator("dialog.pq-vp").count()) === 0;
+        r.focoVuelve = await focoEnElOjo();
+        r.bien = Boolean(
+          r.sigueEnLaLista &&
+          r.cabeEnVentana &&
+          r.sinDesbordeHorizontal &&
+          r.focoDentro &&
+          r.tabDentro &&
+          r.usos &&
+          r.escapeCierra &&
+          r.focoVuelve,
+        );
+        resultados.push(r);
+      }
+
+      // «Elegir existente», en una ficha nueva que no se guarda.
+      const cajon = { caso: "elegir-existente", ancho: ancho.nombre };
+      await pagina.goto(`${base}/admin/collections/marcas/create`, { waitUntil: "networkidle" });
+      await pagina.waitForTimeout(1500);
+      const elegir = pagina.locator(".upload .list-drawer__toggler, .upload__listToggler").first();
+      cajon.botonElegir = await elegir.count();
+      if (cajon.botonElegir) {
+        await elegir.scrollIntoViewIfNeeded();
+        await elegir.click();
+        const ojo = pagina
+          .locator('[class*="modal-item"]')
+          .getByRole("button", { name: /^Vista previa de / })
+          .first();
+        await ojo.waitFor({ timeout: 30_000 });
+        await ojo.scrollIntoViewIfNeeded();
+        await ojo.click();
+        await pagina.locator("dialog.pq-vp[open] .pq-vp__usos").waitFor({ timeout: 30_000 });
+        await pagina.waitForTimeout(2500);
+        Object.assign(cajon, await medir());
+        await pagina.screenshot({
+          path: path.join(salida, `vista-previa-elegir-existente-${ancho.nombre}.png`),
+        });
+        cajon.tabDentro = await tabDentro();
+        await pagina.keyboard.press("Escape");
+        await pagina.waitForTimeout(600);
+        cajon.escapeCierra = (await pagina.locator("dialog.pq-vp").count()) === 0;
+        // El cajón sigue abierto: el ojo de la fila sigue a la vista y con el foco.
+        cajon.cajonSigueAbierto = await ojo.isVisible();
+        cajon.focoVuelve = await focoEnElOjo();
+        cajon.sigueEnLaFicha = /\/collections\/marcas\/create\/?$/.test(
+          new URL(pagina.url()).pathname,
+        );
+      }
+      cajon.bien = Boolean(
+        cajon.botonElegir &&
+        cajon.dentroDeCajon &&
+        cajon.cabeEnVentana &&
+        cajon.focoDentro &&
+        cajon.tabDentro &&
+        cajon.escapeCierra &&
+        cajon.cajonSigueAbierto &&
+        cajon.focoVuelve &&
+        cajon.sigueEnLaFicha,
+      );
+      resultados.push(cajon);
+
+      // Sin sesión, el endpoint no da nada: 403.
+      const anonimo = await navegador.newContext();
+      await instalarDerivacion(anonimo, origin, bypass);
+      const sinSesion = await anonimo.newPage();
+      await sinSesion.goto(`${base}/admin/login`, { waitUntil: "domcontentloaded" });
+      const estadoSinSesion = await sinSesion.evaluate(
+        async () => (await fetch("/api/media/1/vista-previa/")).status,
+      );
+      await anonimo.close();
+      resultados.push({
+        caso: "sin-sesion",
+        ancho: ancho.nombre,
+        status: estadoSinSesion,
+        bien: estadoSinSesion === 403,
+      });
+
+      for (const r of resultados) {
+        hallazgos.push({ pantalla: "vista-previa", ...r });
+        decir(`${r.bien ? "✓" : "✗"} vista previa · ${r.caso} (${r.ancho}): ${JSON.stringify(r)}`);
+      }
+      hallazgos.push({ pantalla: "consola", ancho: ancho.nombre, errores });
+      hallazgos.push({ pantalla: "peticiones-fallidas", ancho: ancho.nombre, fallidas });
       await contexto.close();
       continue;
     }

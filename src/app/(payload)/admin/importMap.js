@@ -50,6 +50,7 @@ import { default as default_6e0a7f95b752e38279b0c95732beef83 } from '../../../co
 import { default as default_62f5c571abea184f2a2009cb72fbc5c0 } from '../../../components/admin/CampoSoloAditamentos'
 import { default as default_f4712ba04226872691305c226599165d } from '../../../components/admin/celdas/CeldaVisible'
 import { default as default_5d7e611db279a1e64d6ebeff0181e8da } from '../../../components/admin/EtiquetaProducto'
+import { default as default_27eec6c362634d1ab1b26274918e6e96 } from '../../../components/admin/codigo/ComprobarDesborde'
 import { default as default_7afa784110d90c3c093bacc977ecd19b } from '../../../components/admin/AvisoBloques'
 import { default as default_c109ce541d2210185cddcb9e5d98a2d1 } from '../../../components/admin/aviso/AvisoContrasteTitulo'
 import { default as default_6b3563e09f348391483892d49429a65e } from '../../../components/admin/aviso/AvisoRecorteMovil'
@@ -136,6 +137,7 @@ export const importMap = {
   "/components/admin/CampoSoloAditamentos#default": default_62f5c571abea184f2a2009cb72fbc5c0,
   "/components/admin/celdas/CeldaVisible#default": default_f4712ba04226872691305c226599165d,
   "/components/admin/EtiquetaProducto#default": default_5d7e611db279a1e64d6ebeff0181e8da,
+  "/components/admin/codigo/ComprobarDesborde#default": default_27eec6c362634d1ab1b26274918e6e96,
   "/components/admin/AvisoBloques#default": default_7afa784110d90c3c093bacc977ecd19b,
   "/components/admin/aviso/AvisoContrasteTitulo#default": default_c109ce541d2210185cddcb9e5d98a2d1,
   "/components/admin/aviso/AvisoRecorteMovil#default": default_6b3563e09f348391483892d49429a65e,

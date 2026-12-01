@@ -4,6 +4,7 @@ import { tieneCabecera, type VistaBloque } from "@/lib/bloques/vista";
 import { buildBreadcrumbJsonLd, type BreadcrumbItem } from "@/lib/seo/jsonLd";
 
 import { DocumentoVisor } from "@/components/documentos/DocumentoVisor";
+import { HtmlSeguro } from "@/components/html/HtmlSeguro";
 
 import { BloqueCabeceraVideo } from "./BloqueCabeceraVideo";
 import { BloqueCifras } from "./BloqueCifras";
@@ -24,9 +25,16 @@ type Props = {
   bloques: VistaBloque[];
   /** Origen, Turnstile y WhatsApp del bloque «Formulario de contacto». */
   formulario: ContextoFormulario;
+  /** El número de WhatsApp de la empresa, para `<pt-boton-whatsapp>` del bloque «HTML». */
+  numeroWhatsApp?: string | null;
 };
 
-function bloque(b: VistaBloque, clave: string, formulario: ContextoFormulario) {
+function bloque(
+  b: VistaBloque,
+  clave: string,
+  formulario: ContextoFormulario,
+  numeroWhatsApp: string | null,
+) {
   switch (b.blockType) {
     case "cabeceraVideo":
       return <BloqueCabeceraVideo key={clave} {...b} />;
@@ -48,6 +56,21 @@ function bloque(b: VistaBloque, clave: string, formulario: ContextoFormulario) {
       return <BloqueFormularioContacto key={clave} {...b} contexto={formulario} />;
     case "procesoPasos":
       return <BloqueProcesoPasos key={clave} {...b} />;
+    case "codigoHtml":
+      return (
+        <HtmlSeguro
+          key={clave}
+          html={b.html}
+          css={b.css}
+          ambito={`pt-html-${clave.replace(/[^\w-]/g, "")}`}
+          contexto={{
+            origen: formulario.origen,
+            siteKey: formulario.siteKey,
+            whatsapp: numeroWhatsApp,
+          }}
+          bloque
+        />
+      );
     case "documentoVisor":
       return (
         <div key={clave} id={b.ancla ?? undefined} className={estilos.documento}>
@@ -65,7 +88,13 @@ function bloque(b: VistaBloque, clave: string, formulario: ContextoFormulario) {
  * UN SOLO `<h1>`: el del bloque de cabecera; si la página no tiene cabecera,
  * el título de la página.
  */
-export function PaginaConBloques({ titulo, migas, bloques, formulario }: Props) {
+export function PaginaConBloques({
+  titulo,
+  migas,
+  bloques,
+  formulario,
+  numeroWhatsApp = null,
+}: Props) {
   return (
     <main className={estilos.pagina}>
       <JsonLd data={buildBreadcrumbJsonLd(migas)} />
@@ -86,10 +115,10 @@ export function PaginaConBloques({ titulo, migas, bloques, formulario }: Props) 
          */
         return b.ancla ? (
           <div key={clave} id={b.ancla} className={estilos.ancla}>
-            {bloque(b, clave, formulario)}
+            {bloque(b, clave, formulario, numeroWhatsApp)}
           </div>
         ) : (
-          bloque(b, clave, formulario)
+          bloque(b, clave, formulario, numeroWhatsApp)
         );
       })}
     </main>

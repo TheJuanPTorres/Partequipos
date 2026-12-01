@@ -104,9 +104,12 @@ if (modo === "crear") {
   const pag = docs.find((d) => d.slug === SLUGS[0]);
   const blo = docs.find((d) => d.slug === SLUGS[1]);
   if (!pag || !blo) throw new Error("Faltan las páginas de prueba: `crear` primero.");
-  // Usuarios en memoria, con la forma que ve el acceso (no se crean cuentas).
-  const editor = { id: 999001, collection: "users", rol: "editor", puedeUsarCodigo: false };
-  const conPermiso = { ...editor, id: 999002, puedeUsarCodigo: true };
+  // Usuarios en memoria, con la forma que ve el acceso (no se crean cuentas ni se cambian roles).
+  // El id es el de una cuenta real del preview: «último editor» lo guarda con clave foránea.
+  const cuenta = (await payload.find({ collection: "users", depth: 0, limit: 1 })).docs[0];
+  if (!cuenta) throw new Error("El preview no tiene ningún usuario.");
+  const editor = { id: cuenta.id, collection: "users", rol: "editor", puedeUsarCodigo: false };
+  const conPermiso = { ...editor, puedeUsarCodigo: true };
   let fallos = 0;
   const comprobar = (bien: boolean, que: string) => {
     console.log(`${bien ? "✓" : "✗"} ${que}`);
@@ -123,12 +126,14 @@ if (modo === "crear") {
       overrideAccess: false,
       user: user as never,
     });
+  // Rechazado, y por el gancho de permisos (no por cualquier otro error).
   const falla = async (f: () => Promise<unknown>) => {
     try {
       await f();
       return false;
-    } catch {
-      return true;
+    } catch (e) {
+      const texto = JSON.stringify((e as { data?: unknown }).data ?? String(e));
+      return texto.includes("Puede usar código");
     }
   };
 

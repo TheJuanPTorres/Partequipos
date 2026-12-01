@@ -33,6 +33,8 @@
  *   devuelve a como estaba, #441), `pestanas` (cada pestaña de una ficha de maquinaria y una de
  *   lubricantes, solo a 1440, #507) y `oscuro`, solo o detrás de otro modo
  *   («avisos oscuro»). Sin modo, la pasada normal en claro.
+ * - Modo `sinonimo` (#631): «Crear sinónimo» desde «Búsquedas sin resultado», por efecto; crea una
+ *   búsqueda de prueba y devuelve «Sinónimos propios» a como estaba.
  * - No escribe nada en el panel, salvo el modo `arrastrar`, que cambia el orden y lo devuelve: solo navega y lee. En modo `ficha` pulsa
  *   «Guardar» con 5 «Destacar» marcados, que la validación rechaza, y comprueba
  *   después en la API que no se guardó nada.
@@ -856,6 +858,183 @@ try {
      * en la primera fila la PRIMERA celda (el logo, la foto o el estado) y la del NOMBRE, y anota si
      * entra en la ficha. Solo lee.
      */
+    /*
+     * Modo `sinonimo` (2026-11-28, #631): «Crear sinónimo» desde «Búsquedas sin resultado», por
+     * efecto. Registra una búsqueda inventada (como la lupa del sitio), y en su fila: abre el
+     * recuadro sin entrar en la ficha, comprueba que un destino que no encuentra nada NO se guarda,
+     * que Escape cierra y devuelve el foco, y que un destino real se guarda en «Sinónimos propios».
+     * A 1440 deja la búsqueda en la lista (y mira el botón en la ficha); en móvil la quita. Al
+     * acabar cada ancho devuelve «Sinónimos propios» a como estaba, y comprueba que sin sesión el
+     * endpoint responde 401.
+     */
+    if (MODO === "sinonimo") {
+      const TERMINO = "pajaritaqa";
+      const lista = `${base}/admin/collections/busquedas-sin-resultado?search=${TERMINO}`;
+      const api = (ruta, opciones) =>
+        pagina.evaluate(
+          async ([r, o]) => {
+            const x = await fetch(r, {
+              credentials: "include",
+              headers: { "content-type": "application/json" },
+              ...o,
+            });
+            return { status: x.status, cuerpo: await x.json().catch(() => null) };
+          },
+          [ruta, opciones ?? {}],
+        );
+      const sinonimosAhora = async () =>
+        (await api("/api/globals/buscador/?depth=0")).cuerpo?.sinonimos ?? "";
+      const filaDe = async () =>
+        (await api(`/api/busquedas-sin-resultado/?depth=0&where[texto][equals]=${TERMINO}`)).cuerpo
+          ?.docs?.[0] ?? null;
+
+      await pagina.goto(`${base}/admin`, { waitUntil: "networkidle" });
+      const antes = await sinonimosAhora();
+      if (antes.includes(TERMINO)) fallar(`«Sinónimos propios» ya tiene «${TERMINO}»: quítalo.`);
+      const r = { ancho: ancho.nombre };
+      try {
+        // La búsqueda de prueba, por la misma ruta que usa la lupa del sitio.
+        if (!(await filaDe())) {
+          await api("/api/buscar/registro/", {
+            method: "POST",
+            body: JSON.stringify({ q: TERMINO }),
+          });
+          await pagina.waitForTimeout(2500);
+        }
+        const fila = await filaDe();
+        if (!fila)
+          fallar(`No se registró la búsqueda «${TERMINO}» (¿«Guardar las búsquedas» apagado?).`);
+
+        await pagina.goto(lista, { waitUntil: "networkidle" });
+        await pagina.waitForTimeout(1500);
+        r.cabeceras = await pagina
+          .locator("table thead th")
+          .evaluateAll((ths) => ths.map((th) => th.textContent.trim()).filter(Boolean));
+        const tr = pagina.locator("table tbody tr", { hasText: TERMINO }).first();
+        const abrir = tr.getByRole("button", { name: /Crear sinónimo/ });
+        r.boton = await abrir.count();
+        await pagina.screenshot({ path: path.join(salida, `sinonimo-lista-${ancho.nombre}.png`) });
+        if (!r.boton) fallar(`La fila de «${TERMINO}» no tiene el botón (${ancho.nombre}).`);
+
+        await abrir.scrollIntoViewIfNeeded();
+        await abrir.click();
+        await pagina.waitForTimeout(600);
+        r.sigueEnLaLista = new URL(pagina.url()).pathname
+          .replace(/\/$/, "")
+          .endsWith("/busquedas-sin-resultado");
+        const caja = pagina.locator(".pq-sinonimo").first();
+        const destino = caja.getByLabel("Es lo mismo que");
+        r.termino = await caja.getByLabel("Lo que buscaron").inputValue();
+        r.focoEnDestino = await destino.evaluate((el) => document.activeElement === el);
+        // ¿El recuadro se ve entero? Ni más ancho que la ventana ni recortado por dentro.
+        r.caja = await caja.evaluate((el) => {
+          const c = el.getBoundingClientRect();
+          return {
+            ancho: Math.round(c.width),
+            alto: Math.round(c.height),
+            ventana: window.innerWidth,
+            cabeEnVentana: c.width <= window.innerWidth,
+            desbordaPorDentro: el.scrollWidth > el.clientWidth + 1,
+            paginaDesborda:
+              document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+          };
+        });
+        await caja.scrollIntoViewIfNeeded();
+        await pagina.screenshot({
+          path: path.join(salida, `sinonimo-abierto-${ancho.nombre}.png`),
+        });
+
+        // 1. Un destino que tampoco encuentra nada: no se guarda.
+        await destino.fill("zzqqnoexiste");
+        await caja.getByRole("button", { name: "Guardar sinónimo" }).click();
+        await caja.locator(".pq-sinonimo__error:not(:empty)").waitFor({ timeout: 20_000 });
+        r.rechazo = (await caja.locator(".pq-sinonimo__error").textContent())?.trim();
+        r.rechazoNoGuarda = (await sinonimosAhora()) === antes;
+        await pagina.screenshot({
+          path: path.join(salida, `sinonimo-rechazo-${ancho.nombre}.png`),
+        });
+
+        // 2. Escape cierra y el foco vuelve al botón.
+        await destino.press("Escape");
+        await pagina.waitForTimeout(400);
+        r.escapeCierra = (await pagina.locator(".pq-sinonimo").count()) === 0;
+        r.focoAlBoton = await abrir.evaluate((el) => document.activeElement === el);
+
+        // 3. Un destino real. A 1440 la búsqueda se queda (casilla desmarcada); en móvil se quita.
+        const quitar = ancho.movil;
+        await abrir.click();
+        await caja.getByLabel("Es lo mismo que").fill("excavadora");
+        if (!quitar) await caja.getByRole("checkbox").uncheck();
+        await caja.getByLabel("Es lo mismo que").press("Enter");
+        const aviso = pagina.locator("[data-sonner-toast]").first();
+        await aviso.waitFor({ timeout: 20_000 });
+        r.aviso = (await aviso.textContent())?.trim();
+        await pagina.waitForTimeout(2000);
+        r.guardado =
+          (await sinonimosAhora()) ===
+          `${antes.replace(/\s+$/, "")}${antes.trim() ? "\n" : ""}${TERMINO} = excavadora`;
+        r.filaDespues = (await filaDe()) ? "sigue" : "quitada";
+        r.filaComoSePidio = r.filaDespues === (quitar ? "quitada" : "sigue");
+        await pagina.screenshot({
+          path: path.join(salida, `sinonimo-guardado-${ancho.nombre}.png`),
+        });
+
+        // 4. El mismo botón en la ficha (solo si la búsqueda sigue).
+        if (!quitar) {
+          await pagina.goto(`${base}/admin/collections/busquedas-sin-resultado/${fila.id}`, {
+            waitUntil: "networkidle",
+          });
+          await pagina.waitForTimeout(1500);
+          r.botonEnFicha = await pagina.getByRole("button", { name: /Crear sinónimo/ }).count();
+          await pagina.screenshot({
+            path: path.join(salida, `sinonimo-ficha-${ancho.nombre}.png`),
+            fullPage: true,
+          });
+        }
+      } finally {
+        // «Sinónimos propios», como estaba.
+        const vuelta = await api("/api/globals/buscador/", {
+          method: "POST",
+          body: JSON.stringify({ sinonimos: antes }),
+        });
+        r.restaurado = vuelta.status === 200 && (await sinonimosAhora()) === antes;
+      }
+
+      // 5. Sin sesión, el endpoint no hace nada: 401.
+      const anonimo = await navegador.newContext();
+      await instalarDerivacion(anonimo, origin, bypass);
+      const sinSesion = await anonimo.newPage();
+      await sinSesion.goto(`${base}/admin/login`, { waitUntil: "domcontentloaded" });
+      r.sinSesion = await sinSesion.evaluate(async () => {
+        const x = await fetch("/api/busquedas-sin-resultado/1/sinonimo/", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ apunta: "excavadora" }),
+        });
+        return x.status;
+      });
+      await anonimo.close();
+
+      const bien =
+        r.sigueEnLaLista &&
+        r.termino === TERMINO &&
+        r.caja?.cabeEnVentana &&
+        !r.caja?.desbordaPorDentro &&
+        /No se guardó/.test(r.rechazo ?? "") &&
+        r.rechazoNoGuarda &&
+        r.escapeCierra &&
+        r.guardado &&
+        r.filaComoSePidio &&
+        r.restaurado &&
+        r.sinSesion === 401;
+      hallazgos.push({ pantalla: "sinonimo", ...r, bien });
+      hallazgos.push({ pantalla: "consola", ancho: ancho.nombre, errores });
+      hallazgos.push({ pantalla: "peticiones-fallidas", ancho: ancho.nombre, fallidas });
+      decir(`${bien ? "✓" : "✗"} sinónimo (${ancho.nombre}): ${JSON.stringify(r)}`);
+      await contexto.close();
+      continue;
+    }
+
     if (MODO === "abrir") {
       const colecciones = (process.argv[4] ?? "marcas-maquinaria,solicitudes")
         .split(",")

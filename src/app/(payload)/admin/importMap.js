@@ -56,6 +56,8 @@ import { default as default_6b3563e09f348391483892d49429a65e } from '../../../co
 import { default as default_c9d56b0835087f2ddee9688731704ee9 } from '../../../components/admin/celdas/CeldaPublicado'
 import { default as default_38155e6ccfa1f9d03d1b91a6c770c6b5 } from '../../../components/admin/celdas/CeldaAutorizacion'
 import { default as default_7a6e305d8e2e86840bb8274b902265b1 } from '../../../components/admin/aviso/AvisoAutorizacion'
+import { default as default_378e28b57cd32b82d600ec46d2fb7572 } from '../../../components/admin/buscador/CeldaCrearSinonimo'
+import { default as default_1a70dedfeee3eb7327b1e7632a2faf12 } from '../../../components/admin/buscador/CampoCrearSinonimo'
 import { default as default_0fd5939e7377923b57680e833dbb83a0 } from '../../../components/admin/AltFlojos'
 import { default as default_930a67e39ecaac12b5ba85a9d056a63d } from '../../../components/admin/listados/FiltroFotosPequenas'
 import { default as default_5e454bdf69bfb354952f5c8e3b0d94e6 } from '../../../components/admin/aviso/AvisoRedirecciones'
@@ -138,6 +140,8 @@ export const importMap = {
   "/components/admin/celdas/CeldaPublicado#default": default_c9d56b0835087f2ddee9688731704ee9,
   "/components/admin/celdas/CeldaAutorizacion#default": default_38155e6ccfa1f9d03d1b91a6c770c6b5,
   "/components/admin/aviso/AvisoAutorizacion#default": default_7a6e305d8e2e86840bb8274b902265b1,
+  "/components/admin/buscador/CeldaCrearSinonimo#default": default_378e28b57cd32b82d600ec46d2fb7572,
+  "/components/admin/buscador/CampoCrearSinonimo#default": default_1a70dedfeee3eb7327b1e7632a2faf12,
   "/components/admin/AltFlojos#default": default_0fd5939e7377923b57680e833dbb83a0,
   "/components/admin/listados/FiltroFotosPequenas#default": default_930a67e39ecaac12b5ba85a9d056a63d,
   "/components/admin/aviso/AvisoRedirecciones#default": default_5e454bdf69bfb354952f5c8e3b0d94e6,

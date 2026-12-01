@@ -2641,3 +2641,105 @@ html[data-theme="dark"] :is(.auth-fields, .where-builder, .group-by-builder, .up
     font-size: 13px;
   }
 }
+
+/*
+ * «CREAR SINÓNIMO» en «Búsquedas sin resultado» (2026-11-28): el botón de cada fila y el recuadro
+ * que despliega (dos campos, una casilla y los botones). En la celda no puede cortarse: la celda
+ * crece con él (sin alto fijo) y los campos se encogen (`min-width: 0`).
+ */
+.pq-sinonimo__abrir {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.pq-sinonimo {
+  display: grid;
+  gap: 8px;
+  width: min(320px, 78vw);
+  padding: 12px;
+  border: 1px solid var(--pq-campo-borde);
+  border-radius: var(--pq-radius);
+  background: var(--pq-background);
+  white-space: normal;
+  cursor: default;
+
+  &__campo {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    font-size: 13px;
+    color: var(--pq-muted-foreground);
+
+    input {
+      width: 100%;
+      min-width: 0;
+      height: 32px;
+      padding: 0 12px;
+      border: 1px solid var(--pq-campo-borde);
+      border-radius: var(--style-radius-s);
+      background: var(--theme-input-bg);
+      color: var(--theme-elevation-1000);
+      font: inherit;
+      font-size: 14px;
+    }
+
+    input:focus-visible {
+      outline: 2px solid var(--pq-primary);
+      outline-offset: 1px;
+    }
+  }
+
+  &__ayuda,
+  &__error {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--pq-muted-foreground);
+  }
+
+  &__error {
+    color: color-mix(in oklab, var(--pq-destructive) 80%, var(--pq-foreground));
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  &__casilla {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--pq-foreground);
+    cursor: pointer;
+
+    input {
+      flex: none;
+      width: 16px;
+      height: 16px;
+      margin: 1px 0 0;
+      accent-color: var(--pq-primary);
+    }
+  }
+
+  &__botones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    .btn {
+      margin: 0;
+    }
+  }
+}
+
+.pq-sinonimo-campo {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+
+  .field-label {
+    margin-bottom: 0;
+  }
+}

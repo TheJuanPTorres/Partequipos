@@ -246,7 +246,15 @@ function Imagen({ vista }: { vista: VistaPrevia }) {
     <>
       <div className="pq-vp__lienzo">
         {/* eslint-disable-next-line @next/next/no-img-element -- ya sale del optimizador */}
-        <img {...props} alt={alt ?? ""} className="pq-vp__imagen" decoding="async" />
+        <img
+          {...props}
+          alt={alt ?? ""}
+          className="pq-vp__imagen"
+          decoding="async"
+          // Una imagen pequeña no se amplía: con `sizes`, el navegador la daría por tan ancha
+          // como la ventana.
+          style={ancho ? { maxWidth: `min(100%, ${ancho}px)` } : undefined}
+        />
       </div>
       {avisoAlt ? (
         <Aviso tono="aviso" titulo={alt ? "Texto alternativo flojo" : "Falta el texto alternativo"}>

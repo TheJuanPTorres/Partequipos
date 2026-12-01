@@ -7,6 +7,9 @@
  *   `prueba-t4-codigo` (modo Código: la landing de campaña de la guía, con formulario, vídeo y
  *   WhatsApp) y `prueba-t4-bloque-html` (modo Bloques con dos bloques «HTML»: la rejilla de tres
  *   tarjetas y la tabla). Pasan por el gancho de limpieza como cualquier guardado.
+ * - `permisos`: comprueba POR SU EFECTO (§10.15), con la API local y el acceso real
+ *   (`overrideAccess: false`), lo que puede hacer un editor sin «Puede usar código» y uno con él.
+ *   Solo toca estas dos páginas y deja su contenido como estaba.
  * - `retirar`: las borra (con sus versiones) y comprueba que no queda ninguna.
  */
 import { veredictoEntornoPreview } from "../../src/lib/preview/entornoPreview";
@@ -19,8 +22,8 @@ import {
   TABLA,
 } from "../../src/lib/html/fragmentos";
 
-const modo = process.argv.find((a) => a === "crear" || a === "retirar");
-if (!modo) throw new Error("Uso: crear | retirar");
+const modo = process.argv.find((a) => a === "crear" || a === "retirar" || a === "permisos");
+if (!modo) throw new Error("Uso: crear | permisos | retirar");
 if (process.env.ENTORNO_PREVIEW !== "1") {
   throw new Error("Solo con npm run preview:ejecutar (entorno del preview).");
 }
@@ -96,6 +99,98 @@ if (modo === "crear") {
       `✓ /${p.slug}/ (id ${p.id}, ${p._status})${avisos.length ? ` · avisos: ${avisos.join(" | ")}` : " · sin avisos"}`,
     );
   }
+} else if (modo === "permisos") {
+  const docs = await buscar();
+  const pag = docs.find((d) => d.slug === SLUGS[0]);
+  const blo = docs.find((d) => d.slug === SLUGS[1]);
+  if (!pag || !blo) throw new Error("Faltan las páginas de prueba: `crear` primero.");
+  // Usuarios en memoria, con la forma que ve el acceso (no se crean cuentas).
+  const editor = { id: 999001, collection: "users", rol: "editor", puedeUsarCodigo: false };
+  const conPermiso = { ...editor, id: 999002, puedeUsarCodigo: true };
+  let fallos = 0;
+  const comprobar = (bien: boolean, que: string) => {
+    console.log(`${bien ? "✓" : "✗"} ${que}`);
+    if (!bien) fallos++;
+  };
+  const leer = (id: number) =>
+    payload.findByID({ collection: "paginas", id, draft: true, depth: 0 });
+  const como = (user: object, id: number, data: Record<string, unknown>) =>
+    payload.update({
+      collection: "paginas",
+      id,
+      data,
+      draft: true,
+      overrideAccess: false,
+      user: user as never,
+    });
+  const falla = async (f: () => Promise<unknown>) => {
+    try {
+      await f();
+      return false;
+    } catch {
+      return true;
+    }
+  };
+
+  const antes = await leer(pag.id);
+  await como(editor, pag.id, { titulo: `${antes.titulo} ·` });
+  const tras = await leer(pag.id);
+  comprobar(
+    tras.titulo === `${antes.titulo} ·` && tras.codigo?.html === antes.codigo?.html,
+    "editor: cambia el título de una página en modo Código y el HTML sigue igual",
+  );
+  await como(editor, pag.id, {
+    titulo: antes.titulo,
+    codigo: { ...tras.codigo, html: "<p>cambiado por un editor</p>" },
+    construccion: "bloques",
+  });
+  const tras2 = await leer(pag.id);
+  comprobar(
+    tras2.codigo?.html === antes.codigo?.html && tras2.construccion === "codigo",
+    "editor: su HTML y su cambio de modo no se aplican (campos de solo lectura)",
+  );
+  const bloquesAntes = (await leer(blo.id)).bloques ?? [];
+  comprobar(
+    await falla(() =>
+      como(editor, blo.id, {
+        bloques: [...bloquesAntes, { blockType: "codigoHtml", html: "<p>nuevo</p>" }],
+      }),
+    ),
+    "editor: añadir un bloque «HTML» se rechaza",
+  );
+  comprobar(
+    await falla(() => como(editor, blo.id, { bloques: [...bloquesAntes].reverse() })),
+    "editor: mover los bloques «HTML» se rechaza",
+  );
+  comprobar(
+    await falla(() => como(editor, blo.id, { bloques: bloquesAntes.slice(1) })),
+    "editor: quitar un bloque «HTML» se rechaza",
+  );
+  comprobar(
+    JSON.stringify((await leer(blo.id)).bloques) === JSON.stringify(bloquesAntes),
+    "editor: los bloques siguen como estaban",
+  );
+  await como(conPermiso, pag.id, {
+    codigo: { ...tras2.codigo, html: `${antes.codigo?.html}<script>alert(1)</script>` },
+  });
+  const tras3 = await leer(pag.id);
+  comprobar(
+    tras3.codigo?.html === antes.codigo?.html && /<script>/.test(tras3.codigo?.avisos ?? ""),
+    "con permiso: el cambio se guarda LIMPIO y el panel dice qué se quitó",
+  );
+  // Deja la página como estaba (vuelve a guardar el HTML de antes, sin avisos).
+  await como(conPermiso, pag.id, { codigo: { ...tras3.codigo, html: `${antes.codigo?.html} ` } });
+  await payload.update({
+    collection: "paginas",
+    id: pag.id,
+    data: { codigo: { ...antes.codigo }, _status: "published" },
+  });
+  await payload.update({
+    collection: "paginas",
+    id: blo.id,
+    data: { _status: "published" },
+  });
+  if (fallos) throw new Error(`${fallos} comprobaciones fallaron`);
 } else {
   for (const d of await buscar())
     await payload.delete({ collection: "paginas", id: d.id, overrideAccess: true });

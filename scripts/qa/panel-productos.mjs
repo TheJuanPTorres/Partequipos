@@ -40,7 +40,8 @@ const vistas = (process.env.DESBORDES_VISTAS ?? "320,390,768,1024,1440,1920,2560
 fs.mkdirSync(carpeta, { recursive: true });
 
 const navegador = await pw.chromium.launch({
-  executablePath: process.env.CHROME_PATH ?? "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  executablePath:
+    process.env.CHROME_PATH ?? "C:/Program Files/Google/Chrome/Application/chrome.exe",
   headless: true,
 });
 const secreto = process.env.VERCEL_AUTOMATION_BYPASS_SECRET ?? "";
@@ -59,9 +60,11 @@ function medirAcciones() {
     const rs = hijos.map((c) => c.getBoundingClientRect());
     const nombre = fila.closest("li")?.querySelector("h3")?.textContent?.trim() ?? "?";
     const centros = rs.map((r) => r.top + r.height / 2);
-    if (Math.max(...centros) - Math.min(...centros) > 2) out.push(`${nombre}: no están en una línea`);
+    if (Math.max(...centros) - Math.min(...centros) > 2)
+      out.push(`${nombre}: no están en una línea`);
     const textos = hijos.map((c) => (c.getAttribute("aria-label") || c.textContent || "").trim());
-    if (!/^Cotizar/.test(textos[0] ?? "")) out.push(`${nombre}: el primero no es «Cotizar» (${textos[0]})`);
+    if (!/^Cotizar/.test(textos[0] ?? ""))
+      out.push(`${nombre}: el primero no es «Cotizar» (${textos[0]})`);
     if (hijos.length > 1 && !/Ver productos/.test(textos[1] ?? ""))
       out.push(`${nombre}: el segundo no es «Ver productos» (${textos[1]})`);
     for (let i = 1; i < rs.length; i++)
@@ -69,13 +72,15 @@ function medirAcciones() {
     const caja = fila.getBoundingClientRect();
     const izq = rs[0].left - caja.left;
     const der = caja.right - rs[rs.length - 1].right;
-    if (Math.abs(izq - der) > 3) out.push(`${nombre}: no está centrada (${izq.toFixed(0)} / ${der.toFixed(0)})`);
+    if (Math.abs(izq - der) > 3)
+      out.push(`${nombre}: no está centrada (${izq.toFixed(0)} / ${der.toFixed(0)})`);
     const tarjeta = fila.closest("li").getBoundingClientRect();
     if (rs[0].left < tarjeta.left - 1 || rs[rs.length - 1].right > tarjeta.right + 1)
       out.push(`${nombre}: se sale de la tarjeta`);
     for (const c of hijos) {
       const r = c.getBoundingClientRect();
-      if (c.scrollWidth > c.clientWidth + 1) out.push(`${nombre}: texto cortado en «${c.textContent.trim()}»`);
+      if (c.scrollWidth > c.clientWidth + 1)
+        out.push(`${nombre}: texto cortado en «${c.textContent.trim()}»`);
       if (r.height < 24 || r.width < 24) out.push(`${nombre}: objetivo menor de 24 px`);
       if (c.textContent.trim()) {
         const px = parseFloat(getComputedStyle(c).fontSize);
@@ -114,8 +119,10 @@ function medirPanel() {
     const cs = rs.map((r) => r.top + r.height / 2);
     if (Math.max(...cs) - Math.min(...cs) > 2) out.push("tienda y Cotizar no están en una línea");
     const caja = li.getBoundingClientRect();
-    if (rs.some((r) => r.right > caja.right + 1 || r.left < caja.left - 1)) out.push("botón fuera de la tarjeta");
-    for (const c of acc.children) if (c.scrollWidth > c.clientWidth + 1) out.push("texto cortado en un botón");
+    if (rs.some((r) => r.right > caja.right + 1 || r.left < caja.left - 1))
+      out.push("botón fuera de la tarjeta");
+    for (const c of acc.children)
+      if (c.scrollWidth > c.clientWidth + 1) out.push("texto cortado en un botón");
     const tienda = acc.children.length > 1 ? acc.children[0] : null;
     if (tienda) {
       const r = tienda.getBoundingClientRect();
@@ -124,11 +131,13 @@ function medirPanel() {
     }
   }
   const cab = d.getBoundingClientRect();
-  if (document.documentElement.scrollWidth > innerWidth + 1) out.push("barra horizontal en la página");
+  if (document.documentElement.scrollWidth > innerWidth + 1)
+    out.push("barra horizontal en la página");
   return {
     columnas,
     tarjetas: lis.length,
-    pantallaCompleta: Math.abs(cab.height - innerHeight) < 2 && Math.abs(cab.width - innerWidth) < 2,
+    pantallaCompleta:
+      Math.abs(cab.height - innerHeight) < 2 && Math.abs(cab.width - innerWidth) < 2,
     htmlOverflow: getComputedStyle(document.documentElement).overflow,
     titulo: d.querySelector("h2")?.textContent?.trim(),
     problemas: out,
@@ -168,7 +177,10 @@ for (const vista of vistas) {
     const campo = pagina.locator("dialog[open] input[type=search]");
     await campo.fill("zzzzqx");
     await pagina.waitForTimeout(200);
-    const vacio = await pagina.locator("dialog[open]").getByText("Ningún producto coincide").count();
+    const vacio = await pagina
+      .locator("dialog[open]")
+      .getByText("Ningún producto coincide")
+      .count();
     if (!vacio) nota(v, "sin estado «sin resultados»");
     const tit0 = await pagina.locator("dialog[open] h2").textContent();
     if (!/\(0\)/.test(tit0 ?? "")) nota(v, `el número no se actualiza (${tit0})`);
@@ -176,7 +188,9 @@ for (const vista of vistas) {
     // Esc cierra y el foco vuelve.
     await pagina.keyboard.press("Escape");
     await pagina.waitForTimeout(600);
-    const cerrado = await pagina.evaluate(() => !document.querySelector("dialog[data-panel-productos][open]"));
+    const cerrado = await pagina.evaluate(
+      () => !document.querySelector("dialog[data-panel-productos][open]"),
+    );
     const foco = await pagina.evaluate(() => document.activeElement?.textContent?.trim());
     const despues = await pagina.evaluate(() => scrollY);
     if (!cerrado) nota(v, "Esc no cierra el panel");

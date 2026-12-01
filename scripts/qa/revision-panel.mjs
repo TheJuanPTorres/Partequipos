@@ -36,6 +36,9 @@
  *   («avisos oscuro»). Sin modo, la pasada normal en claro.
  * - Modo `vista-previa` (tanda 27 t5): el ojo de «Fotos y archivos» y de «Elegir existente», con
  *   capturas de la ventana de una imagen, un PDF, un vídeo y una fuente; solo lee.
+ * - Modo `copiar` (tanda 27 t4): «Copiar dirección» en Imágenes, Documentos y Vídeos (el botón en
+ *   todas las filas, el portapapeles con la dirección y «Copiada» por aria-live) y en «Elegir
+ *   existente» (copia sin elegir la fila); solo lee.
  * - Modo `sinonimo` (#631): «Crear sinónimo» desde «Búsquedas sin resultado», por efecto; crea una
  *   búsqueda de prueba y devuelve «Sinónimos propios» a como estaba.
  * - No escribe nada en el panel, salvo el modo `arrastrar`, que cambia el orden y lo devuelve: solo navega y lee. En modo `ficha` pulsa
@@ -1133,6 +1136,131 @@ try {
       hallazgos.push({ pantalla: "consola", ancho: ancho.nombre, errores });
       hallazgos.push({ pantalla: "peticiones-fallidas", ancho: ancho.nombre, fallidas });
       decir(`${bien ? "✓" : "✗"} sinónimo (${ancho.nombre}): ${JSON.stringify(r)}`);
+      await contexto.close();
+      continue;
+    }
+
+    /*
+     * Modo `copiar` (tanda 27, t4, punto 7): «Copiar dirección» de «Fotos y archivos». En las listas
+     * de Imágenes, Documentos y Vídeos: que el botón sale en TODAS las filas y que, al pulsarlo, el
+     * portapapeles recibe la dirección del fichero (una de las de la API), «Copiada» se anuncia por
+     * `aria-live` y no se sale de la lista. En «Elegir existente» de una ficha nueva sin guardar:
+     * que copia y que la fila NO se elige (el cajón sigue abierto). Solo lee.
+     */
+    if (MODO === "copiar") {
+      await contexto.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+      const api = (r) =>
+        pagina.evaluate(async (x) => {
+          const y = await fetch(x, { credentials: "include" });
+          return y.ok ? y.json() : null;
+        }, r);
+      const portapapeles = () => pagina.evaluate(() => navigator.clipboard.readText());
+      const vaciar = () => pagina.evaluate(() => navigator.clipboard.writeText(""));
+      // ¿Lo copiado es la dirección de un archivo de esa colección? Se busca por el nombre del
+      // fichero (la lista del panel ordena distinto que la API y puede haber miles).
+      const esDireccionDe = async (coleccion, copiado) => {
+        if (!copiado) return false;
+        const fichero = decodeURIComponent(new URL(copiado).pathname.split("/").pop() ?? "");
+        const doc = (
+          await api(
+            `/api/${coleccion}/?depth=0&limit=1&where[filename][equals]=${encodeURIComponent(fichero)}`,
+          )
+        )?.docs?.[0];
+        return Boolean(doc?.url) && new URL(doc.url, origin).toString() === copiado;
+      };
+      const resultados = [];
+      await pagina.goto(`${base}/admin`, { waitUntil: "networkidle" });
+
+      for (const coleccion of ["media", "documentos", "videos"]) {
+        const r = { caso: coleccion, ancho: ancho.nombre };
+        await pagina.goto(`${base}/admin/collections/${coleccion}?limit=10`, {
+          waitUntil: "networkidle",
+        });
+        await pagina.waitForTimeout(1500);
+        r.filas = await pagina.locator("table tbody tr").count();
+        const botones = pagina.getByRole("button", { name: /^Copiar dirección de / });
+        r.botones = await botones.count();
+        if (!r.filas) {
+          resultados.push({ ...r, omitido: "lista vacía en este preview", bien: true });
+          continue;
+        }
+        await vaciar();
+        await botones.first().scrollIntoViewIfNeeded();
+        await botones.first().click();
+        await pagina.waitForTimeout(400);
+        r.copiado = await portapapeles();
+        r.esUnaDireccion = await esDireccionDe(coleccion, r.copiado);
+        r.anunciado = await pagina
+          .locator(".pq-accion-archivo-aviso[aria-live='polite']", { hasText: "Copiada" })
+          .count();
+        r.sigueEnLaLista = new URL(pagina.url()).pathname
+          .replace(/\/$/, "")
+          .endsWith(`/collections/${coleccion}`);
+        await pagina.screenshot({
+          path: path.join(salida, `copiar-${coleccion}-${ancho.nombre}.png`),
+        });
+        r.copiado = r.copiado ? `${r.copiado.slice(0, 8)}…${r.copiado.split("/").pop()}` : "";
+        r.bien = Boolean(
+          r.botones === r.filas && r.esUnaDireccion && r.anunciado && r.sigueEnLaLista,
+        );
+        resultados.push(r);
+      }
+
+      // «Elegir existente» en un vídeo nuevo sin guardar (como el caso `cajon` de `vista-previa`).
+      const cajon = { caso: "elegir-existente", ancho: ancho.nombre };
+      await pagina.goto(`${base}/admin/collections/videos/create`, { waitUntil: "networkidle" });
+      await pagina.waitForTimeout(1500);
+      await pagina.evaluate(async () => {
+        for (let y = 0; y <= document.documentElement.scrollHeight; y += 400) {
+          window.scrollTo(0, y);
+          await new Promise((r) => setTimeout(r, 120));
+        }
+      });
+      const elegir = pagina.locator(".upload__listToggler").first();
+      await elegir.waitFor({ state: "attached", timeout: 15_000 }).catch(() => {});
+      cajon.botonElegir = await elegir.count();
+      if (cajon.botonElegir) {
+        await elegir.scrollIntoViewIfNeeded();
+        await elegir.click();
+        const copiarEnCajon = pagina
+          .locator('[class*="modal-item"]')
+          .getByRole("button", { name: /^Copiar dirección de / })
+          .first();
+        await copiarEnCajon.waitFor({ timeout: 30_000 });
+        await vaciar();
+        await copiarEnCajon.scrollIntoViewIfNeeded();
+        await copiarEnCajon.click();
+        await pagina.waitForTimeout(600);
+        cajon.esUnaDireccion = await esDireccionDe("media", await portapapeles());
+        cajon.anunciado = await pagina
+          .locator('[class*="modal-item"] .pq-accion-archivo-aviso', { hasText: "Copiada" })
+          .count();
+        // La fila no se elige: el cajón sigue abierto, con el botón a la vista.
+        cajon.cajonSigueAbierto = await copiarEnCajon.isVisible();
+        cajon.sigueEnLaFicha = /\/collections\/videos\/create\/?$/.test(
+          new URL(pagina.url()).pathname,
+        );
+        await pagina.screenshot({
+          path: path.join(salida, `copiar-elegir-existente-${ancho.nombre}.png`),
+        });
+      }
+      cajon.bien = Boolean(
+        cajon.botonElegir &&
+        cajon.esUnaDireccion &&
+        cajon.anunciado &&
+        cajon.cajonSigueAbierto &&
+        cajon.sigueEnLaFicha,
+      );
+      resultados.push(cajon);
+
+      for (const r of resultados) {
+        hallazgos.push({ pantalla: "copiar", ...r });
+        decir(
+          `${r.bien ? "✓" : "✗"} copiar dirección · ${r.caso} (${r.ancho}): ${JSON.stringify(r)}`,
+        );
+      }
+      hallazgos.push({ pantalla: "consola", ancho: ancho.nombre, errores });
+      hallazgos.push({ pantalla: "peticiones-fallidas", ancho: ancho.nombre, fallidas });
       await contexto.close();
       continue;
     }

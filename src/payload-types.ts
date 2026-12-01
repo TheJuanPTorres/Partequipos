@@ -2762,7 +2762,7 @@ export interface Sede {
   createdAt: string;
 }
 /**
- * Lo que los visitantes buscaron y no encontraron, de la más repetida a la menos. Solo se guarda el texto y cuántas veces se repitió: nada de quien buscó. Si una se repite, añade un sinónimo en «Buscador» o crea la página que falta. Bórrala cuando la hayas atendido.
+ * Lo que los visitantes buscaron y no encontraron, de la más repetida a la menos. Solo se guarda el texto y cuántas veces se repitió: nada de quien buscó. Si una se repite, pulsa «Crear sinónimo» en su fila o crea la página que falta. Bórrala cuando la hayas atendido.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "busquedas-sin-resultado".

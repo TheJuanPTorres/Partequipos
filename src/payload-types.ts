@@ -1124,6 +1124,10 @@ export interface CategoriasTecnica {
    */
   imagen?: (number | null) | Media;
   /**
+   * Cuadrado (1:1), sin sonido, de 5 a 10 segundos, 720 × 720 y 2 MB como mucho. Sin vídeo, la tarjeta se queda como hoy.
+   */
+  videoTarjeta?: (number | null) | Video;
+  /**
    * Opcional. Foto horizontal de obra a todo el ancho para la cabecera de su página. Vacía, la imagen de la tarjeta (y sin ella, la de la primera marca de repuestos con foto). Tamaño recomendado: 2.560 × 1.440 px (horizontal).
    */
   fondoHero?: (number | null) | Media;
@@ -3311,6 +3315,7 @@ export interface CategoriasTecnicasSelect<T extends boolean = true> {
   logo?: T;
   iconoMarca?: T;
   imagen?: T;
+  videoTarjeta?: T;
   fondoHero?: T;
   imagenPortada?: T;
   seo?:

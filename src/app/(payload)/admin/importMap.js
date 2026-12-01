@@ -17,6 +17,7 @@ import { default as default_3d7669299a3622bec50747e81be0a39b } from '../../../co
 import { default as default_40354e37e27f4a271be0ae82fc0596ca } from '../../../components/admin/listados/AccionesEnBloque'
 import { default as default_5c55248894877e0ef25c11c535b2b5bf } from '../../../components/admin/VerEnElSitio'
 import { default as default_adf6b68ce64d26f52375d6ee194bc8e3 } from '../../../components/admin/CampoColor'
+import { default as default_9a13597879bba30271e0211267c6d517 } from '../../../components/admin/aviso/AvisoVideoTarjeta'
 import { default as default_f0687b4ab35e63832190f4471448ae75 } from '../../../components/admin/aviso/AvisoMarcaEnlaceExterno'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -101,6 +102,7 @@ export const importMap = {
   "/components/admin/listados/AccionesEnBloque#default": default_40354e37e27f4a271be0ae82fc0596ca,
   "/components/admin/VerEnElSitio#default": default_5c55248894877e0ef25c11c535b2b5bf,
   "/components/admin/CampoColor#default": default_adf6b68ce64d26f52375d6ee194bc8e3,
+  "/components/admin/aviso/AvisoVideoTarjeta#default": default_9a13597879bba30271e0211267c6d517,
   "/components/admin/aviso/AvisoMarcaEnlaceExterno#default": default_f0687b4ab35e63832190f4471448ae75,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,

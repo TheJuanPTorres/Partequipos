@@ -15,6 +15,7 @@ import {
 import { revalidarMegamenu } from "./hooks/megamenuHooks";
 import { revalidarPortada } from "./hooks/portadaHooks";
 import { conPestanas } from "../lib/fields/pestanasFicha";
+import { AYUDA_VIDEO_TARJETA } from "../lib/repuestos/videoTarjeta";
 
 const portada = revalidarPortada("categorias-tecnicas");
 
@@ -191,6 +192,27 @@ export const CategoriaTecnica: CollectionConfig = {
         admin: {
           description:
             "La de su tarjeta en la portada, el menú, el índice de categorías técnicas y las páginas de tipo. También la cabecera de su página si no tiene «Fondo del encabezado».",
+        },
+      },
+      /*
+       * «Vídeo de la tarjeta» (tanda 27, t6; pedido del cliente, 2026-12-01): el efecto «tipo
+       * Netflix» de su tarjeta en la portada, el índice de categorías y la página de modelo. Con
+       * ratón, al dejar el cursor medio segundo la tarjeta crece y reproduce el vídeo; en el
+       * móvil, lo reproduce la tarjeta más centrada. La foto de la tarjeta hace de póster. Vacío,
+       * la tarjeta se queda como hoy. `src/lib/repuestos/videoTarjeta.ts`.
+       */
+      {
+        name: "videoTarjeta",
+        type: "upload",
+        relationTo: "videos",
+        label: "Vídeo de la tarjeta",
+        admin: { description: AYUDA_VIDEO_TARJETA },
+      },
+      {
+        name: "avisoVideoTarjeta",
+        type: "ui",
+        admin: {
+          components: { Field: "/components/admin/aviso/AvisoVideoTarjeta" },
         },
       },
       {
@@ -518,6 +540,7 @@ export const CategoriaTecnica: CollectionConfig = {
         fondoHero: "cabecera",
         imagenPortada: "tarjeta",
       },
+      videos: ["videoTarjeta", "avisoVideoTarjeta"],
       avanzado: ["enPortada", "ordenPortada"],
     },
   ),

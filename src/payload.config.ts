@@ -21,6 +21,8 @@ import {
 import sharp from "sharp";
 
 import { conUltimoEditor } from "./lib/fields/ultimoEditor";
+import { conRegistro, conRegistroGlobal } from "./lib/registro/ganchos";
+import { RegistroActividad } from "./collections/RegistroActividad";
 import { pushPermitido } from "./lib/db/pushEsquema";
 import { fusionarTraducciones, traduccionesEnOracion } from "./lib/panel/oracion";
 import { seoConfig } from "./lib/seo/config";
@@ -232,67 +234,76 @@ export default buildConfig({
    */
   // Último editor en las de contenido (§25), nunca en Solicitudes ni Usuarios.
   // Columnas, búsqueda y miniaturas de las listas (organización del panel, PR 5): `listados.ts`.
-  collections: conListados(
-    sinPestanaApi(
-      conUltimoEditor(
-        conVerEnElSitio([
-          // Leads de los formularios publicos. Unica coleccion con datos personales:
-          // su control de acceso de lectura es privado, no publico como el catalogo.
-          // Primero en el menu: es lo mas urgente de revisar (CLAUDE.md §10.11).
-          Solicitud,
-          // Repuestos: la ficha primero, luego sus clasificaciones.
-          ModeloRepuesto,
-          Marca,
-          TipoEquipo,
-          CategoriaTecnica,
-          // Maquinaria (ADR 0007): colecciones propias, separadas de las de repuestos.
-          EquipoNuevo,
-          EquipoUsado,
-          MarcaMaquinaria,
-          TipoMaquinaria,
-          CategoriaMaquinaria,
-          AtributoFicha,
-          CategoriaUsada,
-          MarcaUsada,
-          // Lubricantes: marca -> categoria de aplicacion. Dos niveles, no tres.
-          MarcaLubricante,
-          CategoriaLubricante,
-          // Páginas y blog. Los articulos se sirven en la raiz /{slug}/, igual que las
-          // paginas institucionales: de ahi el guardarrail de unicidad entre ambas.
-          PaginaInstitucional,
-          Articulo,
-          CategoriaBlog,
-          PreguntaFrecuente,
-          Testimonio,
-          Sede,
-          BusquedaSinResultado,
-          // Archivos. Los PDF (ficha técnica de los equipos nuevos) nunca en Media.
-          Media,
-          Documento,
-          Video,
-          Animacion,
-          Fuente,
-          // Configuracion (el global de SEO va el primero del grupo en el menú).
-          Redirects,
-          Users,
-        ]),
+  /*
+   * Registro de actividad (2026-11-28): quién cambió qué y cuándo, solo para el Administrador
+   * (`src/lib/registro/`). Va por fuera, sobre las colecciones ya completas.
+   */
+  collections: conRegistro(
+    conListados(
+      sinPestanaApi(
+        conUltimoEditor(
+          conVerEnElSitio([
+            // Leads de los formularios publicos. Unica coleccion con datos personales:
+            // su control de acceso de lectura es privado, no publico como el catalogo.
+            // Primero en el menu: es lo mas urgente de revisar (CLAUDE.md §10.11).
+            Solicitud,
+            // Repuestos: la ficha primero, luego sus clasificaciones.
+            ModeloRepuesto,
+            Marca,
+            TipoEquipo,
+            CategoriaTecnica,
+            // Maquinaria (ADR 0007): colecciones propias, separadas de las de repuestos.
+            EquipoNuevo,
+            EquipoUsado,
+            MarcaMaquinaria,
+            TipoMaquinaria,
+            CategoriaMaquinaria,
+            AtributoFicha,
+            CategoriaUsada,
+            MarcaUsada,
+            // Lubricantes: marca -> categoria de aplicacion. Dos niveles, no tres.
+            MarcaLubricante,
+            CategoriaLubricante,
+            // Páginas y blog. Los articulos se sirven en la raiz /{slug}/, igual que las
+            // paginas institucionales: de ahi el guardarrail de unicidad entre ambas.
+            PaginaInstitucional,
+            Articulo,
+            CategoriaBlog,
+            PreguntaFrecuente,
+            Testimonio,
+            Sede,
+            BusquedaSinResultado,
+            // Archivos. Los PDF (ficha técnica de los equipos nuevos) nunca en Media.
+            Media,
+            Documento,
+            Video,
+            Animacion,
+            Fuente,
+            // Configuracion (el global de SEO va el primero del grupo en el menú).
+            Redirects,
+            Users,
+            RegistroActividad,
+          ]),
+        ),
       ),
     ),
   ),
   // Globales: contenido único, no listas. El pie de todas las páginas (§13 de
   // docs/diseno/decisiones-home-ux9.md).
-  globals: sinPestanaApi([
-    Cabecera,
-    Pie,
-    Seo,
-    FichaProducto,
-    RepuestosMarca,
-    PaginasIndice,
-    VacantesBuk,
-    Buscador,
-    CorreoFormularios,
-    AparienciaPanel,
-  ]),
+  globals: conRegistroGlobal(
+    sinPestanaApi([
+      Cabecera,
+      Pie,
+      Seo,
+      FichaProducto,
+      RepuestosMarca,
+      PaginasIndice,
+      VacantesBuk,
+      Buscador,
+      CorreoFormularios,
+      AparienciaPanel,
+    ]),
+  ),
   // El «Documento en visor» también dentro del texto (2026-10-20): un PDF que se
   // lee como libro entre dos párrafos de una sección (`documentoVisor.ts`).
   editor: lexicalEditor({

@@ -78,7 +78,7 @@ function activar(): () => void {
     escuchar("focusin", (e) => {
       const li = tarjetaDe(e.target);
       if (!li || !(e.target as Element).matches(":focus-visible") || !permitido()) return;
-      void cargar().then((m) => m.ampliar(li));
+      void cargar().then((m) => m.ampliar(li, true));
     });
     escuchar("focusout", (e) => {
       const li = tarjetaDe(e.target);

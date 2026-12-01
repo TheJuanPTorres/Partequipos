@@ -21,7 +21,14 @@ const CRECER_MS = 280;
 const ENCOGER_MS = 180;
 const AIRE = 8;
 
-type Abierta = { capa: HTMLElement; video: HTMLVideoElement; z: string; posicion: string };
+type Abierta = {
+  capa: HTMLElement;
+  video: HTMLVideoElement;
+  enlace: HTMLElement;
+  opacidad: string;
+  z: string;
+  posicion: string;
+};
 const abiertas = new Map<HTMLElement, Abierta>();
 const enHueco = new Map<HTMLElement, HTMLVideoElement>();
 
@@ -113,7 +120,7 @@ function copiaDe(enlace: HTMLElement): HTMLElement {
   return copia;
 }
 
-export function ampliar(li: HTMLElement) {
+export function ampliar(li: HTMLElement, teclado = false) {
   for (const otra of [...abiertas.keys()]) if (otra !== li) reducir(otra);
   if (abiertas.has(li)) return;
   const url = li.dataset.tarjetaVideo;
@@ -171,6 +178,14 @@ export function ampliar(li: HTMLElement) {
   });
   const copia = copiaDe(enlace);
   capa.appendChild(copia);
+  // Con teclado, la copia lleva el anillo de foco de la tarjeta (la de debajo queda invisible).
+  if (teclado) {
+    const foco = estiloEnlace.outlineStyle !== "none" && parseFloat(estiloEnlace.outlineWidth) > 0;
+    capa.style.outline = foco
+      ? `${estiloEnlace.outlineWidth} ${estiloEnlace.outlineStyle} ${estiloEnlace.outlineColor}`
+      : "3px solid #c8102e";
+    capa.style.outlineOffset = foco ? estiloEnlace.outlineOffset : "2px";
+  }
 
   const z = li.style.zIndex;
   const posicion = li.style.position;
@@ -180,7 +195,11 @@ export function ampliar(li: HTMLElement) {
 
   const video = crearVideo(url);
   ponerEnHueco(copia.querySelector<HTMLElement>("[data-video-hueco]") ?? copia, video);
-  abiertas.set(li, { capa, video, z, posicion });
+  // La tarjeta de debajo, invisible mientras la copia la tapa (su borde de hover asomaba por las
+  // esquinas redondeadas). `opacity` y no `visibility`: así sigue recibiendo el cursor y los clics.
+  const opacidad = enlace.style.opacity;
+  enlace.style.opacity = "0";
+  abiertas.set(li, { capa, video, enlace, opacidad, z, posicion });
 
   // Dos fotogramas: el navegador pinta la copia a tamaño 1 antes de animar.
   requestAnimationFrame(() =>
@@ -205,6 +224,7 @@ export function reducir(li: HTMLElement) {
     a.capa.remove();
     // Si mientras encogía se volvió a abrir, la nueva manda.
     if (!abiertas.has(li)) {
+      a.enlace.style.opacity = a.opacidad;
       li.style.zIndex = a.z;
       li.style.position = a.posicion;
     }

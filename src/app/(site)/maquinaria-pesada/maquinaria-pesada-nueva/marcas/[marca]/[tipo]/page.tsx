@@ -132,9 +132,9 @@ export default async function TipoMaquinariaPage({ params }: { params: Promise<P
     ? grupos.map((g) => ({
         clave: g.tipo.slug,
         titulo: g.tipo.nombre,
-        tarjetas: tarjetasDeEquipos(marca, g.tipo.slug, g.equipos),
+        tarjetas: tarjetasDeEquipos(marca, g.tipo, g.equipos),
       }))
-    : [{ clave: tipo.slug, titulo: null, tarjetas: tarjetasDeEquipos(marca, tipo.slug, equipos) }];
+    : [{ clave: tipo.slug, titulo: null, tarjetas: tarjetasDeEquipos(marca, tipo, equipos) }];
   const hayTarjetas = bloques.some((b) => b.tarjetas.length > 0);
   const color = colorDeMarca(marca.colorMarca);
   const acento = color

@@ -23,7 +23,7 @@ const equipo = (id: number, extra: Partial<EquiposNuevo> = {}) =>
 
 describe("tarjetasDeEquipos", () => {
   it("una tarjeta por equipo publicable, con su ficha, su foto y sus datos destacados", () => {
-    const r = tarjetasDeEquipos(marca, "excavadoras", [
+    const r = tarjetasDeEquipos(marca, tipo(), [
       equipo(1, {
         imagenes: [media(9)] as EquiposNuevo["imagenes"],
         fichaTecnica: [

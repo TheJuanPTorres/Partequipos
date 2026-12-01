@@ -65,7 +65,7 @@ export function gruposPorMarcaYTipo(equipos: EquiposNuevo[]): GrupoDeCategoria[]
       clave,
       titulo: tituloPorDefecto.tipoMaquinaria(g.tipo.nombre, g.marca.nombre),
       marca: g.marca,
-      tarjetas: tarjetasDeEquipos(g.marca, g.tipo.slug, g.equipos),
+      tarjetas: tarjetasDeEquipos(g.marca, g.tipo, g.equipos),
       foto: fotoDeCabecera(g.tipo, g.equipos),
     }))
     .filter((g) => g.tarjetas.length > 0);

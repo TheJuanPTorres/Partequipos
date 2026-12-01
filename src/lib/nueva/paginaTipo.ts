@@ -4,7 +4,7 @@ import type { VistaEncabezado } from "../repuestos/marca";
 import type { GrupoDeModelos } from "../repuestos/series";
 import type { ModeloEnlace } from "../repuestos/tipo";
 import { rutas } from "../routes";
-import { tituloPorDefecto } from "../seo/porDefecto";
+import { articuloDefinido, tituloPorDefecto } from "../seo/porDefecto";
 import { imagenDeMedia, type ImagenLista } from "../utils/relations";
 
 import { franjaDesde, type SeccionKit } from "./paginaKit";
@@ -56,15 +56,16 @@ export function enlacesDeEquipos(
  */
 export function tarjetasDeEquipos(
   marca: Pick<MarcasMaquinaria, "slug">,
-  tipoSlug: string,
+  tipo: Pick<TiposMaquinaria, "slug" | "nombre">,
   equipos: EquiposNuevo[],
 ): TarjetaEquipo[] {
   return equipos.filter(publicable).map((e) => ({
     id: e.id,
     nombre: texto(e.nombre),
-    href: `${rutas.equipoNuevo(marca.slug, tipoSlug, e.slug)}/`,
+    href: `${rutas.equipoNuevo(marca.slug, tipo.slug, e.slug)}/`,
     foto: (e.imagenes ?? []).map((i) => imagenDeMedia(i, "")).find(Boolean) ?? null,
     datos: datosDeTarjeta(e.fichaTecnica),
+    articulo: articuloDefinido(tipo.nombre),
   }));
 }
 
@@ -145,7 +146,7 @@ export function seccionesKitDeTipo({
   hrefCategoria: string | null;
 }): SeccionKit[] {
   const conModelos = bloques
-    .map(({ tipo, equipos }) => ({ tipo, tarjetas: tarjetasDeEquipos(marca, tipo.slug, equipos) }))
+    .map(({ tipo, equipos }) => ({ tipo, tarjetas: tarjetasDeEquipos(marca, tipo, equipos) }))
     .filter((b) => b.tarjetas.length > 0);
   // Una sola sección no lleva número («01 |»; Juan Pablo, 2026-10-26): solo el nombre del tipo.
   // Un paraguas con varias secciones las numera, como la página de la marca.

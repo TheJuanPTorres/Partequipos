@@ -116,5 +116,22 @@ export const Users: CollectionConfig = {
       // Mismo motivo que `rol`: es un permiso, no una preferencia.
       access: { create: campoSoloAdmin, update: campoSoloAdmin },
     },
+    /*
+     * PERMISO DE CÓDIGO (tanda 27, tarea 4, punto 8): el modo «Código» de las páginas y el bloque
+     * «HTML». El administrador lo tiene siempre; a un editor se le da aquí. Solo un administrador
+     * cambia este campo.
+     */
+    {
+      name: "puedeUsarCodigo",
+      type: "checkbox",
+      defaultValue: false,
+      label: "Puede usar código",
+      admin: {
+        position: "sidebar",
+        description:
+          "Permite crear y editar páginas en modo «Código» (HTML y CSS) y el bloque «HTML». La web limpia el código al guardar, pero un error de diseño se ve en todo el sitio: dalo solo a quien sepa HTML.",
+      },
+      access: { create: campoSoloAdmin, update: campoSoloAdmin },
+    },
   ],
 };

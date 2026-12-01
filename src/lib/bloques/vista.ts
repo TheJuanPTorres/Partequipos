@@ -203,6 +203,15 @@ export type VistaFormularioContacto = {
   botonTexto?: string | null;
 };
 
+/** Bloque «HTML» (tanda 27, tarea 4): HTML y CSS ya limpios; los pinta `HtmlSeguro`. */
+export type VistaCodigoHtml = {
+  blockType: "codigoHtml";
+  id?: string | null;
+  ancla?: string | null;
+  html: string;
+  css: string;
+};
+
 export type VistaBloque =
   | VistaCabeceraVideo
   | VistaPresentacionImagen
@@ -214,7 +223,8 @@ export type VistaBloque =
   | VistaVideoYoutube
   | VistaFormularioContacto
   | VistaProcesoPasos
-  | VistaDocumentoVisor;
+  | VistaDocumentoVisor
+  | VistaCodigoHtml;
 
 /**
  * Formato de las cifras como en ux-9: separador de miles «,» (el que pone el

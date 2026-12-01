@@ -118,3 +118,18 @@ export const actualizarUsuarios: Access = ({ req }) => {
  * Ese es exactamente el agujero que hay que cerrar al implementar roles.
  */
 export const campoSoloAdmin: FieldAccess = ({ req }) => esAdministrador(usuario(req));
+
+/**
+ * EL MODO «CÓDIGO» Y EL BLOQUE «HTML» de las páginas (tanda 27, tarea 4, punto 8): solo los edita
+ * el administrador o quien tenga el permiso «Puede usar código» (campo `puedeUsarCodigo` de
+ * Usuarios, que solo da un administrador). Los demás los ven sin poder cambiarlos.
+ */
+export function puedeUsarCodigo(user: unknown): boolean {
+  if (esAdministrador(user)) return true;
+  return (
+    esPersonal(user) && (user as { puedeUsarCodigo?: boolean | null }).puedeUsarCodigo === true
+  );
+}
+
+/** Acceso de campo de lo que es código (el campo se ve igual, de solo lectura). */
+export const campoCodigo: FieldAccess = ({ req }) => puedeUsarCodigo(usuario(req));

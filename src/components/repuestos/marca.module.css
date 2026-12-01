@@ -638,19 +638,24 @@ a.pildora:hover {
 /* --- Qué incluye (página de categoría técnica, plantilla 4007) ------------------- */
 
 /*
- * «Cotizar» y «Ver productos (N)» en la misma fila (dirección, 2026-10-22); si aun así no caben
- * (pantallas de menos de 360 px), uno bajo el otro, centrados. «Ver productos» es el botón secundario: contorno, sin relleno.
+ * «Cotizar», «Ver productos» y el botón de tienda en UNA SOLA LÍNEA, en ese orden y centrados
+ * (tanda 27). Nunca saltan de línea ni se corta su texto: en pantallas estrechas baja un paso el
+ * relleno y la letra (nunca de 14 px), y la tarjeta cede margen. El de tienda mide al menos 24 px.
  */
 .accionesGrupo {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: center;
+  align-items: center;
   gap: 10px;
 }
 
 .accionesGrupo .botonTarjeta {
   min-width: 0;
+  flex: 0 1 auto;
   padding-inline: 20px;
+  font-size: max(14px, var(--texto-etiqueta));
+  white-space: nowrap;
 }
 
 /* En el teléfono caben en una fila con menos relleno (medido a 390: faltaba 1 px; a 360, sobran 2). */
@@ -661,6 +666,25 @@ a.pildora:hover {
 
   .accionesGrupo .botonTarjeta {
     padding-inline: 14px;
+  }
+}
+
+/* Hasta 380 px: un paso menos de relleno y de letra (14 px como mínimo) y más ancho para la tarjeta. */
+@media (max-width: 380px) {
+  .tarjetasGrupos .panel {
+    margin-inline: 14px;
+    padding-inline: 12px;
+  }
+
+  .accionesGrupo {
+    gap: 6px;
+  }
+
+  .accionesGrupo .botonTarjeta {
+    min-height: 37px;
+    padding-inline: 10px;
+    gap: 6px;
+    font-size: 14px;
   }
 }
 

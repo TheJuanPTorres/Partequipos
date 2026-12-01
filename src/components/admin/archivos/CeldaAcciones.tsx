@@ -2,6 +2,7 @@
 
 import type { DefaultCellComponentProps } from "payload";
 
+import BotonCopiarDireccion from "./BotonCopiarDireccion";
 import BotonVistaPrevia from "./BotonVistaPrevia";
 
 /**
@@ -20,10 +21,12 @@ export default function CeldaAcciones({ rowData, collectionSlug }: DefaultCellCo
     [fila.filename, fila.titulo, fila.nombre].find(
       (v): v is string => typeof v === "string" && v.trim() !== "",
     ) ?? `archivo ${id}`;
+  const url = typeof fila.url === "string" && fila.url.trim() ? fila.url : null;
 
   return (
     <span className="pq-acciones-archivo">
       <BotonVistaPrevia coleccion={collectionSlug} id={id} nombre={nombre} />
+      {url ? <BotonCopiarDireccion url={url} nombre={nombre} /> : null}
     </span>
   );
 }

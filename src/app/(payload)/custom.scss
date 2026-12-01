@@ -2781,6 +2781,14 @@ html[data-theme="dark"] :is(.auth-fields, .where-builder, .group-by-builder, .up
   }
 }
 
+/* «Copiada» tras «Copiar dirección»: breve, junto al botón. Siempre en el DOM (aunque vacío) para
+ * que los lectores de pantalla anuncien el cambio. */
+.pq-accion-archivo-aviso {
+  color: var(--pq-foreground);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
 .pq-vp {
   width: min(1100px, calc(100vw - 24px));
   max-width: none;

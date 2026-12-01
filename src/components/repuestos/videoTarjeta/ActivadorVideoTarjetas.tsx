@@ -2,21 +2,30 @@
 
 import { useEffect } from "react";
 
+import {
+  REPOSO,
+  reducirPanel,
+  type EfectoPanel,
+  type EventoPanel,
+  type Temporizador,
+} from "@/lib/repuestos/panelVideo";
 import { masCentrada, puedeReproducir } from "@/lib/repuestos/videoTarjeta";
 
 /**
- * EFECTO CON VÍDEO DE LAS TARJETAS DE CATEGORÍAS (tanda 27, t6). Esta pieza es lo ÚNICO que viaja
- * con la página, y solo si alguna tarjeta tiene vídeo: escucha y espera la INTENCIÓN. El efecto
- * (`efecto.ts`) y el vídeo se descargan cuando se cumple:
+ * EFECTO CON VÍDEO DE LAS TARJETAS DE CATEGORÍAS (tanda 27, t6, versión 2). Esta pieza es lo
+ * ÚNICO que viaja con la página, y solo si alguna tarjeta tiene vídeo: escucha y lleva la MÁQUINA
+ * DE ESTADOS (`lib/repuestos/panelVideo.ts`, pura y con pruebas). El efecto (`efecto.ts`) y el
+ * vídeo se descargan a los 150 ms de la intención.
  *
- * - con ratón (`hover: hover` y `pointer: fine`): 500 ms con el cursor dentro de la HUELLA de la
- *   tarjeta (su `<li>`, que no cambia de tamaño), o el foco de teclado (`:focus-visible`); salir
- *   de la huella, perder el foco o Esc la cierran;
- * - en táctil (`hover: none`): la tarjeta más centrada en pantalla, tras 600 ms quieta.
+ * - Ratón (`hover: hover` y `pointer: fine`) y teclado (`:focus-visible`): 400 ms en la tarjeta
+ *   abren el PANEL; se mantiene mientras el cursor esté en él; salir lo cierra con 150 ms de gracia;
+ *   rueda, scroll, Esc, clic fuera, cambio de tamaño, pestaña oculta o perder el foco lo cierran ya.
+ * - Táctil (`hover: none`): la tarjeta más centrada en pantalla, tras 600 ms quieta, reproduce el
+ *   vídeo en el hueco de su foto.
  *
  * Nada con «reducir movimiento», ahorro de datos, 2g/3g o la pestaña oculta (`puedeReproducir`).
- * Las tarjetas se marcan en el servidor: `data-tarjeta-video` (la URL) en el `<li>` y
- * `data-video-hueco` en el hueco de la foto.
+ * Las tarjetas se marcan en el servidor: `data-tarjeta-video` (la URL) y `data-tarjeta-nombre` en
+ * el `<li>`, y `data-video-hueco` en el hueco de la foto.
  */
 
 const SELECTOR = "[data-tarjeta-video]";
@@ -43,50 +52,132 @@ function activar(): () => void {
   const tarjetaDe = (n: EventTarget | null) =>
     n instanceof Element ? n.closest<HTMLElement>(SELECTOR) : null;
   const limpiezas: (() => void)[] = [];
-  const escuchar = <K extends keyof DocumentEventMap>(
+  /** Escucha (pasiva) y apunta su retirada. Eventos de `window` o de `document`. */
+  const escuchar = <K extends keyof (WindowEventMap & DocumentEventMap)>(
+    destino: Window | Document,
     tipo: K,
-    fn: (e: DocumentEventMap[K]) => void,
+    fn: (e: (WindowEventMap & DocumentEventMap)[K]) => void,
     opciones: AddEventListenerOptions = { passive: true },
   ) => {
-    document.addEventListener(tipo, fn, opciones);
-    limpiezas.push(() => document.removeEventListener(tipo, fn, opciones));
+    destino.addEventListener(tipo, fn as EventListener, opciones);
+    limpiezas.push(() => destino.removeEventListener(tipo, fn as EventListener, opciones));
   };
-  const reducirTodo = () => void modulo?.then((m) => m.reducirTodo());
-  escuchar("visibilitychange", () => document.hidden && reducirTodo());
 
   if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    let actual: HTMLElement | null = null;
-    let espera = 0;
-    const salir = () => {
-      window.clearTimeout(espera);
-      const li = actual;
-      actual = null;
-      if (li) void modulo?.then((m) => m.reducir(li));
+    // --- Ratón y teclado: la máquina de estados -------------------------------------------
+    let estado = REPOSO;
+    let teclado = false;
+    // El Tab desplaza la página hasta la tarjeta: ese scroll no cierra (300 ms tras el foco).
+    let ultimoFoco = -Infinity;
+    let cursor = { x: -1, y: -1 };
+    const temporizadores = new Map<Temporizador, number>();
+    const claves = new WeakMap<HTMLElement, string>();
+    const tarjetas = new Map<string, HTMLElement>();
+    const claveDe = (li: HTMLElement) => {
+      let c = claves.get(li);
+      if (!c) {
+        c = String(tarjetas.size + 1);
+        claves.set(li, c);
+        tarjetas.set(c, li);
+      }
+      return c;
     };
-    escuchar("pointerover", (e) => {
+
+    const despachar = (ev: EventoPanel) => {
+      const r = reducirPanel(estado, ev);
+      estado = r.estado;
+      r.efectos.forEach(ejecutar);
+    };
+    const ejecutar = (ef: EfectoPanel) => {
+      if (ef.tipo === "programar" || ef.tipo === "cancelar") {
+        window.clearTimeout(temporizadores.get(ef.temporizador));
+        temporizadores.delete(ef.temporizador);
+        if (ef.tipo === "programar") {
+          const t = ef.temporizador;
+          temporizadores.set(
+            t,
+            window.setTimeout(() => despachar({ tipo: "vence", temporizador: t }), ef.ms),
+          );
+        }
+        return;
+      }
+      const li = tarjetas.get(ef.tarjeta);
+      if (!li) return;
+      if (ef.tipo === "precargar") void cargar().then((m) => m.precargar(li));
+      else if (ef.tipo === "descartar") void modulo?.then((m) => m.descartar(li));
+      else if (ef.tipo === "abrir")
+        void cargar().then((m) => {
+          if (estado.fase !== "abriendo" || estado.tarjeta !== ef.tarjeta) return;
+          m.abrir(li, teclado, {
+            entrar: () => despachar({ tipo: "entrarPanel" }),
+            salir: () => despachar({ tipo: "salirPanel" }),
+            abierto: () =>
+              despachar({
+                tipo: "abierta",
+                dentro: teclado || m.dentroDelPanel(cursor.x, cursor.y),
+              }),
+          });
+        });
+      else if (ef.tipo === "cerrar")
+        void cargar().then((m) =>
+          m.cerrar(li, () => despachar({ tipo: "cerrada", ahora: performance.now() })),
+        );
+    };
+    const cerrarYa = () => {
+      if (estado.fase !== "reposo") despachar({ tipo: "cerrarYa" });
+    };
+
+    escuchar(document, "pointermove", (e) => {
+      if (e.pointerType === "mouse") cursor = { x: e.clientX, y: e.clientY };
+    });
+    escuchar(document, "pointerover", (e) => {
       if (e.pointerType !== "mouse") return;
       const li = tarjetaDe(e.target);
-      if (li === actual) return;
-      salir();
       if (!li || !permitido()) return;
-      actual = li;
-      espera = window.setTimeout(() => void cargar().then((m) => m.ampliar(li)), 500);
+      teclado = false;
+      despachar({ tipo: "entrarTarjeta", tarjeta: claveDe(li), ahora: performance.now() });
     });
-    escuchar("pointerout", (e) => {
-      if (actual && !(e.relatedTarget instanceof Node && actual.contains(e.relatedTarget))) salir();
-    });
-    escuchar("focusin", (e) => {
-      const li = tarjetaDe(e.target);
-      if (!li || !(e.target as Element).matches(":focus-visible") || !permitido()) return;
-      void cargar().then((m) => m.ampliar(li, true));
-    });
-    escuchar("focusout", (e) => {
+    escuchar(document, "pointerout", (e) => {
+      if (e.pointerType !== "mouse") return;
       const li = tarjetaDe(e.target);
       if (li && !(e.relatedTarget instanceof Node && li.contains(e.relatedTarget)))
-        void modulo?.then((m) => m.reducir(li));
+        despachar({ tipo: "salirTarjeta", tarjeta: claveDe(li) });
     });
-    escuchar("keydown", (e) => e.key === "Escape" && reducirTodo());
+    // Clic fuera del panel: se cierra (un clic en una tarjeta navega como siempre).
+    escuchar(document, "pointerdown", (e) => {
+      if (estado.fase === "reposo") return;
+      void cargar().then((m) => {
+        if (!m.esDelPanel(e.target)) cerrarYa();
+      });
+    });
+    escuchar(window, "wheel", cerrarYa);
+    escuchar(window, "scroll", () => {
+      if (!(teclado && performance.now() - ultimoFoco < 300)) cerrarYa();
+    });
+    escuchar(window, "resize", cerrarYa);
+    escuchar(document, "keydown", (e) => e.key === "Escape" && cerrarYa());
+    escuchar(document, "focusin", (e) => {
+      const li = tarjetaDe(e.target);
+      if (!li || !(e.target as Element).matches(":focus-visible") || !permitido()) return;
+      teclado = true;
+      ultimoFoco = performance.now();
+      despachar({ tipo: "entrarTarjeta", tarjeta: claveDe(li), ahora: performance.now() });
+    });
+    escuchar(document, "focusout", (e) => {
+      const li = tarjetaDe(e.target);
+      if (!li || !teclado || (e.relatedTarget instanceof Node && li.contains(e.relatedTarget)))
+        return;
+      if (estado.fase === "intencion") despachar({ tipo: "salirTarjeta", tarjeta: claveDe(li) });
+      else cerrarYa();
+    });
+    escuchar(document, "visibilitychange", () => {
+      if (!document.hidden) return;
+      cerrarYa();
+      void modulo?.then((m) => m.pararTodo());
+    });
+    limpiezas.push(() => temporizadores.forEach((t) => window.clearTimeout(t)));
   } else if (matchMedia("(hover: none)").matches) {
+    // --- Táctil: la tarjeta más centrada, quieta 600 ms -------------------------------------
     const tarjetas = [...document.querySelectorAll<HTMLElement>(SELECTOR)];
     const visibles = new Map<HTMLElement, number>();
     let quieta = 0;
@@ -124,7 +215,10 @@ function activar(): () => void {
       { threshold: [0, 0.5, 1] },
     );
     tarjetas.forEach((t) => observador.observe(t));
-    escuchar("scroll", programar);
+    escuchar(window, "scroll", programar);
+    escuchar(document, "visibilitychange", () => {
+      if (document.hidden) void modulo?.then((m) => m.pararTodo());
+    });
     limpiezas.push(() => {
       observador.disconnect();
       window.clearTimeout(quieta);
@@ -132,7 +226,7 @@ function activar(): () => void {
   }
   return () => {
     limpiezas.forEach((f) => f());
-    reducirTodo();
+    void modulo?.then((m) => m.pararTodo());
   };
 }
 

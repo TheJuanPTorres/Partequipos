@@ -90,7 +90,12 @@ export function BaldosasCategorias({
         <ul className={`${estilos.baldosas} ${estilos.baldosasCategorias}`} data-entrada>
           {conEnlace.map((c) => (
             // Con «Vídeo de la tarjeta», el efecto con vídeo (tanda 27 t6, `ActivadorVideoTarjetas`).
-            <li key={c.clave} className={estilos.categoriaCaja} data-tarjeta-video={c.video?.url}>
+            <li
+              key={c.clave}
+              className={estilos.categoriaCaja}
+              data-tarjeta-video={c.video?.url}
+              data-tarjeta-nombre={c.video ? c.titulo : undefined}
+            >
               <Link href={c.href ?? "#"} className={estilos.baldosaCategoria}>
                 <span className={estilos.baldosaFoto} data-video-hueco="">
                   {c.imagen ? (

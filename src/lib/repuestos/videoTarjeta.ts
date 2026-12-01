@@ -51,7 +51,7 @@ export function avisosVideoTarjeta(v: {
 /**
  * ¿Se reproduce? Nunca con «reducir movimiento», ahorro de datos, una conexión 2g o 3g (si el
  * navegador lo dice) o la pestaña oculta. Entonces la tarjeta se queda como hoy: ni crece ni
- * reproduce (crecer sin vídeo no aporta nada, y con «reducir movimiento» tampoco se anima).
+ * reproduce (sin panel ni vídeo).
  */
 export function puedeReproducir(e: {
   reducirMovimiento: boolean;
@@ -63,84 +63,72 @@ export function puedeReproducir(e: {
   return !["slow-2g", "2g", "3g"].includes(e.tipoConexion ?? "");
 }
 
-/** Aumento de la tarjeta con ratón: ~1,5 desde 1440 px de ventana y ~1,3 por debajo. */
-export const escalaPara = (anchoVentana: number) => (anchoVentana >= 1440 ? 1.5 : 1.3);
-
 export type Caja = { izquierda: number; arriba: number; ancho: number; alto: number };
 export type Limites = { izquierda: number; arriba: number; derecha: number; abajo: number };
-/** Origen de la transformación, en tanto por uno de la caja (0 = izquierda/arriba). */
-export type Origen = { x: number; y: number };
 
-/** La caja que ocupa `caja` escalada `escala` veces desde `origen`. */
-export function cajaEscalada(caja: Caja, escala: number, origen: Origen): Caja {
-  const ancho = caja.ancho * escala;
-  const alto = caja.alto * escala;
+/**
+ * Dónde va el PANEL CON VÍDEO (versión 2, 2026-12-01): del mismo tamaño en todas las tarjetas,
+ * centrado sobre la suya y, cerca de un borde o de la cabecera fija, DESPLAZADO lo necesario
+ * (nunca se encoge). Invariante: cubre SIEMPRE por completo la huella de la tarjeta de origen, para
+ * que el cursor quede dentro al abrirse; si los límites y la huella chocan (una tarjeta que asoma
+ * a medias por un borde), manda la huella.
+ */
+export function posicionPanel(e: {
+  tarjeta: Caja;
+  ancho: number;
+  alto: number;
+  limites: Limites;
+}): { izquierda: number; arriba: number } {
+  const eje = (inicio: number, largo: number, tamano: number, min: number, max: number) => {
+    let x = inicio + largo / 2 - tamano / 2;
+    x = Math.max(min, Math.min(x, max - tamano));
+    // Cubrir la huella manda sobre los límites.
+    x = Math.min(x, inicio);
+    x = Math.max(x, inicio + largo - tamano);
+    return x;
+  };
   return {
-    izquierda: caja.izquierda - (ancho - caja.ancho) * origen.x,
-    arriba: caja.arriba - (alto - caja.alto) * origen.y,
-    ancho,
-    alto,
+    izquierda: eje(
+      e.tarjeta.izquierda,
+      e.tarjeta.ancho,
+      e.ancho,
+      e.limites.izquierda,
+      e.limites.derecha,
+    ),
+    arriba: eje(e.tarjeta.arriba, e.tarjeta.alto, e.alto, e.limites.arriba, e.limites.abajo),
   };
 }
 
-const cabe = (c: Caja, l: Limites) =>
-  c.izquierda >= l.izquierda - 0.5 &&
-  c.arriba >= l.arriba - 0.5 &&
-  c.izquierda + c.ancho <= l.derecha + 0.5 &&
-  c.arriba + c.alto <= l.abajo + 0.5;
-
-const seCruzan = (a: Caja, b: Caja) =>
-  a.izquierda < b.izquierda + b.ancho &&
-  b.izquierda < a.izquierda + a.ancho &&
-  a.arriba < b.arriba + b.alto &&
-  b.arriba < a.arriba + a.alto;
-
 /**
- * Hacia dónde crece y cuánto. La COLUMNA manda en horizontal (la primera crece hacia la derecha,
- * la última hacia la izquierda, las del centro desde el centro) y la FILA en vertical (la primera
- * hacia abajo, la última hacia arriba, las del medio desde el centro). Si así se saldría de la
- * pantalla, quedaría bajo la cabecera fija o pisaría el botón flotante de WhatsApp, prueba los
- * otros orígenes y, si ninguno cabe, encoge el aumento (hasta 1,1). `null`: no se amplía.
+ * Ancho del vídeo del panel (1:1): `clamp(360px, 32vw, 480px)` —unos 460 px a 1440— con la escala
+ * del #499 desde 1600 px (los px crecen con la ventana), y nunca más ancho que la ventana menos
+ * 32 px ni más alto de lo que cabe bajo la cabecera con el pie del panel (zoom al 200 %).
  */
-export function ampliacion(e: {
-  caja: Caja;
-  escala: number;
-  columna: "primera" | "centro" | "ultima";
-  fila: "primera" | "centro" | "ultima";
-  limites: Limites;
-  evitar?: Caja | null;
-}): { escala: number; origen: Origen } | null {
-  const x = { primera: 0, centro: 0.5, ultima: 1 }[e.columna];
-  const y = { primera: 0, centro: 0.5, ultima: 1 }[e.fila];
-  const xs = [x, ...[0.5, 0, 1].filter((v) => v !== x)];
-  const ys = [y, ...[0.5, 0, 1].filter((v) => v !== y)];
-  for (
-    let escala = e.escala;
-    escala >= 1.1 - 1e-9;
-    escala = Math.round((escala - 0.05) * 100) / 100
-  ) {
-    for (const oy of ys)
-      for (const ox of xs) {
-        const c = cajaEscalada(e.caja, escala, { x: ox, y: oy });
-        if (cabe(c, e.limites) && !(e.evitar && seCruzan(c, e.evitar)))
-          return { escala, origen: { x: ox, y: oy } };
-      }
-  }
-  return null;
+export function anchoPanel(e: {
+  ventana: number;
+  alto: number;
+  /** Lo de arriba que no se tapa: el borde de la cabecera fija (o 0). */
+  arriba: number;
+  /** Alto del pie del panel (nombre y «Ver productos»). */
+  pie: number;
+}): number {
+  const px = Math.max(1, e.ventana / 1600);
+  const deseado = Math.min(Math.max(360 * px, 0.32 * e.ventana), 480 * px);
+  return Math.floor(
+    Math.max(0, Math.min(deseado, e.ventana - 32 * px, e.alto - e.arriba - 32 * px - e.pie)),
+  );
 }
 
-/** «primera», «centro» o «ultima» según dónde cae `valor` entre los valores de su rejilla. */
-export function posicionEn(
-  valor: number,
-  todos: number[],
-  tolerancia = 2,
-): "primera" | "centro" | "ultima" {
-  const min = Math.min(...todos);
-  const max = Math.max(...todos);
-  if (max - min <= tolerancia) return "centro";
-  if (valor <= min + tolerancia) return "primera";
-  if (valor >= max - tolerancia) return "ultima";
-  return "centro";
+/**
+ * El FLIP de la animación: la transformación que lleva la caja del PANEL a la de la TARJETA
+ * (origen arriba a la izquierda). Se abre desde ella hasta `none` y se cierra al revés.
+ */
+export function flipDesde(panel: Caja, tarjeta: Caja): string {
+  const sx = tarjeta.ancho / panel.ancho;
+  const sy = tarjeta.alto / panel.alto;
+  const dx = tarjeta.izquierda - panel.izquierda;
+  const dy = tarjeta.arriba - panel.arriba;
+  return `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
 }
 
 /**

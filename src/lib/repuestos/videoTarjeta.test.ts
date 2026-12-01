@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
-  ampliacion,
+  anchoPanel,
   avisosVideoTarjeta,
-  cajaEscalada,
-  escalaPara,
+  flipDesde,
   masCentrada,
-  posicionEn,
+  posicionPanel,
   puedeReproducir,
   videoDeTarjeta,
+  type Caja,
 } from "./videoTarjeta";
 
 describe("videoDeTarjeta", () => {
@@ -50,85 +50,69 @@ describe("puedeReproducir", () => {
   });
 });
 
-describe("ampliación", () => {
-  const limites = { izquierda: 8, arriba: 88, derecha: 1432, abajo: 892 };
-  const caja = { izquierda: 600, arriba: 400, ancho: 200, alto: 200 };
+describe("anchoPanel", () => {
+  it("clamp(360, 32vw, 480), con la escala desde 1600 y sin pasarse de la ventana", () => {
+    const de = (ventana: number, alto = 2000) => anchoPanel({ ventana, alto, arriba: 80, pie: 64 });
+    assert.equal(de(1440), 460);
+    assert.equal(de(1024), 360);
+    assert.equal(de(1920), 576);
+    assert.equal(de(3840), 1152);
+    assert.equal(de(360), 328);
+    // Zoom al 200 % de 1440 (720 × 450 px CSS): cabe en el alto bajo la cabecera.
+    assert.equal(anchoPanel({ ventana: 720, alto: 450, arriba: 70, pie: 64 }), 284);
+  });
+});
 
-  it("aumento 1,5 desde 1440 y 1,3 por debajo", () => {
-    assert.equal(escalaPara(1440), 1.5);
-    assert.equal(escalaPara(3840), 1.5);
-    assert.equal(escalaPara(1439), 1.3);
-    assert.equal(escalaPara(1024), 1.3);
+describe("posicionPanel", () => {
+  const limites = { izquierda: 16, arriba: 86, derecha: 1424, abajo: 884 };
+  const panel = { ancho: 460, alto: 560 };
+  const cubre = (p: { izquierda: number; arriba: number }, t: Caja) =>
+    p.izquierda <= t.izquierda &&
+    p.arriba <= t.arriba &&
+    p.izquierda + panel.ancho >= t.izquierda + t.ancho &&
+    p.arriba + panel.alto >= t.arriba + t.alto;
+
+  it("centrado sobre la tarjeta cuando cabe", () => {
+    const t = { izquierda: 600, arriba: 300, ancho: 240, alto: 290 };
+    const p = posicionPanel({ tarjeta: t, ...panel, limites });
+    assert.equal(p.izquierda, 600 + 120 - 230);
+    assert.equal(p.arriba, 300 + 145 - 280);
   });
 
-  it("la primera columna crece a la derecha, la última a la izquierda, el centro desde el centro", () => {
-    const de = (columna: "primera" | "centro" | "ultima") =>
-      ampliacion({ caja, escala: 1.5, columna, fila: "centro", limites })!.origen.x;
-    assert.equal(de("primera"), 0);
-    assert.equal(de("ultima"), 1);
-    assert.equal(de("centro"), 0.5);
+  it("primera y última columna, última fila y bajo la cabecera: desplazado, mismo tamaño, dentro", () => {
+    for (const t of [
+      { izquierda: 20, arriba: 300, ancho: 240, alto: 290 },
+      { izquierda: 1180, arriba: 300, ancho: 240, alto: 290 },
+      { izquierda: 600, arriba: 590, ancho: 240, alto: 290 },
+      { izquierda: 600, arriba: 90, ancho: 240, alto: 290 },
+    ]) {
+      const p = posicionPanel({ tarjeta: t, ...panel, limites });
+      assert.ok(
+        p.izquierda >= limites.izquierda && p.izquierda + panel.ancho <= limites.derecha,
+        JSON.stringify(t),
+      );
+      assert.ok(
+        p.arriba >= limites.arriba && p.arriba + panel.alto <= limites.abajo,
+        JSON.stringify(t),
+      );
+      assert.ok(cubre(p, t), JSON.stringify(t));
+    }
   });
 
-  it("nunca bajo la cabecera ni fuera de la pantalla: cambia de origen o encoge", () => {
-    // Pegada a la cabecera: desde el centro asomaría por arriba, así que crece hacia abajo.
-    const arriba = ampliacion({
-      caja: { ...caja, arriba: 90 },
-      escala: 1.5,
-      columna: "centro",
-      fila: "centro",
-      limites,
-    })!;
-    assert.equal(arriba.origen.y, 0);
-    const c = cajaEscalada({ ...caja, arriba: 90 }, arriba.escala, arriba.origen);
-    assert.ok(c.arriba >= limites.arriba);
-    // Casi tan alta como la pantalla: encoge el aumento hasta que cabe.
-    const alta = ampliacion({
-      caja: { izquierda: 600, arriba: 100, ancho: 300, alto: 700 },
-      escala: 1.5,
-      columna: "centro",
-      fila: "centro",
-      limites,
-    })!;
-    assert.ok(alta.escala < 1.5 && alta.escala >= 1.1);
-    // Sin sitio ni a 1,1: no se amplía.
+  it("una tarjeta que asoma a medias: manda cubrir la huella", () => {
+    const t = { izquierda: 600, arriba: 800, ancho: 240, alto: 290 };
+    const p = posicionPanel({ tarjeta: t, ...panel, limites });
+    assert.ok(cubre(p, t));
+  });
+
+  it("flipDesde lleva la caja del panel a la de la tarjeta", () => {
     assert.equal(
-      ampliacion({
-        caja: { izquierda: 8, arriba: 88, ancho: 1424, alto: 804 },
-        escala: 1.5,
-        columna: "centro",
-        fila: "centro",
-        limites,
-      }),
-      null,
+      flipDesde(
+        { izquierda: 100, arriba: 50, ancho: 400, alto: 500 },
+        { izquierda: 180, arriba: 150, ancho: 200, alto: 250 },
+      ),
+      "translate(80.00px, 100.00px) scale(0.5000, 0.5000)",
     );
-  });
-
-  it("no pisa el botón flotante de WhatsApp", () => {
-    const evitar = { izquierda: 1360, arriba: 820, ancho: 56, alto: 56 };
-    const r = ampliacion({
-      caja: { izquierda: 1150, arriba: 600, ancho: 200, alto: 200 },
-      escala: 1.3,
-      columna: "centro",
-      fila: "centro",
-      limites,
-      evitar,
-    })!;
-    const c = cajaEscalada(
-      { izquierda: 1150, arriba: 600, ancho: 200, alto: 200 },
-      r.escala,
-      r.origen,
-    );
-    // Desde el centro asomaría sobre el botón; crece hacia otro lado.
-    assert.notDeepEqual(r.origen, { x: 0.5, y: 0.5 });
-    assert.ok(c.izquierda + c.ancho <= evitar.izquierda || c.arriba + c.alto <= evitar.arriba);
-  });
-
-  it("posición en la rejilla", () => {
-    const lefts = [0, 250, 500, 750, 1000];
-    assert.equal(posicionEn(0, lefts), "primera");
-    assert.equal(posicionEn(1000, lefts), "ultima");
-    assert.equal(posicionEn(500, lefts), "centro");
-    assert.equal(posicionEn(10, [10, 10]), "centro");
   });
 });
 

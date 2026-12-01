@@ -48,7 +48,12 @@ export function CategoriasFicha({
           const destino = destinoPorNombre(c.enlaceTienda, c.titulo, tienda);
           return (
             // Con «Vídeo de la tarjeta», el efecto con vídeo (tanda 27 t6, `ActivadorVideoTarjetas`).
-            <li key={c.clave} className={estilos.caja} data-tarjeta-video={c.video?.url}>
+            <li
+              key={c.clave}
+              className={estilos.caja}
+              data-tarjeta-video={c.video?.url}
+              data-tarjeta-nombre={c.video ? c.titulo : undefined}
+            >
               <Link
                 href={c.href ?? "#"}
                 className={`${estilos.tarjeta} ${destino ? estilos.conTienda : ""}`}

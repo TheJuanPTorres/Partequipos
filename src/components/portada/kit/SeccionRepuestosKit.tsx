@@ -97,7 +97,11 @@ export function SeccionRepuestosKit({
         <ul className={estilos.tarjetas}>
           {categorias.map((c) => (
             // Con «Vídeo de la tarjeta», el efecto con vídeo (tanda 27 t6, `ActivadorVideoTarjetas`).
-            <li key={c.id} data-tarjeta-video={c.video?.url}>
+            <li
+              key={c.id}
+              data-tarjeta-video={c.video?.url}
+              data-tarjeta-nombre={c.video ? c.nombre : undefined}
+            >
               <Link href={c.href} className={estilos.tarjeta}>
                 <span className={estilos.esquina} aria-hidden="true" />
                 <span className={estilos.foto} data-video-hueco="">

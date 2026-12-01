@@ -29,7 +29,6 @@ import { seoConfig } from "./lib/seo/config";
 import { RUTAS_EN_EL_SITIO, verEnElSitio } from "./lib/panel/verEnElSitio";
 import { fijarZonaDelPanel } from "./lib/panel/zonaHoraria";
 
-import { BloqueDocumentoVisor } from "./collections/bloques/documentoVisor";
 import { Articulo } from "./collections/Articulo";
 import { Cabecera } from "./globals/Cabecera";
 import { Pie } from "./globals/Pie";
@@ -70,6 +69,7 @@ import { AparienciaPanel } from "./globals/AparienciaPanel";
 import { VacantesBuk } from "./globals/VacantesBuk";
 import { CorreoFormularios } from "./globals/CorreoFormularios";
 import { adaptadorCorreo } from "./lib/correo/adaptador";
+import { BLOQUES_DE_TEXTO } from "./lib/panel/archivos/consultaUsos";
 import { conListados } from "./lib/panel/listados";
 import { colaSoloPersonal, ejecutarColaSoloCron } from "./lib/publicacionProgramada";
 
@@ -309,7 +309,7 @@ export default buildConfig({
   editor: lexicalEditor({
     features: ({ defaultFeatures }) => [
       ...defaultFeatures,
-      BlocksFeature({ blocks: [BloqueDocumentoVisor] }),
+      BlocksFeature({ blocks: BLOQUES_DE_TEXTO }),
     ],
   }),
   /*

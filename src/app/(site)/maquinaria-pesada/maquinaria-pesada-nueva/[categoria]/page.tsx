@@ -197,7 +197,6 @@ export default async function CategoriaNuevaPage({ params }: { params: Promise<P
                       key={e.id}
                       equipo={e}
                       columna={columnaDeTarjeta(j, g.tarjetas.length)}
-                      marca={nombre}
                       origen={`${rutas.categoriaNueva(categoria.slug)}/`}
                       anclaContacto={ANCLA_CONTACTO}
                       prioridad={i === 0 && j < 3}

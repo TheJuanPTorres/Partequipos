@@ -3,12 +3,12 @@ import Image from "next/image";
 
 import { BotonFormulario } from "@/components/forms/BotonFormulario";
 import { BotonTienda } from "@/components/tienda/BotonTienda";
-import { VerTodosEquipos } from "@/components/nueva/VerTodosEquipos";
 import type { ConfigFormulario } from "@/lib/formularios/configFormulario";
 import { mensajeCotizar, type GrupoVista } from "@/lib/repuestos/grupos";
 import { destinoPorNombre, type ConfigTienda } from "@/lib/tienda/enlaceTienda";
 
 import estilos from "./marca.module.css";
+import { PanelProductos } from "./PanelProductos";
 import { RecuadrosConScroll } from "./RecuadrosConScroll";
 
 /**
@@ -20,7 +20,7 @@ import { RecuadrosConScroll } from "./RecuadrosConScroll";
  *   el grupo ya escrito en «¿Qué necesitas?» (`mensajeCotizar`). Sin JavaScript baja al
  *   formulario de la página (`anclaContacto`).
  * - «Ver productos», en la misma fila (dirección, 2026-10-22): abre el MISMO panel que sube
- *   desde abajo del «Ver todo» de las marcas (`VerTodosEquipos`), con el grupo y su número, y los
+ *   desde abajo (`PanelProductos`, sin fotos, con buscador y tarjetas), con el grupo y su número, y los
  *   productos en una lista con buscador; sin enlaces (en WordPress no tienen página): cada uno abre
  *   la ventana de cotización con el producto y la categoría (Juan Pablo, 2026-10-26). La lista está además en el
  *   HTML de la página para Google; solo se ve sin JavaScript (`productosSinJs`), y el botón lleva a
@@ -113,18 +113,15 @@ export function TarjetasGrupos({
                   </BotonFormulario>
                   {/* Sin productos (un grupo con solo descripción), sin «Ver productos». */}
                   {g.productos.length > 0 ? (
-                    <VerTodosEquipos
+                    <PanelProductos
                       titulo={g.nombre}
                       href={`#${idLista}`}
-                      total={g.productos.length}
-                      equipos={g.productos.map((p, i) => ({
-                        id: i,
+                      productos={g.productos.map((p, i) => ({
                         nombre: p,
-                        href: null,
                         tienda: destinoPorNombre(g.enlacesProductos[i], p, tienda, g.enlaceTienda),
                       }))}
-                      buscador
-                      cotizar={{ formulario, categoria }}
+                      formulario={formulario}
+                      categoria={categoria}
                       className={`${estilos.botonTarjeta} ${estilos.botonSecundario}`}
                       etiqueta="Ver productos"
                       describedBy={idT}

@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 
 import type { FormularioSolicitud } from "@/components/forms/FormularioSolicitud";
+import { conMensaje } from "@/lib/whatsapp";
 
 /**
  * Lo que necesita la VENTANA EMERGENTE para pintar el formulario de una página:
@@ -98,4 +99,46 @@ export function configContactoMarca(e: Entrada): ConfigFormulario {
         : undefined,
     ...(e.mensajeInicial ? { mensajeInicial: e.mensajeInicial } : {}),
   };
+}
+
+/**
+ * «COTIZAR» DE UNA MÁQUINA FUERA DE SU FICHA (tanda 27, t3; Juan Pablo, 2026-12-01): los
+ * listados de usadas y de nuevas, las tarjetas de las páginas de marca, de tipo y de categoría…
+ * abren la MISMA ventana que «Cotizar este equipo» de la ficha (#630): cotización con la máquina
+ * como referencia (relación y texto en nueva; solo texto en usada, que la solicitud no puede
+ * relacionar), el mensaje ya escrito con su nombre y el WhatsApp de la ventana con la máquina
+ * (la URL de la página la añade `WhatsAppFlotante` al usarlo). Es la entrada de
+ * `configContactoMarca` que arman las fichas (`PaginaFichaNueva` y la de usada), con los mismos
+ * textos; `configFormulario.test.ts` lo comprueba.
+ */
+export function cotizacionDeMaquina(e: {
+  /** Nombre de la máquina, como en su ficha. */
+  nombre: string;
+  /** «la» o «el», con el género de su tipo o categoría (`articuloDefinido`), como en la ficha. */
+  articulo: string;
+  /** Solo maquinaria nueva: el equipo, para la relación de la solicitud. */
+  equipoId?: number;
+  origen: string;
+  siteKey: string | null;
+  /** El WhatsApp de la empresa (sin mensaje): se le pone el de la máquina. */
+  whatsapp?: { href: string; etiqueta: string };
+  boton?: string;
+}): ConfigFormulario {
+  const nombre = e.nombre.trim();
+  return configContactoMarca({
+    origen: e.origen,
+    siteKey: e.siteKey,
+    whatsapp: e.whatsapp
+      ? conMensaje(e.whatsapp, `Hola, quiero cotizar ${e.articulo} ${nombre}.`)
+      : undefined,
+    boton: e.boton ?? "Enviar",
+    marca: "",
+    ...(e.equipoId !== undefined ? { equipo: { id: e.equipoId, nombre } } : { producto: nombre }),
+    mensajeInicial: `Quiero cotizar ${e.articulo} ${nombre}. `,
+    formulario: {
+      titulo: `Cotización: ${nombre}`,
+      conCiudad: true,
+      etiquetaMensaje: "¿Qué necesitas?",
+    },
+  });
 }

@@ -481,7 +481,9 @@ try {
           }
           for (let i = 0; i < n; i++)
             await filas.nth(i).locator('input[type="checkbox"]').first().check();
-          const barra = pagina.locator(".collection-list__list-selection");
+          // A 1440 la barra es `.list-selection` (ListSelection_v4, en la cabecera de la lista);
+          // `.collection-list__list-selection` solo existe en pantallas pequeñas (Payload 3.89).
+          const barra = pagina.locator(".list-selection");
           const btn = barra.getByRole("button", { name: boton, exact: true });
           const visible = await btn.isVisible().catch(() => false);
           ok(`${coleccion}: con 2 filas marcadas se ve «${boton}» en la barra`, visible);

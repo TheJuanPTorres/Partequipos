@@ -2,6 +2,7 @@ import { withPayload } from "@payloadcms/next/withPayload";
 import type { NextConfig } from "next";
 
 import { REDIRECTS_FIJOS } from "./src/lib/redirects/fijos";
+import { pistasSoloEnElPanel } from "./src/lib/seguridad/pistasDelPanel";
 
 const nextConfig: NextConfig = {
   // `turbopack: {}` evita el warning de configuración webpack/Turbopack que
@@ -271,4 +272,17 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withPayload(nextConfig);
+/*
+ * `withPayload` añade a TODAS las rutas las cabeceras del tema del panel (`Critical-CH`…), que
+ * hacen que Chrome pida dos veces cada página del sitio en la primera visita. Se dejan solo en
+ * `/admin` (`src/lib/seguridad/pistasDelPanel.ts`).
+ */
+const conPayload = withPayload(nextConfig);
+const cabecerasConPayload = conPayload.headers;
+
+const config: NextConfig = {
+  ...conPayload,
+  headers: async () => pistasSoloEnElPanel((await cabecerasConPayload?.()) ?? []),
+};
+
+export default config;

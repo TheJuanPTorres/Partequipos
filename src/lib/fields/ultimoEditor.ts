@@ -13,11 +13,11 @@ import type { CollectionConfig, Field, FieldHook } from "payload";
  *   script de datos), conserva el valor anterior: un script no se apunta como
  *   editor ni borra al último.
  *
- * Nunca en Solicitudes ni Usuarios. Oculto en el formulario: solo lo enseña la
+ * Nunca en Solicitudes, Usuarios ni el Registro de actividad. Oculto en el formulario: solo lo enseña la
  * portada. Solo registra las ediciones desde que existe (antes: «—»).
  */
 export const CAMPO_ULTIMO_EDITOR = "actualizadoPor";
-export const SIN_ULTIMO_EDITOR = new Set(["solicitudes", "users"]);
+export const SIN_ULTIMO_EDITOR = new Set(["solicitudes", "users", "registro-actividad"]);
 
 /** Valor que se guarda: el usuario de la sesión o, sin sesión, el anterior. */
 export function ultimoEditor(

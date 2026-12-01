@@ -466,7 +466,7 @@ export function FormularioSolicitud({
                 <fieldset key={nombre}>
                   <legend className="block text-sm font-medium text-gray-900">
                     {OPCIONES[nombre].pregunta}
-                    <span className="ml-1 font-normal text-gray-500">(opcional)</span>
+                    <span className="ml-1 font-normal text-texto-suave">(opcional)</span>
                   </legend>
                   <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
                     {OPCIONES[nombre].opciones.map((o) => (

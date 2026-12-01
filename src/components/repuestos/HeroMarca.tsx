@@ -106,7 +106,9 @@ export function HeroMarca({
             src={fondo.url}
             alt=""
             fill
-            priority
+            // Es la imagen principal (LCP): se precarga y se pide con prioridad alta.
+            preload
+            fetchPriority="high"
             // La foto se recorta con cover en una caja de 630–670 px de alto: pide al menos 1200 px de ancho, o se amplía.
             sizes="max(100vw, max(1200px, 75vw))"
             className={estilos.fondo}

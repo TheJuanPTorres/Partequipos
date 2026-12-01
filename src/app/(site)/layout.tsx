@@ -69,10 +69,13 @@ export default function RootLayout({
          * Está oculto hasta que recibe el foco: es la única forma de que sirva
          * sin ocupar espacio visual. `id="contenido"` lo pone la envoltura de
          * abajo, no cada plantilla, para que ninguna se olvide.
+         *
+         * Al enfocarlo va POR ENCIMA de la cabecera fija (`z-index: 50`, y posterior en el
+         * documento): con `z-50` quedaba debajo y no se veía (medición con teclado, 2026-11-28).
          */}
         <a
           href="#contenido"
-          className="sr-only rounded bg-gray-900 px-4 py-2 text-white focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50"
+          className="sr-only rounded bg-gray-900 px-4 py-2 text-white focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60]"
         >
           Saltar al contenido
         </a>

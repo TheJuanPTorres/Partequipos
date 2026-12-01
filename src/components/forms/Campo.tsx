@@ -44,12 +44,12 @@ export function Campo({ id, etiqueta, error, obligatorio, ayuda, children }: Pro
             <span className="sr-only">(obligatorio)</span>
           </span>
         ) : (
-          <span className="ml-1 font-normal text-gray-500">(opcional)</span>
+          <span className="ml-1 font-normal text-texto-suave">(opcional)</span>
         )}
       </label>
 
       {ayuda ? (
-        <p id={idAyuda} className="mt-1 text-xs text-gray-500">
+        <p id={idAyuda} className="mt-1 text-xs text-texto-suave">
           {ayuda}
         </p>
       ) : null}

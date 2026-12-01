@@ -56,10 +56,15 @@ import { default as default_6b3563e09f348391483892d49429a65e } from '../../../co
 import { default as default_c9d56b0835087f2ddee9688731704ee9 } from '../../../components/admin/celdas/CeldaPublicado'
 import { default as default_38155e6ccfa1f9d03d1b91a6c770c6b5 } from '../../../components/admin/celdas/CeldaAutorizacion'
 import { default as default_7a6e305d8e2e86840bb8274b902265b1 } from '../../../components/admin/aviso/AvisoAutorizacion'
+import { default as default_378e28b57cd32b82d600ec46d2fb7572 } from '../../../components/admin/buscador/CeldaCrearSinonimo'
+import { default as default_1a70dedfeee3eb7327b1e7632a2faf12 } from '../../../components/admin/buscador/CampoCrearSinonimo'
 import { default as default_0fd5939e7377923b57680e833dbb83a0 } from '../../../components/admin/AltFlojos'
 import { default as default_930a67e39ecaac12b5ba85a9d056a63d } from '../../../components/admin/listados/FiltroFotosPequenas'
 import { default as default_5e454bdf69bfb354952f5c8e3b0d94e6 } from '../../../components/admin/aviso/AvisoRedirecciones'
 import { default as default_26ab6d6832a1a0f01610473a5c49ccf3 } from '../../../components/admin/celdas/CeldaDestino'
+import { default as default_9af1848d5dcab59a1614e613a8bc44fd } from '../../../components/admin/celdas/CeldaColeccionRegistro'
+import { default as default_0604e18642c27ecd6ca2215e67065d1c } from '../../../components/admin/celdas/CeldaDocumentoRegistro'
+import { default as default_5ea6968477e949016fe76d3e3e5a79d3 } from '../../../components/admin/celdas/CeldaCamposRegistro'
 import { default as default_2f5078d45d23f67b4dc8ace54c1bd9c9 } from '../../../components/admin/aviso/AvisoBuscadores'
 import { default as default_3ca9d3a75dd33d68037bdb3d2a6d2387 } from '../../../components/admin/aviso/AvisoCorreoHojasDeVida'
 import { default as default_1ab4a54a9fa0b36805f90f61950f69d3 } from '../../../components/admin/correo/EstadoSmtp'
@@ -135,10 +140,15 @@ export const importMap = {
   "/components/admin/celdas/CeldaPublicado#default": default_c9d56b0835087f2ddee9688731704ee9,
   "/components/admin/celdas/CeldaAutorizacion#default": default_38155e6ccfa1f9d03d1b91a6c770c6b5,
   "/components/admin/aviso/AvisoAutorizacion#default": default_7a6e305d8e2e86840bb8274b902265b1,
+  "/components/admin/buscador/CeldaCrearSinonimo#default": default_378e28b57cd32b82d600ec46d2fb7572,
+  "/components/admin/buscador/CampoCrearSinonimo#default": default_1a70dedfeee3eb7327b1e7632a2faf12,
   "/components/admin/AltFlojos#default": default_0fd5939e7377923b57680e833dbb83a0,
   "/components/admin/listados/FiltroFotosPequenas#default": default_930a67e39ecaac12b5ba85a9d056a63d,
   "/components/admin/aviso/AvisoRedirecciones#default": default_5e454bdf69bfb354952f5c8e3b0d94e6,
   "/components/admin/celdas/CeldaDestino#default": default_26ab6d6832a1a0f01610473a5c49ccf3,
+  "/components/admin/celdas/CeldaColeccionRegistro#default": default_9af1848d5dcab59a1614e613a8bc44fd,
+  "/components/admin/celdas/CeldaDocumentoRegistro#default": default_0604e18642c27ecd6ca2215e67065d1c,
+  "/components/admin/celdas/CeldaCamposRegistro#default": default_5ea6968477e949016fe76d3e3e5a79d3,
   "/components/admin/aviso/AvisoBuscadores#default": default_2f5078d45d23f67b4dc8ace54c1bd9c9,
   "/components/admin/aviso/AvisoCorreoHojasDeVida#default": default_3ca9d3a75dd33d68037bdb3d2a6d2387,
   "/components/admin/correo/EstadoSmtp#default": default_1ab4a54a9fa0b36805f90f61950f69d3,

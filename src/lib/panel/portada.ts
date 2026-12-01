@@ -214,7 +214,7 @@ export const esGrupoDelMenu = (nombre: string): nombre is GrupoDelMenu =>
   (GRUPOS_DEL_MENU as readonly string[]).includes(nombre);
 
 /** Colecciones que NO entran en «Lo último modificado». */
-export const FUERA_DE_RECIENTES = new Set(["solicitudes", "users"]);
+export const FUERA_DE_RECIENTES = new Set(["solicitudes", "users", "registro-actividad"]);
 
 export type Reciente = {
   slug: string;

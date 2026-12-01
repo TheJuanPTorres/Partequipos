@@ -96,6 +96,7 @@ export interface Config {
     fuentes: Fuente;
     redirects: Redirect;
     users: User;
+    'registro-actividad': RegistroActividad;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -149,6 +150,7 @@ export interface Config {
     fuentes: FuentesSelect<false> | FuentesSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    'registro-actividad': RegistroActividadSelect<false> | RegistroActividadSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -2760,7 +2762,7 @@ export interface Sede {
   createdAt: string;
 }
 /**
- * Lo que los visitantes buscaron y no encontraron, de la más repetida a la menos. Solo se guarda el texto y cuántas veces se repitió: nada de quien buscó. Si una se repite, añade un sinónimo en «Buscador» o crea la página que falta. Bórrala cuando la hayas atendido.
+ * Lo que los visitantes buscaron y no encontraron, de la más repetida a la menos. Solo se guarda el texto y cuántas veces se repitió: nada de quien buscó. Si una se repite, pulsa «Crear sinónimo» en su fila o crea la página que falta. Bórrala cuando la hayas atendido.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "busquedas-sin-resultado".
@@ -2808,6 +2810,42 @@ export interface Redirect {
   estadoDestino?: ('sin-verificar' | 'resuelve' | 'sin-contenido' | 'sin-ruta' | 'externa') | null;
   destinoVerificadoEn?: string | null;
   actualizadoPor?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Quién cambió qué y cuándo en el panel (creó, editó, publicó o borró). Solo se apuntan los nombres de los campos que cambiaron, nunca su contenido. Se conserva 12 meses; lo más antiguo se borra solo. Nadie puede editar ni borrar estas entradas.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "registro-actividad".
+ */
+export interface RegistroActividad {
+  id: number;
+  accion: 'crear' | 'editar' | 'publicar' | 'despublicar' | 'borrar' | 'inicio-sesion';
+  tipo: 'coleccion' | 'global';
+  /**
+   * La colección o el global (su nombre interno).
+   */
+  coleccion: string;
+  documentoId?: string | null;
+  /**
+   * El título en el momento del cambio. Vacío en Solicitudes, Respuestas y Usuarios (datos personales).
+   */
+  titulo?: string | null;
+  /**
+   * Solo los nombres, nunca el contenido.
+   */
+  campos?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  usuario?: (number | null) | User;
+  rol?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -3042,6 +3080,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'registro-actividad';
+        value: number | RegistroActividad;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -4310,6 +4352,22 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "registro-actividad_select".
+ */
+export interface RegistroActividadSelect<T extends boolean = true> {
+  accion?: T;
+  tipo?: T;
+  coleccion?: T;
+  documentoId?: T;
+  titulo?: T;
+  campos?: T;
+  usuario?: T;
+  rol?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

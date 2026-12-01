@@ -654,6 +654,7 @@ a.pildora:hover {
   min-width: 0;
   flex: 0 1 auto;
   padding-inline: 20px;
+  font-size: max(14px, var(--texto-etiqueta));
   white-space: nowrap;
 }
 

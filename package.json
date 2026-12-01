@@ -204,6 +204,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@myriaddreamin/typst-ts-node-compiler": "0.7.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -211,6 +212,8 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.11",
     "eslint-config-prettier": "10.1.8",
+    "jszip": "3.10.2",
+    "pandoc-wasm": "1.1.0",
     "prettier": "3.9.6",
     "sass": "1.77.4",
     "tailwindcss": "^4",

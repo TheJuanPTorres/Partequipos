@@ -1213,8 +1213,10 @@ try {
           (document.activeElement?.getAttribute("aria-label") ?? "").startsWith("Vista previa de "),
         );
 
+      // `vista-previa cajon`: solo el caso de «Elegir existente».
+      const soloCajon = process.argv.slice(4).includes("cajon");
       const resultados = [];
-      for (const caso of casos) {
+      for (const caso of soloCajon ? [] : casos) {
         const r = { caso: caso.nombre, ancho: ancho.nombre };
         if (caso.id === null) {
           resultados.push({ ...r, omitido: "no hay ninguno en este preview", bien: true });
@@ -1261,9 +1263,20 @@ try {
 
       // «Elegir existente», en una ficha nueva que no se guarda.
       const cajon = { caso: "elegir-existente", ancho: ancho.nombre };
-      await pagina.goto(`${base}/admin/collections/marcas/create`, { waitUntil: "networkidle" });
+      // Un vídeo nuevo: su «Imagen de póster» es un campo de subida a la vista, sin pestañas, y
+      // el editor puede crear vídeos. Payload pinta cada campo al acercarse a la pantalla
+      // (`RenderIfInViewport`), así que se recorre la página antes de buscar el botón (en
+      // «Marcas», el logo va en otra pestaña y el botón no llegaba a existir).
+      await pagina.goto(`${base}/admin/collections/videos/create`, { waitUntil: "networkidle" });
       await pagina.waitForTimeout(1500);
-      const elegir = pagina.locator(".upload .list-drawer__toggler, .upload__listToggler").first();
+      await pagina.evaluate(async () => {
+        for (let y = 0; y <= document.documentElement.scrollHeight; y += 400) {
+          window.scrollTo(0, y);
+          await new Promise((r) => setTimeout(r, 120));
+        }
+      });
+      const elegir = pagina.locator(".upload__listToggler").first();
+      await elegir.waitFor({ state: "attached", timeout: 15_000 }).catch(() => {});
       cajon.botonElegir = await elegir.count();
       if (cajon.botonElegir) {
         await elegir.scrollIntoViewIfNeeded();
@@ -1288,7 +1301,7 @@ try {
         // El cajón sigue abierto: el ojo de la fila sigue a la vista y con el foco.
         cajon.cajonSigueAbierto = await ojo.isVisible();
         cajon.focoVuelve = await focoEnElOjo();
-        cajon.sigueEnLaFicha = /\/collections\/marcas\/create\/?$/.test(
+        cajon.sigueEnLaFicha = /\/collections\/videos\/create\/?$/.test(
           new URL(pagina.url()).pathname,
         );
       }

@@ -54,7 +54,8 @@ function crearVideo(url: string): HTMLVideoElement {
     opacity: "0",
     transition: `opacity 260ms ${CURVA}`,
     pointerEvents: "none",
-    zIndex: "2",
+    // Sin z-index: por encima de la foto (va después) y por debajo de lo que la tarjeta pinta
+    // sobre ella después (la flecha de la tarjeta de la portada en el móvil).
   });
   // Solo se ve cuando ya puede reproducirse: hasta entonces (o si falla), la foto.
   v.addEventListener("playing", () => (v.style.opacity = "1"));

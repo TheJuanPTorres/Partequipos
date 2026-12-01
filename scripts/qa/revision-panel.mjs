@@ -1156,11 +1156,18 @@ try {
         }, r);
       const portapapeles = () => pagina.evaluate(() => navigator.clipboard.readText());
       const vaciar = () => pagina.evaluate(() => navigator.clipboard.writeText(""));
-      const completas = (docs) =>
-        (docs ?? [])
-          .map((d) => d.url)
-          .filter(Boolean)
-          .map((u) => new URL(u, origin).toString());
+      // ¿Lo copiado es la dirección de un archivo de esa colección? Se busca por el nombre del
+      // fichero (la lista del panel ordena distinto que la API y puede haber miles).
+      const esDireccionDe = async (coleccion, copiado) => {
+        if (!copiado) return false;
+        const fichero = decodeURIComponent(new URL(copiado).pathname.split("/").pop() ?? "");
+        const doc = (
+          await api(
+            `/api/${coleccion}/?depth=0&limit=1&where[filename][equals]=${encodeURIComponent(fichero)}`,
+          )
+        )?.docs?.[0];
+        return Boolean(doc?.url) && new URL(doc.url, origin).toString() === copiado;
+      };
       const resultados = [];
       await pagina.goto(`${base}/admin`, { waitUntil: "networkidle" });
 
@@ -1177,13 +1184,12 @@ try {
           resultados.push({ ...r, omitido: "lista vacía en este preview", bien: true });
           continue;
         }
-        const urls = completas((await api(`/api/${coleccion}/?limit=10&depth=0`))?.docs);
         await vaciar();
         await botones.first().scrollIntoViewIfNeeded();
         await botones.first().click();
         await pagina.waitForTimeout(400);
         r.copiado = await portapapeles();
-        r.esUnaDireccion = urls.includes(r.copiado);
+        r.esUnaDireccion = await esDireccionDe(coleccion, r.copiado);
         r.anunciado = await pagina
           .locator(".pq-accion-archivo-aviso[aria-live='polite']", { hasText: "Copiada" })
           .count();
@@ -1221,12 +1227,11 @@ try {
           .getByRole("button", { name: /^Copiar dirección de / })
           .first();
         await copiarEnCajon.waitFor({ timeout: 30_000 });
-        const urls = completas((await api(`/api/media/?limit=100&depth=0`))?.docs);
         await vaciar();
         await copiarEnCajon.scrollIntoViewIfNeeded();
         await copiarEnCajon.click();
         await pagina.waitForTimeout(600);
-        cajon.esUnaDireccion = urls.includes(await portapapeles());
+        cajon.esUnaDireccion = await esDireccionDe("media", await portapapeles());
         cajon.anunciado = await pagina
           .locator('[class*="modal-item"] .pq-accion-archivo-aviso', { hasText: "Copiada" })
           .count();

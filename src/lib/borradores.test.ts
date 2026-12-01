@@ -40,6 +40,10 @@ const EXCLUIDOS = [
 const LEEN_BORRADOR: Record<string, RegExp> = {
   [path.join("src", "lib", "queries", "getPaginas.ts")]:
     /const borrador = await vistaPreviaActiva\(\);[\s\S]*draft: borrador,/,
+  // La vista previa en vivo del panel (tanda 27, tarea 4): solo las páginas, y solo tras comprobar
+  // la sesión del personal (lo vigila `vistaPrevia/livePreviewSoloEnRuta.test.ts`).
+  [path.join("src", "lib", "vistaPrevia", "servidor.tsx")]:
+    /\.\.\.\(coleccion === "paginas" \? \{ draft: true \} : \{\}\)/,
 };
 
 function ficheros(dir: string): string[] {

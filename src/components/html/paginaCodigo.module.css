@@ -1,0 +1,27 @@
+/*
+ * PÁGINA EN MODO «CÓDIGO» (tanda 27, tarea 4): el título de la plantilla y, debajo, el HTML del
+ * editor con los estilos base del sitio (`contenidoHtml.module.css`). Aire de sección arriba; el de
+ * abajo, hasta el pie, es el común.
+ */
+.pagina {
+  padding-top: var(--espacio-seccion);
+}
+
+.migas:focus-within {
+  display: block;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: 8px var(--espacio-interno) 0;
+}
+
+.titulo {
+  box-sizing: border-box;
+  max-width: 1200px;
+  margin: 0 auto var(--espacio-interno);
+  padding-inline: var(--espacio-interno);
+  color: var(--color-texto);
+  font-size: var(--texto-titulo-seccion);
+  font-weight: 500;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+}

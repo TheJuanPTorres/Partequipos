@@ -2,15 +2,16 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { IconoDato } from "@/components/ficha/IconoDato";
-import { EnlaceContacto } from "@/components/forms/EnlaceContacto";
+import { BotonCotizarMaquina } from "@/components/forms/BotonCotizarMaquina";
 import type { TarjetaEquipo as Datos } from "@/lib/nueva/paginaMarcaAndres";
 
 import estilos from "./marcaNueva.module.css";
 
 /**
  * TARJETA DE UN EQUIPO de la plantilla de Andrés (4023): foto, nombre, 3–4 datos
- * «Destacar» de su ficha técnica (con el nombre uniforme de la ficha nueva y como mucho 2 líneas), «Ver ficha» y «Cotizar» (el formulario de contacto
- * en ventana emergente; sin JavaScript, baja al formulario de la página).
+ * «Destacar» de su ficha técnica (con el nombre uniforme de la ficha nueva y como mucho 2 líneas), «Ver ficha» y «Cotizar» (la ventana
+ * del formulario con el equipo, como «Cotizar este equipo» de su ficha —tanda 27, t3; antes, la
+ * de «Contáctanos» sin el equipo—; sin JavaScript, baja al formulario de la página).
  */
 export function TarjetaEquipo({
   equipo,
@@ -59,13 +60,14 @@ export function TarjetaEquipo({
         <Link href={equipo.href} className={estilos.botonFicha} aria-describedby={idTitulo}>
           Ver ficha
         </Link>
-        <EnlaceContacto
+        <BotonCotizarMaquina
+          maquina={{ nombre: equipo.nombre, articulo: equipo.articulo, equipoId: equipo.id }}
           href={`#${anclaContacto}`}
           className={estilos.botonCotizar}
           ariaLabel={`Cotizar ${equipo.nombre}`}
         >
           Cotizar
-        </EnlaceContacto>
+        </BotonCotizarMaquina>
       </div>
     </li>
   );

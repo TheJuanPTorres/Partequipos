@@ -18,14 +18,12 @@ import estilos from "./kit.module.css";
 export function TarjetaKit({
   equipo,
   columna,
-  marca,
   origen,
   anclaContacto,
   prioridad,
 }: {
   equipo: TarjetaEquipo;
   columna: { escritorio: number | null; tablet: number | null };
-  marca: string;
   origen: string;
   anclaContacto: string;
   prioridad: boolean;
@@ -76,8 +74,7 @@ export function TarjetaKit({
           <IconArrowRight aria-hidden="true" size={18} stroke={2} />
         </Link>
         <BotonCotizarKit
-          equipo={{ id: equipo.id, nombre: equipo.nombre }}
-          marca={marca}
+          equipo={{ id: equipo.id, nombre: equipo.nombre, articulo: equipo.articulo }}
           origen={origen}
           anclaContacto={anclaContacto}
           className={`${estilos.boton} ${estilos.botonCotizar}`}

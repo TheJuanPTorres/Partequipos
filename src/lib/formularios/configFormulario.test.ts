@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { configContactoMarca } from "./configFormulario";
+import { enlaceWhatsApp } from "@/lib/whatsapp";
+
+import { configContactoMarca, cotizacionDeMaquina } from "./configFormulario";
 
 const base = { origen: "/x/", siteKey: "k", boton: "", marca: "Kobelco" };
 
@@ -84,6 +86,59 @@ describe("configContactoMarca", () => {
     assert.equal(
       "mensajeInicial" in configContactoMarca({ ...base, equipo: { id: 1, nombre: "X" } }),
       false,
+    );
+  });
+});
+
+describe("cotizacionDeMaquina (tanda 27, t3)", () => {
+  const wa = enlaceWhatsApp("317 670 7071")!;
+  const comun = { origen: "/listado/", siteKey: "k" };
+
+  it("nueva: lo mismo que la ficha («Cotizar este equipo», #630), con la relación al equipo", () => {
+    const nombre = "Excavadora Hitachi ZX130-5B";
+    const ficha = configContactoMarca({
+      ...comun,
+      // La ficha lo arma así (`PaginaFichaNueva`).
+      whatsapp: enlaceWhatsApp("317 670 7071", `Hola, quiero cotizar la ${nombre}.`),
+      boton: "Enviar",
+      marca: "Hitachi",
+      equipo: { id: 7, nombre },
+      mensajeInicial: `Quiero cotizar la ${nombre}. `,
+      formulario: {
+        titulo: `Cotización: ${nombre}`,
+        conCiudad: true,
+        etiquetaMensaje: "¿Qué necesitas?",
+      },
+    });
+    const listado = cotizacionDeMaquina({
+      ...comun,
+      nombre: ` ${nombre} `,
+      articulo: "la",
+      equipoId: 7,
+      whatsapp: wa,
+    });
+    assert.deepEqual(listado, ficha);
+    assert.equal(listado.tipo, "cotizacion");
+    assert.deepEqual(listado.referencia, { tipo: "equipos-nuevos", id: 7, texto: nombre });
+  });
+
+  it("usada: la máquina como texto (la solicitud no relaciona usadas), como su ficha", () => {
+    const nombre = "Bulldozer Komatsu D39PX-21 2015";
+    const r = cotizacionDeMaquina({ ...comun, nombre, articulo: "el", whatsapp: wa });
+    assert.equal(r.tipo, "cotizacion");
+    assert.deepEqual(r.referencia, { texto: nombre });
+    assert.equal(r.mensajeInicial, `Quiero cotizar el ${nombre}. `);
+    assert.equal(r.titulo, `Cotización: ${nombre}`);
+    assert.equal(
+      new URL(r.whatsapp!.href).searchParams.get("text"),
+      `Hola, quiero cotizar el ${nombre}.`,
+    );
+  });
+
+  it("sin WhatsApp de la empresa, la ventana va sin él", () => {
+    assert.equal(
+      cotizacionDeMaquina({ ...comun, nombre: "X", articulo: "el" }).whatsapp,
+      undefined,
     );
   });
 });

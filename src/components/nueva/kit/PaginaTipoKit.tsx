@@ -111,7 +111,6 @@ export async function PaginaTipoKit({
               <SeccionTipoKit
                 key={s.clave}
                 seccion={s}
-                marca={nombre}
                 origen={origen}
                 anclaContacto={ANCLA_CONTACTO}
                 primera={i === 0}

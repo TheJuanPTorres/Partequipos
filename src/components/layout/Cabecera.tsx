@@ -6,7 +6,7 @@ import {
   IconMail,
   IconMenu2,
   IconSearch,
-  IconShoppingBag,
+  IconShoppingCart,
   IconX,
 } from "@tabler/icons-react";
 import Image from "next/image";
@@ -126,7 +126,7 @@ function BotonExterno({ enlace }: { enlace: Enlace }) {
       rel="noopener noreferrer"
       aria-label={etiquetaOtraPestana(enlace.etiqueta)}
     >
-      <IconShoppingBag aria-hidden="true" focusable="false" stroke={1.75} />
+      <IconShoppingCart aria-hidden="true" focusable="false" stroke={1.75} />
       {enlace.etiqueta}
     </a>
   );
@@ -769,7 +769,7 @@ export function Cabecera({
           aria-label={etiquetaOtraPestana(e.etiqueta)}
           onClick={cerrarMas}
         >
-          <IconShoppingBag aria-hidden="true" focusable="false" stroke={1.75} />
+          <IconShoppingCart aria-hidden="true" focusable="false" stroke={1.75} />
           {e.etiqueta}
         </a>
       </li>

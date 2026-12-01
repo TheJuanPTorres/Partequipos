@@ -1,12 +1,13 @@
-import { IconBuildingStore } from "@tabler/icons-react";
+import { IconShoppingCart } from "@tabler/icons-react";
 
 import type { OrigenTienda } from "@/lib/tienda/enlaceTienda";
+import { nombreCortoTienda } from "@/lib/tienda/nombreCorto";
 
 import estilos from "./botonTienda.module.css";
 
 /**
  * «VER EN LA TIENDA» (2026-11-26; aspecto del diseño nuevo, 2026-11-27). Un botón REDONDO de solo
- * icono: fondo tinta (#100f0f; #2a2727 al pasar el cursor) e icono de tienda rojo (#e5242d). Su
+ * icono: fondo tinta (#100f0f; #2a2727 al pasar el cursor) e icono de carrito (Tabler `shopping-cart`) rojo (#e5242d). Su
  * tamaño lo pone quien lo usa con `--tamano-tienda` (32 px en el panel de productos; en las demás
  * páginas, la altura de los botones que tiene al lado); nunca baja de 24 px.
  *
@@ -33,12 +34,12 @@ export function BotonTienda({
       target="_blank"
       rel="noopener noreferrer"
       title="Ver en la tienda"
-      aria-label={`Buscar ${nombre?.trim() || "el producto"} en la tienda (se abre en otra pestaña)`}
+      aria-label={`Buscar ${nombreCortoTienda(nombre)} en la tienda (se abre en otra pestaña)`}
       data-analitica={`tienda:${origen}`}
       data-evita-flotante=""
       className={`${estilos.icono} ${className ?? ""}`.trim()}
     >
-      <IconBuildingStore aria-hidden="true" focusable="false" stroke={2} size={20} />
+      <IconShoppingCart aria-hidden="true" focusable="false" stroke={2} size={20} />
     </a>
   );
 }

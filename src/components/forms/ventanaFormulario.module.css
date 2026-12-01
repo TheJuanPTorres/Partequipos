@@ -5,7 +5,10 @@
 
 .ventana {
   width: min(680px, calc(100% - 32px));
-  max-height: calc(100dvh - 32px);
+  /* El alto descuenta el margen de arriba y deja 16 px abajo (tanda 27, t3): con `100dvh - 32px`,
+     una ventana alta (la escala de 1920 a 3840 con una pantalla baja) se salía por abajo lo que el
+     margen de arriba pasaba de 16 px: 34 px a 1920 × 900. Lo que no cabe se desplaza dentro. */
+  max-height: calc(100dvh - max(16px, 8dvh) - 16px);
   /* Anclada arriba (no centrada): al cargarse el formulario diferido la ventana crece hacia abajo y
      su esquina no se mueve, así que no hay desplazamiento de diseño (CLS 0). */
   margin: max(16px, 8dvh) auto auto;

@@ -3,6 +3,7 @@ import { MAX_DESTACADAS, destacadas, type DatoDestacado } from "@/lib/maquinaria
 import type { EquiposNuevo, MarcasMaquinaria, TiposMaquinaria } from "@/payload-types";
 
 import { rutas } from "../routes";
+import { articuloDefinido } from "../seo/porDefecto";
 import { imagenDeMedia, type ImagenLista } from "../utils/relations";
 
 /**
@@ -70,6 +71,8 @@ export type TarjetaEquipo = {
   foto: ImagenLista | null;
   /** 3 o 4 datos «Destacar» de su ficha técnica. */
   datos: DatoDestacado[];
+  /** «la» o «el», con el género de su tipo, para «Cotizar» (como en su ficha; tanda 27, t3). */
+  articulo: string;
 };
 
 export type SeccionDeTipo = {
@@ -126,6 +129,7 @@ export function seccionesDeTipos(
       href: `${rutas.equipoNuevo(marca.slug, tipo.slug, e.slug)}/`,
       foto: (e.imagenes ?? []).map((i) => imagenDeMedia(i, "")).find(Boolean) ?? null,
       datos: datosDeTarjeta(e.fichaTecnica),
+      articulo: articuloDefinido(tipo.nombre),
     }));
     const hayMas = todas.length > MAX_EQUIPOS_POR_TIPO;
     return [

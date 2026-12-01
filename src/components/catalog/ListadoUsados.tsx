@@ -10,6 +10,7 @@ import type { ResultadoListado } from "@/lib/filtros";
 import type { Animacion } from "@/lib/listado/animaciones";
 import type { UnidadUsada } from "@/lib/queries/getMaquinaria";
 import { rutas } from "@/lib/routes";
+import { articuloDefinido } from "@/lib/seo/porDefecto";
 import estilosListado from "@/components/listado/listado.module.css";
 import { EstadoVacioUsados } from "@/components/usados/EstadoVacioUsados";
 import type { Ambito, AvisoVacio, DatosVacio } from "@/lib/usados/listado";
@@ -156,6 +157,11 @@ export function ListadoUsados({
             prioridad={i === 0}
             flecha={animaciones.includes("A3")}
             fundido={animaciones.includes("A6")}
+            // «Cotizar» abre la ventana con la unidad, como su ficha (tanda 27, t3).
+            cotizar={{
+              articulo: articuloDefinido(u.categoriaRef?.nombre ?? ""),
+              origen: `${ambito.ruta(pagina)}/`,
+            }}
           />
         );
       })}

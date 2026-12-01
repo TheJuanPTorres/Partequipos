@@ -15,13 +15,11 @@ import { TarjetaKit } from "./TarjetaKit";
  */
 export function SeccionTipoKit({
   seccion,
-  marca,
   origen,
   anclaContacto,
   primera,
 }: {
   seccion: SeccionKit;
-  marca: string;
   origen: string;
   anclaContacto: string;
   /** La primera sección carga sus fotos con prioridad. */
@@ -88,7 +86,6 @@ export function SeccionTipoKit({
             key={e.id}
             equipo={e}
             columna={columnaDeTarjeta(i, n)}
-            marca={marca}
             origen={origen}
             anclaContacto={anclaContacto}
             prioridad={primera && i < 3}

@@ -3,6 +3,7 @@ import { IconArrowRight, IconEye, IconFileDescription, type Icon } from "@tabler
 import Image from "next/image";
 import Link from "next/link";
 
+import { BotonCotizarMaquina } from "@/components/forms/BotonCotizarMaquina";
 import { LogoMarca } from "@/components/marca/LogoMarca";
 import type { LogoMarca as LogoMarcaDatos } from "@/lib/marca/logoMarca";
 import type { FotoDeTarjeta } from "@/lib/queries/getMaquinaria";
@@ -35,6 +36,10 @@ export type FilaTarjeta = { icono: Icon; texto: string; valor: string | null };
  * lista (`CambioDeVista`). Como ux-9: en lista, «Ver producto» y «Cotizar»; en
  * rejilla, «Ver más» y, si hay PDF, «Ficha técnica». Sin página propia
  * (`href` nulo), el título va sin enlace y sin botones.
+ *
+ * «Cotizar» (tanda 27, t3) abre la VENTANA del formulario con la máquina, como «Cotizar este
+ * equipo» de su ficha (`BotonCotizarMaquina`); sin JavaScript, baja al formulario de la ficha
+ * (`#cotizar`). Mismo aspecto que antes: solo cambia lo que hace.
  */
 export function TarjetaListado({
   nombre,
@@ -50,6 +55,7 @@ export function TarjetaListado({
   prioridad,
   flecha = false,
   fundido = false,
+  cotizar,
 }: {
   /** El nombre completo, para la foto sin `alt` y los textos solo para lectores. */
   nombre: string;
@@ -70,6 +76,8 @@ export function TarjetaListado({
   flecha?: boolean;
   /** La foto entra con un fundido sobre su miniatura (animación A6 de usados); nunca la prioritaria. */
   fundido?: boolean;
+  /** Lo que necesita la ventana de «Cotizar»: el artículo de la máquina y la página del listado. */
+  cotizar: { articulo: string; origen: string; equipoId?: number };
 }) {
   const flechaBoton = flecha ? (
     <IconArrowRight size={16} stroke={2} aria-hidden="true" className={estilos.flecha} />
@@ -141,12 +149,14 @@ export function TarjetaListado({
               Ver producto<span className="sr-only">: {nombre}</span>
               {flechaBoton}
             </Link>
-            <Link
+            <BotonCotizarMaquina
+              maquina={{ nombre, articulo: cotizar.articulo, equipoId: cotizar.equipoId }}
+              origen={cotizar.origen}
               href={`${href}#cotizar`}
               className={`${estilos.boton} ${estilos.botonNegro} ${estilos.soloLista}`}
             >
               Cotizar<span className="sr-only">: {nombre}</span>
-            </Link>
+            </BotonCotizarMaquina>
             <Link
               href={href}
               className={`${estilos.boton} ${estilos.botonRojo} ${estilos.soloRejilla}`}

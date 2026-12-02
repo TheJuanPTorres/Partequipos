@@ -45,7 +45,10 @@ const NOMBRE = "QA-entregables-modelo";
 const base = (process.argv[2] ?? "").replace(/\/$/, "");
 if (!base) fallar("Uso: npm run entregables:capturas -- <url del preview>");
 const { hostname, origin } = new URL(base);
-if (hostname === "partequipos.vercel.app" || !/^partequipos-[a-z0-9-]+\.vercel\.app$/.test(hostname)) {
+if (
+  hostname === "partequipos.vercel.app" ||
+  !/^partequipos-[a-z0-9-]+\.vercel\.app$/.test(hostname)
+) {
   fallar(`Solo contra un preview del proyecto (*.vercel.app), no «${hostname}».`);
 }
 const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET ?? "";
@@ -74,32 +77,40 @@ fs.mkdirSync(salida, { recursive: true });
 
 /** Dibuja recuadros rojos con número sobre los elementos dados, captura y los quita. */
 async function capturar(pagina, nombre, marcas = [], opciones = {}) {
-  await pagina.evaluate((lista) => {
-    lista.forEach(({ caja, n }) => {
-      const d = document.createElement("div");
-      d.setAttribute("data-entregable", "1");
-      d.style.cssText = `position:absolute;left:${caja.x - 4}px;top:${caja.y - 4}px;width:${caja.w + 8}px;height:${caja.h + 8}px;border:3px solid #e5242d;border-radius:6px;z-index:2147483646;pointer-events:none`;
-      const b = document.createElement("div");
-      b.textContent = String(n);
-      b.style.cssText =
-        "position:absolute;left:-14px;top:-14px;width:26px;height:26px;border-radius:50%;background:#e5242d;color:#fff;font:700 14px/26px Arial;text-align:center";
-      d.appendChild(b);
-      document.body.appendChild(d);
-    });
-  }, await Promise.all(marcas.map(async ({ loc, n }) => {
-    const caja = await loc.evaluate((el) => {
-      const r = el.getBoundingClientRect();
-      return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height };
-    });
-    return { caja, n };
-  })));
+  await pagina.evaluate(
+    (lista) => {
+      lista.forEach(({ caja, n }) => {
+        const d = document.createElement("div");
+        d.setAttribute("data-entregable", "1");
+        d.style.cssText = `position:absolute;left:${caja.x - 4}px;top:${caja.y - 4}px;width:${caja.w + 8}px;height:${caja.h + 8}px;border:3px solid #e5242d;border-radius:6px;z-index:2147483646;pointer-events:none`;
+        const b = document.createElement("div");
+        b.textContent = String(n);
+        b.style.cssText =
+          "position:absolute;left:-14px;top:-14px;width:26px;height:26px;border-radius:50%;background:#e5242d;color:#fff;font:700 14px/26px Arial;text-align:center";
+        d.appendChild(b);
+        document.body.appendChild(d);
+      });
+    },
+    await Promise.all(
+      marcas.map(async ({ loc, n }) => {
+        const caja = await loc.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height };
+        });
+        return { caja, n };
+      }),
+    ),
+  );
   await pagina.screenshot({ path: path.join(salida, `${nombre}.png`), ...opciones });
-  await pagina.evaluate(() => document.querySelectorAll("[data-entregable]").forEach((e) => e.remove()));
+  await pagina.evaluate(() =>
+    document.querySelectorAll("[data-entregable]").forEach((e) => e.remove()),
+  );
   decir(`✓ ${nombre}.png`);
 }
 
 const navegador = await chromium.launch({
-  executablePath: process.env.CHROME_PATH || "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  executablePath:
+    process.env.CHROME_PATH || "C:/Program Files/Google/Chrome/Application/chrome.exe",
   headless: true,
 });
 try {
@@ -129,9 +140,7 @@ try {
 
   // 02 · formulario vacío
   await p.goto(`${base}/admin/collections/modelos-repuesto/create`, { waitUntil: "networkidle" });
-  await capturar(p, "repuestos-modelo-02-formulario", [
-    { loc: p.locator("#field-nombre"), n: 1 },
-  ]);
+  await capturar(p, "repuestos-modelo-02-formulario", [{ loc: p.locator("#field-nombre"), n: 1 }]);
 
   // 03 · formulario completo (marca y tipo: la primera opción que haya)
   await p.locator("#field-nombre").fill(NOMBRE);
@@ -140,22 +149,38 @@ try {
     await p.locator(".rs__option").first().click();
   }
   await p.locator("#field-codigo").fill("QA-000");
-  await p.locator("#field-descripcion").fill("Modelo de prueba para el manual. No es una máquina real.");
-  await capturar(p, "repuestos-modelo-03-completo", [
-    { loc: p.locator("#field-nombre"), n: 1 },
-    { loc: p.locator("#field-marca"), n: 2 },
-    { loc: p.locator("#field-tipo"), n: 3 },
-    { loc: p.locator("#field-codigo"), n: 4 },
-    { loc: p.locator("#field-descripcion"), n: 5 },
-  ], { fullPage: true });
+  await p
+    .locator("#field-descripcion")
+    .fill("Modelo de prueba para el manual. No es una máquina real.");
+  await capturar(
+    p,
+    "repuestos-modelo-03-completo",
+    [
+      { loc: p.locator("#field-nombre"), n: 1 },
+      { loc: p.locator("#field-marca"), n: 2 },
+      { loc: p.locator("#field-tipo"), n: 3 },
+      { loc: p.locator("#field-codigo"), n: 4 },
+      { loc: p.locator("#field-descripcion"), n: 5 },
+    ],
+    { fullPage: true },
+  );
 
   // Guardar y comprobar el aviso (el paso 8 del capítulo)
-  await p.getByRole("button", { name: /^Guardar$/ }).first().click();
-  await p.getByText(/Actualizado correctamente|creado correctamente/i).first().waitFor({ timeout: 30_000 });
+  await p
+    .getByRole("button", { name: /^Guardar$/ })
+    .first()
+    .click();
+  await p
+    .getByText(/Actualizado correctamente|creado correctamente/i)
+    .first()
+    .waitFor({ timeout: 30_000 });
   decir("✓ guardado con aviso");
 
   // Dirección pública del modelo: la que da «Ver en el sitio»
-  const enlace = await p.getByRole("link", { name: /Ver en el sitio/i }).first().getAttribute("href");
+  const enlace = await p
+    .getByRole("link", { name: /Ver en el sitio/i })
+    .first()
+    .getAttribute("href");
   if (!enlace) fallar("No encuentro «Ver en el sitio» en el modelo guardado.");
   const url = new URL(enlace, base).toString();
 

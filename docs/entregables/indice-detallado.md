@@ -27,6 +27,7 @@ Cada sección lleva captura de escritorio y de móvil.
 ## Documento 2. Manual de usuario del panel (Diátaxis)
 
 **Primeros pasos**
+
 1. Entrar, la portada del panel y los avisos
 2. Buscar, filtrar y ordenar
 3. Borrador, publicar y programar
@@ -34,27 +35,13 @@ Cada sección lleva captura de escritorio y de móvil.
 5. Duplicar, acciones en bloque y «Ver en el sitio»
 6. Roles y permisos reales
 
-**Guías de tarea, por sección** (cada una: para qué sirve, antes de empezar, pasos con captura, resultado y cómo comprobarlo en la web, errores frecuentes)
-7. Solicitudes y contacto
-8. Portada
-9. Maquinaria nueva y usada
-10. Repuestos (**el capítulo de muestra es «Añadir un modelo»**)
-11. Lubricantes
-12. Servicio técnico
-13. Blog
-14. Páginas: bloques; código, editor visual y formularios cuando estén fusionados
-15. Empresa y sedes
-16. Fotos y archivos: vista previa y «Dónde se usa»
-17. Configuración: menú, pie, textos de índice, buscador y sinónimos, correo y formularios, SEO, redirecciones, usuarios, registro de actividad
+**Guías de tarea, por sección** (cada una: para qué sirve, antes de empezar, pasos con captura, resultado y cómo comprobarlo en la web, errores frecuentes) 7. Solicitudes y contacto 8. Portada 9. Maquinaria nueva y usada 10. Repuestos (**el capítulo de muestra es «Añadir un modelo»**) 11. Lubricantes 12. Servicio técnico 13. Blog 14. Páginas: bloques; código, editor visual y formularios cuando estén fusionados 15. Empresa y sedes 16. Fotos y archivos: vista previa y «Dónde se usa» 17. Configuración: menú, pie, textos de índice, buscador y sinónimos, correo y formularios, SEO, redirecciones, usuarios, registro de actividad
 
-**Referencia**
-18. Tabla de todos los campos de cada lista (etiqueta, ayuda, obligatorio), generada desde la configuración de Payload
+**Referencia** 18. Tabla de todos los campos de cada lista (etiqueta, ayuda, obligatorio), generada desde la configuración de Payload
 
-**Explicaciones cortas**
-19. Ocultar en vez de borrar · 20. Direcciones web · 21. Orden arrastrando · 22. Imágenes: formatos y tamaños · 23. SEO básico · 24. Datos personales (Ley 1581)
+**Explicaciones cortas** 19. Ocultar en vez de borrar · 20. Direcciones web · 21. Orden arrastrando · 22. Imágenes: formatos y tamaños · 23. SEO básico · 24. Datos personales (Ley 1581)
 
-**Al final**
-25. Solución de problemas («no veo mi modelo en la web»…) · 26. Glosario · 27. A quién acudir
+**Al final** 25. Solución de problemas («no veo mi modelo en la web»…) · 26. Glosario · 27. A quién acudir
 
 ## Documento 3. Informe de pruebas (lo redacta A con la misma plantilla)
 

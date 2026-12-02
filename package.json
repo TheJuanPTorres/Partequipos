@@ -175,7 +175,7 @@
     "media:alt-flojos": "payload run scripts/media/alt-flojos.ts",
     "entregables": "node scripts/entregables/generar.mjs",
     "entregables:capturas": "tsx scripts/preview/con-entorno.ts npx -y -p playwright-core@1.63.0 node scripts/entregables/capturas.mjs",
-    "panel:revision":"tsx scripts/preview/con-entorno.ts npx -y -p playwright-core@1.63.0 node scripts/qa/revision-panel.mjs",
+    "panel:revision": "tsx scripts/preview/con-entorno.ts npx -y -p playwright-core@1.63.0 node scripts/qa/revision-panel.mjs",
     "rol": "payload run scripts/usuarios/asignar-rol.ts",
     "rol:admin": "payload run scripts/usuarios/asignar-rol.ts",
     "prefs:menu": "payload run scripts/usuarios/preferencias-menu.ts",

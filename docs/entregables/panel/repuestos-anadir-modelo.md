@@ -51,12 +51,12 @@ Cuando un cliente busca repuestos para su máquina, entra por la marca, elige el
 
 ## Errores frecuentes
 
-| Qué ves | Por qué pasa | Qué hacer |
-|---|---|---|
-| No puedes elegir el **Tipo de equipo** | Aún no has elegido la marca, o la marca no tiene ese tipo | Elige primero la marca; si el tipo no existe, créalo en **Tipos de equipo** |
-| «El siguiente campo es inválido: Marca» | El tipo elegido es de otra marca | Vuelve a elegir marca y tipo, en ese orden |
-| Guardas y la web no cambia | La página tarda unos segundos, o el modelo tiene **Mostrar en la web** desmarcado | Espera, recarga con Ctrl + F5 y revisa la casilla |
-| Aviso amarillo «sin fotos» | El modelo se guardó sin ninguna foto | Sube al menos una en **Fotos** |
+| Qué ves                                 | Por qué pasa                                                                      | Qué hacer                                                                   |
+| --------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| No puedes elegir el **Tipo de equipo**  | Aún no has elegido la marca, o la marca no tiene ese tipo                         | Elige primero la marca; si el tipo no existe, créalo en **Tipos de equipo** |
+| «El siguiente campo es inválido: Marca» | El tipo elegido es de otra marca                                                  | Vuelve a elegir marca y tipo, en ese orden                                  |
+| Guardas y la web no cambia              | La página tarda unos segundos, o el modelo tiene **Mostrar en la web** desmarcado | Espera, recarga con Ctrl + F5 y revisa la casilla                           |
+| Aviso amarillo «sin fotos»              | El modelo se guardó sin ninguna foto                                              | Sube al menos una en **Fotos**                                              |
 
 ## Para saber más
 

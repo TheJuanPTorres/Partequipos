@@ -6,7 +6,14 @@
       "subtitulo": "Capítulo de muestra: Repuestos, añadir un modelo",
       "version": "0.1 (muestra)",
       "ficheros": ["panel/repuestos-anadir-modelo.md"],
-      "cambios": [["0.1", "2026-12-01", "Capítulo de muestra para aprobar el aspecto y el nivel de detalle.", "Juan Pablo Torres"]]
+      "cambios": [
+        [
+          "0.1",
+          "2026-12-01",
+          "Capítulo de muestra para aprobar el aspecto y el nivel de detalle.",
+          "Juan Pablo Torres"
+        ]
+      ]
     },
     "manual-panel": {
       "titulo": "Manual de usuario del panel",

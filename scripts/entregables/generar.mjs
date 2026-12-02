@@ -38,7 +38,10 @@ fs.copyFileSync(
   path.join(raiz, "public", "logo-partequipos.png"),
   path.join(salida, "marca", "logo.png"),
 );
-fs.copyFileSync(path.join(import.meta.dirname, "plantilla.typ"), path.join(salida, "plantilla.typ"));
+fs.copyFileSync(
+  path.join(import.meta.dirname, "plantilla.typ"),
+  path.join(salida, "plantilla.typ"),
+);
 
 const pedidos = process.argv.slice(2);
 const ids = pedidos.length ? pedidos : Object.keys(config.documentos);
@@ -55,7 +58,8 @@ function imagenesDe(md) {
   const files = {};
   for (const m of md.matchAll(/\]\((capturas\/[^)\s]+)\)/g)) {
     const ruta = path.join(salida, m[1]);
-    if (!fs.existsSync(ruta)) throw new Error(`Falta la captura ${m[1]}: npm run entregables:capturas`);
+    if (!fs.existsSync(ruta))
+      throw new Error(`Falta la captura ${m[1]}: npm run entregables:capturas`);
     files[m[1]] = new Blob([fs.readFileSync(ruta)]);
   }
   return files;
@@ -107,8 +111,14 @@ async function word(id, doc, md) {
   const fuenteMarca = '<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial" w:eastAsia="Arial"/>';
   estilos = estilos
     .replace(/<w:rFonts [^>]*\/>/g, fuenteMarca)
-    .replace(/(<w:style [^>]*w:styleId="(?:Heading[12]|Title)"[\s\S]*?<w:color )w:val="[0-9A-Fa-f]{6}"/g, "$1w:val=\"E5242D\"")
-    .replace(/(<w:style [^>]*w:styleId="Heading3"[\s\S]*?<w:color )w:val="[0-9A-Fa-f]{6}"/g, "$1w:val=\"100F0F\"");
+    .replace(
+      /(<w:style [^>]*w:styleId="(?:Heading[12]|Title)"[\s\S]*?<w:color )w:val="[0-9A-Fa-f]{6}"/g,
+      '$1w:val="E5242D"',
+    )
+    .replace(
+      /(<w:style [^>]*w:styleId="Heading3"[\s\S]*?<w:color )w:val="[0-9A-Fa-f]{6}"/g,
+      '$1w:val="100F0F"',
+    );
   zip.file("word/styles.xml", estilos);
 
   const ns =
@@ -134,7 +144,8 @@ async function word(id, doc, md) {
   );
   zip.file("[Content_Types].xml", tipos);
   let cuerpo = await zip.file("word/document.xml").async("string");
-  const refs = '<w:headerReference w:type="default" r:id="rIdPqH"/><w:footerReference w:type="default" r:id="rIdPqF"/>';
+  const refs =
+    '<w:headerReference w:type="default" r:id="rIdPqH"/><w:footerReference w:type="default" r:id="rIdPqF"/>';
   cuerpo = /<w:sectPr[^>]*>/.test(cuerpo)
     ? cuerpo.replace(/(<w:sectPr[^>]*>)/, `$1${refs}`)
     : cuerpo;

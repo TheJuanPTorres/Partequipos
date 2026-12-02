@@ -32,16 +32,16 @@ Todo lo que ves en la web se escribe en el panel. Si no puedes entrar, no puedes
 
 El menú de la izquierda tiene estos grupos, en este orden:
 
-| Grupo | Para qué lo usas |
-|---|---|
-| Solicitudes | Ver los mensajes y cotizaciones que envían los clientes |
-| Repuestos | Marcas, tipos de equipo, modelos y categorías de repuestos |
-| Maquinaria | Equipos nuevos y usados |
-| Lubricantes | Marcas, líneas y productos de lubricantes |
-| Páginas y blog | Páginas de la web y artículos |
-| Archivos | Fotos, vídeos y documentos |
-| Partes del sitio | Cabecera, pie y otras piezas comunes |
-| Configuración | Datos de la empresa, SEO, redirecciones y usuarios |
+| Grupo            | Para qué lo usas                                           |
+| ---------------- | ---------------------------------------------------------- |
+| Solicitudes      | Ver los mensajes y cotizaciones que envían los clientes    |
+| Repuestos        | Marcas, tipos de equipo, modelos y categorías de repuestos |
+| Maquinaria       | Equipos nuevos y usados                                    |
+| Lubricantes      | Marcas, líneas y productos de lubricantes                  |
+| Páginas y blog   | Páginas de la web y artículos                              |
+| Archivos         | Fotos, vídeos y documentos                                 |
+| Partes del sitio | Cabecera, pie y otras piezas comunes                       |
+| Configuración    | Datos de la empresa, SEO, redirecciones y usuarios         |
 
 Solo ves los grupos que tu rol permite.
 
@@ -51,12 +51,12 @@ Ves la portada del panel con tu menú a la izquierda. Si es así, ya puedes segu
 
 ## Errores frecuentes
 
-| Qué ves | Por qué pasa | Qué hacer |
-|---|---|---|
-| Un mensaje de error al entrar | El correo o la contraseña no son correctos. El panel no dice cuál de los dos, a propósito | Revisa los dos con calma. Fíjate en las mayúsculas |
-| La cuenta se bloquea | Hubo varios intentos fallidos seguidos | Espera unos minutos y vuelve a intentarlo |
-| No recuerdas la contraseña | — | Pulsa «¿Olvidaste tu contraseña?» y sigue los pasos |
-| Falta un grupo del menú | Tu rol no tiene acceso a él | Pide el acceso a un administrador |
+| Qué ves                       | Por qué pasa                                                                              | Qué hacer                                           |
+| ----------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Un mensaje de error al entrar | El correo o la contraseña no son correctos. El panel no dice cuál de los dos, a propósito | Revisa los dos con calma. Fíjate en las mayúsculas  |
+| La cuenta se bloquea          | Hubo varios intentos fallidos seguidos                                                    | Espera unos minutos y vuelve a intentarlo           |
+| No recuerdas la contraseña    | —                                                                                         | Pulsa «¿Olvidaste tu contraseña?» y sigue los pasos |
+| Falta un grupo del menú       | Tu rol no tiene acceso a él                                                               | Pide el acceso a un administrador                   |
 
 ## Para saber más
 

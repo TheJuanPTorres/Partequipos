@@ -60,7 +60,7 @@ function imagenesDe(md) {
     const ruta = path.join(salida, m[1]);
     if (!fs.existsSync(ruta))
       throw new Error(`Falta la captura ${m[1]}: npm run entregables:capturas`);
-    files[m[1]] = new Blob([fs.readFileSync(ruta)]);
+    files[path.basename(m[1])] = new Blob([fs.readFileSync(ruta)]);
   }
   return files;
 }
@@ -103,7 +103,8 @@ async function word(id, doc, md) {
       "toc-depth": 2,
       "number-sections": true,
     },
-    meta + md,
+    // El sistema de ficheros de pandoc-wasm no crea carpetas: las imágenes van planas (sin «capturas/»).
+    meta + md.replaceAll("](capturas/", "]("),
     imagenesDe(md),
   );
   const zip = await JSZip.loadAsync(await r.files[`${id}.docx`].arrayBuffer());

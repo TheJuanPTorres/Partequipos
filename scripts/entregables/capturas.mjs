@@ -144,7 +144,7 @@ try {
   const visibles = [];
   for (const [loc, n] of [
     [p.locator("h1").first(), 1],
-    [p.getByRole("link", { name: /^Crear$/ }).first(), 2],
+    [p.getByText("Crear", { exact: true }).first(), 2],
     [p.locator('input[type="text"]').first(), 3],
   ]) {
     if (await loc.isVisible().catch(() => false)) visibles.push({ loc, n });

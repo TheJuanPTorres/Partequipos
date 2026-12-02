@@ -57,6 +57,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { instalarDerivacion } from "../../src/lib/preview/derivacion.mjs";
+import { contraste } from "../../src/lib/qa/contraste.mjs";
 
 /*
  * `playwright-core` NO está en node_modules: lo trae `npx -p`, igual que
@@ -2390,7 +2391,9 @@ try {
             estado: d.querySelector(".pq-vr__estado")?.textContent?.trim() ?? "",
             editar: d.querySelector(".pq-vr__accion--principal")?.getAttribute("href") ?? "",
             // El texto de los botones se tiene que LEER: contraste del texto con su fondo.
-            contrastes: [...d.querySelectorAll(".pq-vr__accion")].map((a) => {
+            // Los colores de los botones, como canales: el contraste se calcula fuera,
+            // con `contraste` (src/lib/qa/contraste.mjs), que tiene sus pruebas.
+            colores: [...d.querySelectorAll(".pq-vr__accion")].map((a) => {
               // El navegador convierte cualquier color (oklch, color-mix…) a sus cuatro
               // canales al pintarlo en un lienzo: se leen de ahí, sin interpretar texto.
               const canales = (color) => {
@@ -2400,13 +2403,6 @@ try {
                 c.fillRect(0, 0, 1, 1);
                 return [...c.getImageData(0, 0, 1, 1).data];
               };
-              const luz = ([r, g, b]) => {
-                const lineal = (n) => {
-                  const c = n / 255;
-                  return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-                };
-                return 0.2126 * lineal(r) + 0.7152 * lineal(g) + 0.0722 * lineal(b);
-              };
               // El fondo es el del primer elemento, de este hacia arriba, que pinta uno
               // opaco: un botón de fondo transparente se lee sobre el de la ventana.
               let fondo = null;
@@ -2414,9 +2410,11 @@ try {
                 const c = canales(getComputedStyle(e).backgroundColor);
                 if (c[3] >= 250) fondo = c;
               }
-              if (!fondo) return 0;
-              const [x, y] = [luz(canales(getComputedStyle(a).color)), luz(fondo)];
-              return Math.round(((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)) * 10) / 10;
+              return {
+                nombre: a.textContent.trim(),
+                texto: canales(getComputedStyle(a).color),
+                fondo,
+              };
             }),
             verEnSitio: [...d.querySelectorAll(".pq-vr__accion")].some((a) =>
               a.textContent.includes("Ver en el sitio"),
@@ -2441,8 +2439,13 @@ try {
         anotar(
           lista,
           "el texto de «Editar» y «Ver en el sitio» se lee (contraste de 4,5 o más)",
-          v.contrastes.length > 0 && v.contrastes.every((c) => c >= 4.5),
-          v.contrastes.join(" y "),
+          v.colores.length > 0 && v.colores.every((c) => contraste(c.texto, c.fondo) >= 4.5),
+          v.colores
+            .map(
+              (c) =>
+                `${c.nombre}: ${contraste(c.texto, c.fondo)} (texto ${c.texto.slice(0, 3).join(",")} sobre ${c.fondo ? c.fondo.slice(0, 3).join(",") : "sin fondo opaco"})`,
+            )
+            .join(" · "),
         );
         if (v.fotos > 1) {
           await pagina.keyboard.press("ArrowRight");

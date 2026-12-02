@@ -172,14 +172,39 @@ try {
   );
 
   // Guardar y comprobar el aviso (el paso 8 del capítulo)
-  await p
-    .getByRole("button", { name: /^Guardar$/ })
-    .first()
-    .click();
-  await p
-    .getByText(/Actualizado correctamente|creado correctamente/i)
-    .first()
-    .waitFor({ timeout: 30_000 });
+  const guardar = async () => {
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await p
+      .getByRole("button", { name: /^Guardar$/ })
+      .first()
+      .click();
+    return p
+      .getByText(/Actualizado correctamente|creado correctamente/i)
+      .first()
+      .waitFor({ timeout: 15_000 })
+      .then(() => true)
+      .catch(() => false);
+  };
+  let guardado = await guardar();
+  if (!guardado) {
+    // Diagnóstico: qué dice el panel y una captura del estado (sin datos reales: es la fila de prueba).
+    const avisos = await p
+      .locator(".Toastify, .field-error, .tooltip--show, [role='alert']")
+      .allInnerTexts()
+      .catch(() => []);
+    decir(`· el guardado no confirmó. Avisos del panel: ${JSON.stringify(avisos)}`);
+    await p.screenshot({ path: path.join(salida, "_depuracion-guardado.png"), fullPage: true });
+    const slug = p.locator("#field-slug");
+    if (await slug.isVisible().catch(() => false)) {
+      if (!(await slug.inputValue())) {
+        decir("· «Dirección web» vacía: la escribo a mano y reintento (el capítulo debe decirlo).");
+        await slug.fill("qa-entregables-modelo");
+        guardado = await guardar();
+      }
+    }
+  }
+  if (!guardado)
+    fallar("El modelo no se guardó (ver _depuracion-guardado.png y los avisos de arriba).");
   decir("✓ guardado con aviso");
 
   // Dirección pública del modelo: la que da «Ver en el sitio»

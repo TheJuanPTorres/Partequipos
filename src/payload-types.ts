@@ -300,6 +300,10 @@ export interface User {
    * Permite crear y editar páginas en modo «Código» (HTML y CSS) y el bloque «HTML». La web limpia el código al guardar, pero un error de diseño se ve en todo el sitio: dalo solo a quien sepa HTML.
    */
   puedeUsarCodigo?: boolean | null;
+  /**
+   * Permite crear y editar los «Widgets interactivos» de las páginas (HTML, CSS y JavaScript que corren aislados en su propio recuadro) y colocar el bloque «Widget». Dalo solo a quien sepa JavaScript.
+   */
+  puedeUsarJavascript?: boolean | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -307,6 +311,7 @@ export interface User {
   resetPasswordExpiration?: string | null;
   salt?: string | null;
   hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
   loginAttempts?: number | null;
   lockUntil?: string | null;
   sessions?:
@@ -624,6 +629,7 @@ export interface Media {
    */
   alt: string;
   actualizadoPor?: (number | null) | User;
+  _objectKey?: string | null;
   createdAt: string;
   url?: string | null;
   thumbnailURL?: string | null;
@@ -772,6 +778,7 @@ export interface Documento {
    */
   paginas?: (number | Media)[] | null;
   actualizadoPor?: (number | null) | User;
+  _objectKey?: string | null;
   createdAt: string;
   url?: string | null;
   thumbnailURL?: string | null;
@@ -1382,6 +1389,7 @@ export interface Video {
    */
   decorativo?: boolean | null;
   actualizadoPor?: (number | null) | User;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1659,7 +1667,31 @@ export interface Pagina {
         | BloqueProcesoPasos
         | BloqueDocumentoVisor
         | BloqueHtml
+        | BloqueWidget
       )[]
+    | null;
+  /**
+   * Piezas con JavaScript que corren AISLADAS en su propio recuadro: contadores, cuentas atrás, carruseles, calculadoras o animaciones. Se colocan con <pt-widget nombre="…"></pt-widget> en el HTML de la página (modo Código o bloque «HTML») o con el bloque «Widget». Lo que NO pueden hacer: cambiar el resto de la página, leer la sesión ni las cookies, llamar a la web, abrir ventanas, enviar formularios ni cargar scripts, fuentes o imágenes de otros sitios (solo imágenes y vídeos de «Fotos y archivos»: usa «Copiar dirección»). El recuadro ajusta su alto solo. Dentro se usan los colores del sitio (var(--color-marca), var(--color-texto)…) y la letra del sistema. Guía: docs/guia-editor.md, «Widgets interactivos».
+   */
+  widgets?:
+    | {
+        /**
+         * El que pones en <pt-widget nombre="…"> o en el bloque «Widget».
+         */
+        nombre: string;
+        /**
+         * Qué es, en pocas palabras (no se ve).
+         */
+        titulo: string;
+        html?: string | null;
+        css?: string | null;
+        js?: string | null;
+        /**
+         * El alto del recuadro mientras carga; después se ajusta solo a su contenido. Pon uno parecido para que la página no salte.
+         */
+        altoInicial?: number | null;
+        id?: string | null;
+      }[]
     | null;
   /**
    * Carrusel del inicio. Con una sola diapositiva no se muestran las flechas.
@@ -2186,6 +2218,7 @@ export interface Animacion {
   ancho?: number | null;
   alto?: number | null;
   actualizadoPor?: (number | null) | User;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -2552,6 +2585,23 @@ export interface BloqueHtml {
   blockType: 'codigoHtml';
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BloqueWidget".
+ */
+export interface BloqueWidget {
+  /**
+   * Opcional. Identificador para enlazar a este bloque, sin «#» (p. ej. «taller» para /servicio-tecnico/#taller). Cópialo exacto del sitio actual: distingue mayúsculas.
+   */
+  ancla?: string | null;
+  /**
+   * El nombre de uno de los «Widgets interactivos» de esta página (al final del formulario).
+   */
+  nombre: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'widget';
+}
+/**
  * Tipos de letra propios para el título del hero (WOFF2, o WOFF/TTF/OTF; máximo 4 MB). Después se eligen en «Tipografía del título» de cada diapositiva. Comprueba que la licencia permite usarla en una web.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2568,6 +2618,7 @@ export interface Fuente {
    */
   formato?: ('woff2' | 'woff' | 'truetype') | null;
   actualizadoPor?: (number | null) | User;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -3764,6 +3815,18 @@ export interface PaginasSelect<T extends boolean = true> {
         procesoPasos?: T | BloqueProcesoPasosSelect<T>;
         documentoVisor?: T | BloqueDocumentoVisorSelect<T>;
         codigoHtml?: T | BloqueHtmlSelect<T>;
+        widget?: T | BloqueWidgetSelect<T>;
+      };
+  widgets?:
+    | T
+    | {
+        nombre?: T;
+        titulo?: T;
+        html?: T;
+        css?: T;
+        js?: T;
+        altoInicial?: T;
+        id?: T;
       };
   hero?:
     | T
@@ -4172,6 +4235,16 @@ export interface BloqueHtmlSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BloqueWidget_select".
+ */
+export interface BloqueWidgetSelect<T extends boolean = true> {
+  ancla?: T;
+  nombre?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "articulos_select".
  */
 export interface ArticulosSelect<T extends boolean = true> {
@@ -4302,6 +4375,7 @@ export interface MediaSelect<T extends boolean = true> {
   updatedAt?: T;
   alt?: T;
   actualizadoPor?: T;
+  _objectKey?: T;
   createdAt?: T;
   url?: T;
   thumbnailURL?: T;
@@ -4322,6 +4396,7 @@ export interface DocumentosSelect<T extends boolean = true> {
   titulo?: T;
   paginas?: T;
   actualizadoPor?: T;
+  _objectKey?: T;
   createdAt?: T;
   url?: T;
   thumbnailURL?: T;
@@ -4340,6 +4415,7 @@ export interface VideosSelect<T extends boolean = true> {
   poster?: T;
   decorativo?: T;
   actualizadoPor?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -4359,6 +4435,7 @@ export interface AnimacionesSelect<T extends boolean = true> {
   ancho?: T;
   alto?: T;
   actualizadoPor?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -4377,6 +4454,7 @@ export interface FuentesSelect<T extends boolean = true> {
   nombre?: T;
   formato?: T;
   actualizadoPor?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -4411,6 +4489,7 @@ export interface UsersSelect<T extends boolean = true> {
   rol?: T;
   puedeEditarSlugs?: T;
   puedeUsarCodigo?: T;
+  puedeUsarJavascript?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -4418,6 +4497,7 @@ export interface UsersSelect<T extends boolean = true> {
   resetPasswordExpiration?: T;
   salt?: T;
   hash?: T;
+  resetPasswordRequestedAt?: T;
   loginAttempts?: T;
   lockUntil?: T;
   sessions?:
@@ -5535,7 +5615,10 @@ export interface TaskSchedulePublish {
           value: number | Articulo;
         } | null);
     global?: string | null;
-    user?: (number | null) | User;
+    user?: {
+      relationTo: 'users';
+      value: number | User;
+    } | null;
   };
   output?: unknown;
 }

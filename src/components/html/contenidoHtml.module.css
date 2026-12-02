@@ -142,6 +142,12 @@
   margin: 0 0 var(--espacio-interno);
 }
 
+/* `<pt-widget>` (tanda 28, tarea 2): el iframe aislado, a todo el ancho de su contenedor. */
+.widget {
+  min-width: 0;
+  margin: 0 0 var(--espacio-interno);
+}
+
 .video {
   position: relative;
   display: grid;

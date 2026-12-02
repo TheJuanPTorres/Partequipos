@@ -63,7 +63,12 @@ export const ETIQUETAS_PERMITIDAS = [
 ] as const;
 
 /** Las etiquetas especiales que la web sustituye por sus componentes (`especiales.ts`). */
-export const ETIQUETAS_ESPECIALES = ["pt-formulario", "pt-youtube", "pt-boton-whatsapp"] as const;
+export const ETIQUETAS_ESPECIALES = [
+  "pt-formulario",
+  "pt-youtube",
+  "pt-boton-whatsapp",
+  "pt-widget",
+] as const;
 export type EtiquetaEspecial = (typeof ETIQUETAS_ESPECIALES)[number];
 
 /** Atributos que puede llevar cualquier etiqueta permitida (`aria-*` aparte). */

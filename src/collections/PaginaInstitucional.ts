@@ -31,7 +31,9 @@ import {
 import { nacePublicado, PUBLICADO, VERSIONES_CON_BORRADORES } from "../lib/borradores";
 import { conPestanas } from "../lib/fields/pestanasFicha";
 import { camposDeCodigo } from "../lib/fields/codigoField";
-import { campoCodigo, puedeUsarCodigo } from "../lib/seguridad/acceso";
+import { campoCodigo, puedeUsarCodigo, puedeUsarJavascript } from "../lib/seguridad/acceso";
+import { campoWidgets } from "../lib/fields/widgetsField";
+import { widgetsDePagina } from "./hooks/widgetsPagina";
 import { codigoDePagina } from "./hooks/codigoPagina";
 import { VISTA_PREVIA_PAGINA } from "../lib/vistaPrevia/enVivo";
 
@@ -107,7 +109,7 @@ export const PaginaInstitucional: CollectionConfig = {
       enlacesDeTextoSeguros,
     ],
     // Modo «Código» y bloques «HTML»: permiso y limpieza en el servidor (tanda 27, tarea 4).
-    beforeChange: [codigoDePagina],
+    beforeChange: [codigoDePagina, widgetsDePagina],
     afterChange: [revalidarPagina],
     afterDelete: [revalidarPaginaBorrada],
   },
@@ -319,6 +321,7 @@ export const PaginaInstitucional: CollectionConfig = {
           bloquesElegibles(
             (siblingData as { bloques?: unknown } | undefined)?.bloques,
             puedeUsarCodigo(user),
+            puedeUsarJavascript(user),
           ),
         admin: {
           condition: (data) => data?.slug !== "inicio" && !enModoCodigo(data),
@@ -326,6 +329,11 @@ export const PaginaInstitucional: CollectionConfig = {
             "Opcional. Si añades bloques, la página se compone con ellos y dejan de mostrarse «Contenido» y «Secciones con ancla».",
         },
       },
+      /*
+       * WIDGETS INTERACTIVOS (tanda 28, tarea 2): JavaScript aislado, en modo Código y en modo
+       * Bloques. La portada no los tiene.
+       */
+      campoWidgets(),
       /*
        * HERO DE LA PORTADA (ADR 0009, revisado el 2026-09-23): N diapositivas.
        * Solo aparece en la página con slug `inicio`; en las institucionales sería

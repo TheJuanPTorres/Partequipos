@@ -8,6 +8,7 @@ import { Breadcrumbs } from "@/components/catalog/Breadcrumbs";
 import { ContactoPagina } from "@/components/indices/ContactoPagina";
 import { FormularioSolicitud } from "@/components/forms/FormularioSolicitud";
 import { PaginaCodigo } from "@/components/html/PaginaCodigo";
+import { widgetsDePagina } from "@/lib/widgets/enPagina";
 import { PieSinTarjeta } from "@/components/layout/PieSinTarjeta";
 import { RichText } from "@/components/layout/RichText";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -175,6 +176,7 @@ export default async function PaginaRaizPage({ params }: { params: Promise<Param
           origen: `/${pagina.slug}`,
           siteKey: turnstileSiteKey(),
           whatsapp: datosEmpresa.whatsapp || null,
+          widgets: widgetsDePagina(pagina.slug, pagina.widgets),
         }}
       />
     );
@@ -230,6 +232,7 @@ export default async function PaginaRaizPage({ params }: { params: Promise<Param
           whatsapp: datosEmpresa ? enlaceWhatsApp(datosEmpresa.whatsapp) : undefined,
         }}
         numeroWhatsApp={datosEmpresa?.whatsapp || null}
+        widgets={widgetsDePagina(pagina.slug, pagina.widgets)}
       />
     );
   }

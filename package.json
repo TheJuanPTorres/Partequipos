@@ -179,6 +179,8 @@
     "prefs:menu": "payload run scripts/usuarios/preferencias-menu.ts",
     "prefs:borrar": "payload run scripts/usuarios/borrar-preferencia.ts",
     "humo": "tsx scripts/qa/humo.ts",
+    "aceptacion": "tsx scripts/preview/con-entorno.ts npx -y -p playwright-core@1.63.0 node scripts/aceptacion/ejecutar.mjs",
+    "aceptacion:informe": "node scripts/aceptacion/informe.mjs",
     "lanzamiento:urls": "tsx scripts/lanzamiento/comprobar-urls.ts",
     "qa:vuelo-pie": "npx -y -p puppeteer-core@24.43.1 node scripts/qa/vuelo-pie.mjs",
     "qa:huecos": "npx -y -p playwright-core@1.63.0 node scripts/qa/huecos-secciones.mjs",

@@ -1,6 +1,7 @@
 import type { Field } from "payload";
 
 import { campoJavascript } from "../seguridad/acceso";
+import { CAMPO_CODIGO } from "./codigoField";
 import {
   ALTO_INICIAL_POR_DEFECTO,
   ALTO_MAXIMO,
@@ -83,21 +84,21 @@ export function campoWidgets(): Field {
         type: "code",
         label: "HTML",
         validate: longitud(MAXIMO_HTML_WIDGET, "El HTML"),
-        admin: { language: "html" },
+        admin: { language: "html", components: { Field: CAMPO_CODIGO } },
       },
       {
         name: "css",
         type: "code",
         label: "CSS",
         validate: longitud(MAXIMO_CSS_WIDGET, "El CSS"),
-        admin: { language: "css" },
+        admin: { language: "css", components: { Field: CAMPO_CODIGO } },
       },
       {
         name: "js",
         type: "code",
         label: "JavaScript",
         validate: longitud(MAXIMO_JS_WIDGET, "El JavaScript"),
-        admin: { language: "javascript" },
+        admin: { language: "javascript", components: { Field: CAMPO_CODIGO } },
       },
       {
         name: "altoInicial",

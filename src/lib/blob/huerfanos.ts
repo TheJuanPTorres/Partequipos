@@ -6,27 +6,43 @@
  */
 export type FicheroBlob = { pathname: string; size: number; uploadedAt: Date };
 
+/** Carpeta propia del fichero en el almacén (`_objectKey`), o `null`. */
+function carpetaDe(doc: Record<string, unknown>): string | null {
+  const clave = doc._objectKey;
+  return typeof clave === "string" && clave.trim() ? clave.trim().replace(/^\/+|\/+$/g, "") : null;
+}
+
 /**
- * Nombres que un registro usa: su `filename` y los de sus tamaños derivados
- * (`sizes.<tamaño>.filename`), y el último segmento de su `url`.
+ * RUTAS DEL ALMACÉN que un registro usa: la de su fichero, las de sus tamaños derivados
+ * (`sizes.<tamaño>.filename`) y la de su `url`.
+ *
+ * DOS FORMAS DE RUTA conviven (Payload 3.90, #647):
+ * - ANTES: el fichero en la raíz del almacén, `<nombre>`.
+ * - DESDE EL #647, en las subidas directas: dentro de una carpeta propia, `<identificador>/<nombre>`,
+ *   con el identificador guardado en `_objectKey`.
+ *
+ * Un registro con carpeta usa SOLO la ruta con carpeta: su nombre a secas no cuenta, porque un
+ * fichero suelto en la raíz que se llame igual es otro fichero (y si nadie lo usa, es huérfano).
  */
 export function nombresDeRegistro(doc: Record<string, unknown>): string[] {
   const nombres: string[] = [];
-  const anadir = (v: unknown) => {
-    if (typeof v === "string" && v.trim()) nombres.push(v.trim());
+  const carpeta = carpetaDe(doc);
+  const anadir = (v: unknown, enCarpeta = false) => {
+    if (typeof v !== "string" || !v.trim()) return;
+    nombres.push(enCarpeta && carpeta ? `${carpeta}/${v.trim()}` : v.trim());
   };
-  anadir(doc.filename);
+  anadir(doc.filename, true);
   if (typeof doc.url === "string") anadir(nombreDeUrl(doc.url));
   const sizes = doc.sizes;
   if (sizes && typeof sizes === "object") {
     for (const s of Object.values(sizes as Record<string, unknown>)) {
-      if (s && typeof s === "object") anadir((s as { filename?: unknown }).filename);
+      if (s && typeof s === "object") anadir((s as { filename?: unknown }).filename, true);
     }
   }
   return nombres;
 }
 
-/** Último segmento de una URL del Blob, decodificado; `null` si no es del Blob. */
+/** La ruta de una URL del Blob (con su carpeta, si la tiene), decodificada; `null` si no es del Blob. */
 export function nombreDeUrl(url: string): string | null {
   try {
     const u = new URL(url);
@@ -38,10 +54,20 @@ export function nombreDeUrl(url: string): string | null {
   }
 }
 
-/** Los ficheros del almacén cuyo nombre no usa ningún registro, del más viejo al más nuevo. */
+/** Una ruta del almacén, sin barras al principio y decodificada si venía codificada. */
+export function rutaNormal(ruta: string): string {
+  const limpia = ruta.replace(/^\/+/, "");
+  try {
+    return decodeURIComponent(limpia);
+  } catch {
+    return limpia;
+  }
+}
+
+/** Los ficheros del almacén cuya ruta no usa ningún registro, del más viejo al más nuevo. */
 export function huerfanos(ficheros: FicheroBlob[], usados: Iterable<string>): FicheroBlob[] {
-  const enUso = new Set(usados);
+  const enUso = new Set([...usados].map(rutaNormal));
   return ficheros
-    .filter((f) => !enUso.has(f.pathname.replace(/^\/+/, "")))
+    .filter((f) => !enUso.has(rutaNormal(f.pathname)))
     .sort((a, b) => a.uploadedAt.getTime() - b.uploadedAt.getTime());
 }

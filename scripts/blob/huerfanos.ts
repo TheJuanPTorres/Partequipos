@@ -12,8 +12,14 @@
  * otro motivo (falta un campo), el fichero se queda en el almacén sin registro.
  *
  * Qué hace: lista el almacén (`list` del Blob) y los ficheros que usan los
- * registros de TODAS las colecciones con subida, y escribe los que sobran. No
- * borra nada: el borrado es de dirección, por runbook.
+ * registros de TODAS las colecciones con subida, y escribe los que sobran. ES
+ * SOLO UNA SIMULACIÓN: no borra nada, ni tiene modo de borrar. El borrado es de
+ * dirección, por runbook.
+ *
+ * DOS FORMAS DE RUTA (Payload 3.90, #647): los ficheros de antes están en la
+ * raíz del almacén (`<nombre>`); las subidas directas nuevas, en una carpeta
+ * propia (`<identificador>/<nombre>`, con el identificador en `_objectKey`).
+ * `nombresDeRegistro` entiende las dos; ver `src/lib/blob/huerfanos.ts`.
  *
  * OJO al leer el resultado del almacén del PREVIEW: también lo usa la base de
  * `development` (§10.4). Un fichero sin registro en una base puede ser de la

@@ -137,6 +137,7 @@ import * as migration_20261128_213857_publicacion_programada from './20261128_21
 import * as migration_20261128_220800_registro_actividad from './20261128_220800_registro_actividad';
 import * as migration_20261201_193235_paginas_codigo from './20261201_193235_paginas_codigo';
 import * as migration_20261201_222639_seguridad_payload_3_90 from './20261201_222639_seguridad_payload_3_90';
+import * as migration_20261202_161710_categorias_video_tarjeta from './20261202_161710_categorias_video_tarjeta';
 
 export const migrations = [
   {
@@ -832,6 +833,11 @@ export const migrations = [
   {
     up: migration_20261201_222639_seguridad_payload_3_90.up,
     down: migration_20261201_222639_seguridad_payload_3_90.down,
-    name: '20261201_222639_seguridad_payload_3_90'
+    name: '20261201_222639_seguridad_payload_3_90',
+  },
+  {
+    up: migration_20261202_161710_categorias_video_tarjeta.up,
+    down: migration_20261202_161710_categorias_video_tarjeta.down,
+    name: '20261202_161710_categorias_video_tarjeta'
   },
 ];

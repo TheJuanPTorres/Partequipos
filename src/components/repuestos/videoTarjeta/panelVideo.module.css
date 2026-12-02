@@ -1,0 +1,23 @@
+/*
+ * PANEL CON VÍDEO de las tarjetas de categorías, con ratón (tanda 27, t6, versión 3): el MARCO
+ * fijo del panel. Lo de dentro es una copia de la propia tarjeta (sus clases, su fondo, borde y
+ * radio) ampliada con `zoom`; tamaño, posición, radio, sombra y animación los pone `efecto.ts`.
+ * Llega con el efecto, no con la página. Por encima del WhatsApp flotante (40) y por debajo de la
+ * cabecera (50), aunque se coloca siempre bajo ella.
+ */
+.panel {
+  position: fixed;
+  z-index: 45;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+/* La copia de la tarjeta llena el marco (su caja es la de la tarjeta, ampliada con `zoom`). */
+.panel > * {
+  box-sizing: border-box;
+}
+
+.teclado {
+  outline: 3px solid var(--color-marca, #c8102e);
+  outline-offset: 3px;
+}

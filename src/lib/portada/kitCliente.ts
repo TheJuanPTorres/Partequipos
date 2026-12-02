@@ -12,6 +12,7 @@ import { validarEnlace } from "../fields/reglasPortada";
 import { normalizarEnlaceExterno } from "../nueva/enlaceExterno";
 import { rutas, SEGMENTO_OTROS_USADA } from "../routes";
 import { imagenDeMedia, type ImagenLista } from "../utils/relations";
+import { videoDeTarjeta, type VideoTarjeta } from "../repuestos/videoTarjeta";
 import { colocarLogo, type Recorte } from "../marca/tamanoOptico";
 import { filasDeLaBanda, type FilaBanda } from "./marcasBanda";
 import { hrefDeCategoriaUsada, SLUG_EXCAVADORAS, type EtiquetasEnlaces } from "./secciones";
@@ -132,6 +133,8 @@ export type CategoriaDePortada = {
   colocacion?: ColocacionFoto | null;
   /** «Ver todos»: el enlace de la tarjeta del panel o la página de la categoría. */
   href: string;
+  /** «Vídeo de la tarjeta» (efecto con vídeo, tanda 27 t6). */
+  video?: VideoTarjeta | null;
 };
 
 /**
@@ -147,6 +150,7 @@ export function categoriasDePortada(categorias: CategoriasTecnica[]): CategoriaD
       nombre: c.tituloPortada?.trim() || c.nombre.trim(),
       imagen: imagenDecorativa(c.imagenPortada) ?? imagenDecorativa(c.imagen),
       href: c.enlace?.trim() || rutas.categoriaRepuestos(c.slug),
+      video: videoDeTarjeta(c.videoTarjeta),
     }));
 }
 

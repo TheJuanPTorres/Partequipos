@@ -1,0 +1,169 @@
+/**
+ * «VÍDEO DE LA TARJETA» DE LAS CATEGORÍAS TÉCNICAS (tanda 27, t6; pedido del cliente, enfoque
+ * aprobado por Juan Pablo, 2026-12-01): el efecto «tipo Netflix» de las tarjetas de categorías de
+ * repuestos (portada, índice de categorías y página de modelo). Aquí, la parte PURA: qué vídeo
+ * lleva una tarjeta, los avisos del panel, cuándo se reproduce, cuánto se amplía, hacia dónde
+ * crece y qué tarjeta es la más centrada en el móvil. El DOM va en
+ * `components/repuestos/videoTarjeta/`.
+ */
+
+export type VideoTarjeta = { url: string; tipo: string };
+
+const TIPOS = new Set(["video/mp4", "video/webm"]);
+
+/** El vídeo de la tarjeta, si la relación viene poblada con un fichero que se puede reproducir. */
+export function videoDeTarjeta(rel: unknown): VideoTarjeta | null {
+  if (!rel || typeof rel !== "object") return null;
+  const { url, mimeType } = rel as { url?: unknown; mimeType?: unknown };
+  if (typeof url !== "string" || !url.trim()) return null;
+  const tipo = typeof mimeType === "string" && TIPOS.has(mimeType) ? mimeType : "video/mp4";
+  return { url: url.trim(), tipo };
+}
+
+/** Ayuda del campo (texto de dirección, 2026-12-01). */
+export const AYUDA_VIDEO_TARJETA =
+  "Cuadrado (1:1), sin sonido, de 5 a 10 segundos, 720 × 720 y 2 MB como mucho. Sin vídeo, la tarjeta se queda como hoy.";
+
+/** Por encima de esto, el panel avisa (la ayuda pide 2 MB; el aviso salta a partir de 3). */
+export const PESO_AVISO_BYTES = 3 * 1024 * 1024;
+
+/** Los avisos del panel para el vídeo elegido: que no es cuadrado o que pesa demasiado. */
+export function avisosVideoTarjeta(v: {
+  ancho?: number | null;
+  alto?: number | null;
+  peso?: number | null;
+}): string[] {
+  const avisos: string[] = [];
+  if (v.ancho && v.alto) {
+    // Un píxel de diferencia no cuenta (los codificadores a veces redondean a par).
+    if (Math.abs(v.ancho - v.alto) > Math.max(2, 0.02 * Math.max(v.ancho, v.alto)))
+      avisos.push(
+        `No es cuadrado (${v.ancho} × ${v.alto} px): en la tarjeta se recortará por los lados.`,
+      );
+  }
+  if (v.peso && v.peso > PESO_AVISO_BYTES) {
+    const mb = (v.peso / (1024 * 1024)).toLocaleString("es-CO", { maximumFractionDigits: 1 });
+    avisos.push(`Pesa ${mb} MB: tardará en verse. Lo recomendado son 2 MB como mucho.`);
+  }
+  return avisos;
+}
+
+/**
+ * ¿Se reproduce? Nunca con «reducir movimiento», ahorro de datos, una conexión 2g o 3g (si el
+ * navegador lo dice) o la pestaña oculta. Entonces la tarjeta se queda como hoy: ni crece ni
+ * reproduce (sin panel ni vídeo).
+ */
+export function puedeReproducir(e: {
+  reducirMovimiento: boolean;
+  ahorroDatos?: boolean;
+  tipoConexion?: string;
+  oculta: boolean;
+}): boolean {
+  if (e.reducirMovimiento || e.oculta || e.ahorroDatos) return false;
+  return !["slow-2g", "2g", "3g"].includes(e.tipoConexion ?? "");
+}
+
+export type Caja = { izquierda: number; arriba: number; ancho: number; alto: number };
+export type Limites = { izquierda: number; arriba: number; derecha: number; abajo: number };
+
+/**
+ * Dónde va el PANEL CON VÍDEO (versión 2, 2026-12-01): del mismo tamaño en todas las tarjetas,
+ * centrado sobre la suya y, cerca de un borde o de la cabecera fija, DESPLAZADO lo necesario
+ * (nunca se encoge). Invariante: cubre SIEMPRE por completo la huella de la tarjeta de origen, para
+ * que el cursor quede dentro al abrirse; si los límites y la huella chocan (una tarjeta que asoma
+ * a medias por un borde), manda la huella.
+ */
+export function posicionPanel(e: {
+  tarjeta: Caja;
+  ancho: number;
+  alto: number;
+  limites: Limites;
+}): { izquierda: number; arriba: number } {
+  const eje = (inicio: number, largo: number, tamano: number, min: number, max: number) => {
+    let x = inicio + largo / 2 - tamano / 2;
+    x = Math.max(min, Math.min(x, max - tamano));
+    // Cubrir la huella manda sobre los límites.
+    x = Math.min(x, inicio);
+    x = Math.max(x, inicio + largo - tamano);
+    return x;
+  };
+  return {
+    izquierda: eje(
+      e.tarjeta.izquierda,
+      e.tarjeta.ancho,
+      e.ancho,
+      e.limites.izquierda,
+      e.limites.derecha,
+    ),
+    arriba: eje(e.tarjeta.arriba, e.tarjeta.alto, e.alto, e.limites.arriba, e.limites.abajo),
+  };
+}
+
+/**
+ * Ancho del VÍDEO en el panel (versión 3, Juan Pablo, 2026-12-02): `clamp(280px, 24vw, 360px)`
+ * —unos 345 px a 1440— con la escala del #499 desde 1600 px, y nunca más ancho que la ventana
+ * menos 32 px. Un solo valor para todas las tarjetas y los tres sitios.
+ */
+export function anchoVideo(ventana: number): number {
+  const px = Math.max(1, ventana / 1600);
+  const deseado = Math.min(Math.max(280 * px, 0.24 * ventana), 360 * px);
+  return Math.floor(Math.max(0, Math.min(deseado, ventana - 32 * px)));
+}
+
+/**
+ * La ESCALA de la tarjeta al panel, una sola para los dos ejes: el panel es LA MISMA TARJETA, más
+ * grande. El hueco de la foto (`medio`, su ancho en la tarjeta) pasa a medir `anchoVideo`, salvo que
+ * así el panel no quepa en la ventana (32 px de aire en ancho, y en alto bajo la cabecera). Nunca
+ * encoge: una tarjeta que ya es tan grande se queda a su tamaño.
+ */
+export function escalaPanel(e: {
+  tarjeta: { ancho: number; alto: number };
+  /** Ancho del hueco de la foto en la tarjeta. */
+  medio: number;
+  ventana: number;
+  alto: number;
+  /** Lo de arriba que no se tapa: el borde de la cabecera fija (o 0). */
+  arriba: number;
+}): number {
+  if (!(e.medio > 0 && e.tarjeta.ancho > 0 && e.tarjeta.alto > 0)) return 1;
+  const px = Math.max(1, e.ventana / 1600);
+  const s = Math.min(
+    anchoVideo(e.ventana) / e.medio,
+    (e.ventana - 32 * px) / e.tarjeta.ancho,
+    (e.alto - e.arriba - 32 * px) / e.tarjeta.alto,
+  );
+  return Math.max(1, s);
+}
+
+/**
+ * El FLIP de la animación: la transformación que lleva la caja del PANEL a la de la TARJETA
+ * (origen arriba a la izquierda), con UNA escala (la del ancho): como el panel es la tarjeta a otra
+ * escala, nada se estira. Crece desde ella hasta `none` y encoge al revés, en línea recta.
+ */
+export function flipDesde(panel: Caja, tarjeta: Caja): string {
+  const s = tarjeta.ancho / panel.ancho;
+  const dx = tarjeta.izquierda - panel.izquierda;
+  const dy = tarjeta.arriba - panel.arriba;
+  return `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${s.toFixed(4)})`;
+}
+
+/**
+ * En el MÓVIL, la tarjeta que reproduce: la más centrada en vertical de las que se ven al menos a
+ * medias (`visible` de 0 a 1). `-1`: ninguna.
+ */
+export function masCentrada(
+  tarjetas: { arriba: number; alto: number; visible: number }[],
+  altoVentana: number,
+): number {
+  let mejor = -1;
+  let distancia = Infinity;
+  tarjetas.forEach((t, i) => {
+    if (t.visible < 0.5) return;
+    const d = Math.abs(t.arriba + t.alto / 2 - altoVentana / 2);
+    if (d < distancia) {
+      distancia = d;
+      mejor = i;
+    }
+  });
+  return mejor;
+}

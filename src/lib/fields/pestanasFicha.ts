@@ -18,6 +18,7 @@ import { ayudaDeFoto, type UsoDeFoto } from "../panel/fotoPequena";
  * - `seo` va a «Buscadores y redes»;
  * - los de `fotos` van a «Fotos», con el tamaño recomendado en su ayuda, y encima de todos un
  *   aviso en vivo si alguna foto elegida es pequeña (`AvisoFotoPequena`);
+ * - los de `videos` también van a «Fotos», tal cual (sin tamaño de foto ni aviso de foto);
  * - los de `avanzado` y los OCULTOS van a «Avanzado», que solo ve un administrador;
  * - el resto, a «Contenido», en su orden.
  *
@@ -26,6 +27,8 @@ import { ayudaDeFoto, type UsoDeFoto } from "../panel/fotoPequena";
 export type PlanDePestanas = {
   /** Campos de foto y el uso que fija su tamaño recomendado. */
   fotos?: Record<string, UsoDeFoto>;
+  /** Vídeos (y su aviso `ui`) que van a «Fotos», en su orden, sin la ayuda de tamaño de foto. */
+  videos?: string[];
   /** Campos que solo toca un administrador (interruptores de diseño, campos técnicos). */
   avanzado?: string[];
 };
@@ -70,6 +73,7 @@ const soloAdministrador = (_data: unknown, _hermanos: unknown, ctx?: { user?: un
 export function conPestanas(campos: Field[], plan: PlanDePestanas = {}): Field[] {
   const fotos = plan.fotos ?? {};
   const avanzado = new Set(plan.avanzado ?? []);
+  const videos = new Set(plan.videos ?? []);
   const arriba: Field[] = [];
   const lateral: Field[] = [];
   const contenido: Field[] = [];
@@ -89,11 +93,15 @@ export function conPestanas(campos: Field[], plan: PlanDePestanas = {}): Field[]
     else if (enBarraLateral(c)) lateral.push(c);
     else if (nombre === "seo") buscadores.push(c);
     else if (nombre && nombre in fotos) deFotos.push(conAyudaDeFoto(c, fotos[nombre]!));
+    else if (nombre && videos.has(nombre)) deFotos.push(c);
     else if (oculto(c)) deAvanzado.push(c);
     else contenido.push(c);
   }
 
-  const nombresDeFotos = deFotos.filter(visible).map((c) => nombreDe(c)!);
+  const nombresDeFotos = deFotos
+    .filter(visible)
+    .map((c) => nombreDe(c)!)
+    .filter((n) => n in fotos);
   if (nombresDeFotos.length > 0) {
     deFotos.unshift({
       name: "avisoFotoPequena",

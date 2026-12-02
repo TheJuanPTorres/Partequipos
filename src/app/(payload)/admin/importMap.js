@@ -50,6 +50,7 @@ import { default as default_6e0a7f95b752e38279b0c95732beef83 } from '../../../co
 import { default as default_62f5c571abea184f2a2009cb72fbc5c0 } from '../../../components/admin/CampoSoloAditamentos'
 import { default as default_f4712ba04226872691305c226599165d } from '../../../components/admin/celdas/CeldaVisible'
 import { default as default_5d7e611db279a1e64d6ebeff0181e8da } from '../../../components/admin/EtiquetaProducto'
+import { CampoCodigo as CampoCodigo_69f4a1928d8b253eea9b6a957c313ee4 } from '../../../components/admin/codigo/CampoMonaco'
 import { default as default_27eec6c362634d1ab1b26274918e6e96 } from '../../../components/admin/codigo/ComprobarDesborde'
 import { default as default_7afa784110d90c3c093bacc977ecd19b } from '../../../components/admin/AvisoBloques'
 import { default as default_c109ce541d2210185cddcb9e5d98a2d1 } from '../../../components/admin/aviso/AvisoContrasteTitulo'
@@ -68,6 +69,7 @@ import { default as default_26ab6d6832a1a0f01610473a5c49ccf3 } from '../../../co
 import { default as default_9af1848d5dcab59a1614e613a8bc44fd } from '../../../components/admin/celdas/CeldaColeccionRegistro'
 import { default as default_0604e18642c27ecd6ca2215e67065d1c } from '../../../components/admin/celdas/CeldaDocumentoRegistro'
 import { default as default_5ea6968477e949016fe76d3e3e5a79d3 } from '../../../components/admin/celdas/CeldaCamposRegistro'
+import { CampoJson as CampoJson_69f4a1928d8b253eea9b6a957c313ee4 } from '../../../components/admin/codigo/CampoMonaco'
 import { default as default_2f5078d45d23f67b4dc8ace54c1bd9c9 } from '../../../components/admin/aviso/AvisoBuscadores'
 import { default as default_3ca9d3a75dd33d68037bdb3d2a6d2387 } from '../../../components/admin/aviso/AvisoCorreoHojasDeVida'
 import { default as default_1ab4a54a9fa0b36805f90f61950f69d3 } from '../../../components/admin/correo/EstadoSmtp'
@@ -137,6 +139,7 @@ export const importMap = {
   "/components/admin/CampoSoloAditamentos#default": default_62f5c571abea184f2a2009cb72fbc5c0,
   "/components/admin/celdas/CeldaVisible#default": default_f4712ba04226872691305c226599165d,
   "/components/admin/EtiquetaProducto#default": default_5d7e611db279a1e64d6ebeff0181e8da,
+  "/components/admin/codigo/CampoMonaco#CampoCodigo": CampoCodigo_69f4a1928d8b253eea9b6a957c313ee4,
   "/components/admin/codigo/ComprobarDesborde#default": default_27eec6c362634d1ab1b26274918e6e96,
   "/components/admin/AvisoBloques#default": default_7afa784110d90c3c093bacc977ecd19b,
   "/components/admin/aviso/AvisoContrasteTitulo#default": default_c109ce541d2210185cddcb9e5d98a2d1,
@@ -155,6 +158,7 @@ export const importMap = {
   "/components/admin/celdas/CeldaColeccionRegistro#default": default_9af1848d5dcab59a1614e613a8bc44fd,
   "/components/admin/celdas/CeldaDocumentoRegistro#default": default_0604e18642c27ecd6ca2215e67065d1c,
   "/components/admin/celdas/CeldaCamposRegistro#default": default_5ea6968477e949016fe76d3e3e5a79d3,
+  "/components/admin/codigo/CampoMonaco#CampoJson": CampoJson_69f4a1928d8b253eea9b6a957c313ee4,
   "/components/admin/aviso/AvisoBuscadores#default": default_2f5078d45d23f67b4dc8ace54c1bd9c9,
   "/components/admin/aviso/AvisoCorreoHojasDeVida#default": default_3ca9d3a75dd33d68037bdb3d2a6d2387,
   "/components/admin/correo/EstadoSmtp#default": default_1ab4a54a9fa0b36805f90f61950f69d3,

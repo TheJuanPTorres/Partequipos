@@ -32,7 +32,9 @@ export function CasillaAutorizacion({
   const idError = `${id}-error`;
   return (
     <section data-campo="" data-autorizacion="" className={estilos.casilla}>
-      <label htmlFor={id}>
+      {/* Como los campos y el botón de enviar: el flotante de WhatsApp sube si cae encima (en
+          móvil tapaba el final del enlace a la política de datos). */}
+      <label htmlFor={id} data-evita-flotante="">
         <input
           id={id}
           name={CAMPO_AUTORIZACION}

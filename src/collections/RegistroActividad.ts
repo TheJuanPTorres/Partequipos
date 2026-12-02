@@ -2,6 +2,7 @@ import type { CollectionConfig } from "payload";
 
 import { ACCIONES, SLUG_REGISTRO } from "../lib/registro/actividad";
 import { esAdministrador, soloAdmin } from "../lib/seguridad/acceso";
+import { CAMPO_JSON } from "../lib/fields/codigoField";
 
 /**
  * REGISTRO DE ACTIVIDAD (2026-11-28, plan aprobado por dirección): quién cambió qué y cuándo en el
@@ -93,7 +94,11 @@ export const RegistroActividad: CollectionConfig = {
       admin: {
         readOnly: true,
         description: "Solo los nombres, nunca el contenido.",
-        components: { Cell: "/components/admin/celdas/CeldaCamposRegistro" },
+        components: {
+          Cell: "/components/admin/celdas/CeldaCamposRegistro",
+          // Monaco desde nuestro origen (la CSP no deja ir al CDN).
+          Field: CAMPO_JSON,
+        },
       },
     },
     {

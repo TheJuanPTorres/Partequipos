@@ -6,6 +6,7 @@ import { rutas } from "../routes";
 import { imagenDeMedia, type ImagenLista } from "../utils/relations";
 
 import type { TarjetaMarca } from "./marca";
+import { videoDeTarjeta } from "./videoTarjeta";
 
 /**
  * PLANTILLA DE ANDRÉS para las páginas de marca y de tipo de repuestos («Ficha de repuesto»,
@@ -59,6 +60,7 @@ export function tarjetasDeCategorias(categorias: CategoriasTecnica[]): TarjetaMa
           : undefined,
         soloEscritorio: false,
         enlaceTienda: c.enlaceTienda ?? null,
+        video: videoDeTarjeta(c.videoTarjeta),
       };
     });
 }

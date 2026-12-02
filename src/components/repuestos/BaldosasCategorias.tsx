@@ -1,3 +1,4 @@
+import { ActivadorVideoTarjetas } from "@/components/repuestos/videoTarjeta/ActivadorVideoTarjetas";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -88,9 +89,15 @@ export function BaldosasCategorias({
         />
         <ul className={`${estilos.baldosas} ${estilos.baldosasCategorias}`} data-entrada>
           {conEnlace.map((c) => (
-            <li key={c.clave} className={estilos.categoriaCaja}>
+            // Con «Vídeo de la tarjeta», el efecto con vídeo (tanda 27 t6, `ActivadorVideoTarjetas`).
+            <li
+              key={c.clave}
+              className={estilos.categoriaCaja}
+              data-tarjeta-video={c.video?.url}
+              data-tarjeta-nombre={c.video ? c.titulo : undefined}
+            >
               <Link href={c.href ?? "#"} className={estilos.baldosaCategoria}>
-                <span className={estilos.baldosaFoto}>
+                <span className={estilos.baldosaFoto} data-video-hueco="">
                   {c.imagen ? (
                     <Image
                       src={c.imagen.url}
@@ -110,6 +117,7 @@ export function BaldosasCategorias({
             </li>
           ))}
         </ul>
+        {conEnlace.some((c) => c.video) ? <ActivadorVideoTarjetas /> : null}
       </div>
     </section>
   );

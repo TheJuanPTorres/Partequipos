@@ -7,8 +7,8 @@
     "node": "24.x"
   },
   "scripts": {
-    "dev": "next dev -H 127.0.0.1",
-    "build": "next build && tsx scripts/qa/fuente-respaldo.ts",
+    "dev": "node scripts/monaco/copiar.mjs && next dev -H 127.0.0.1",
+    "build": "node scripts/monaco/copiar.mjs && next build && tsx scripts/qa/fuente-respaldo.ts",
     "start": "next start",
     "lint": "eslint",
     "lint:fix": "eslint --fix",
@@ -184,9 +184,11 @@
     "qa:huecos": "npx -y -p playwright-core@1.63.0 node scripts/qa/huecos-secciones.mjs",
     "qa:desbordes": "npx -y -p playwright-core@1.63.0 node scripts/qa/desbordes.mjs",
     "qa:hero-pausa": "npx -y -p playwright-core@1.63.0 node scripts/qa/hero-pausa.mjs",
+    "qa:monaco-sin-sesion": "tsx scripts/preview/con-entorno.ts npx -y -p playwright-core@1.63.0 node scripts/qa/monaco-sin-sesion.mjs",
     "qa:menu-animacion": "npx -y -p playwright-core@1.63.0 node scripts/qa/menu-animacion.mjs"
   },
   "dependencies": {
+    "@monaco-editor/react": "4.7.0",
     "@payloadcms/db-postgres": "3.90.2",
     "@payloadcms/email-nodemailer": "3.90.2",
     "@payloadcms/live-preview-react": "3.90.2",
@@ -196,6 +198,7 @@
     "@tabler/icons-react": "^3.46.0",
     "htmlparser2": "12.0.0",
     "lottie-web": "5.13.0",
+    "monaco-editor": "0.55.1",
     "next": "16.3.8",
     "page-flip": "2.0.7",
     "payload": "3.90.2",

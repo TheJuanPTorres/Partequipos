@@ -1659,6 +1659,183 @@ try {
     }
 
     /*
+     * Modo `codigo` (`… codigo <id o slug de una página de prueba en modo Código> [id o slug con
+     * bloque «HTML»]`, p. ej. `codigo prueba-t4-codigo prueba-t4-bloque-html`,
+     * 2026-12-02): el EDITOR DE CÓDIGO (Monaco) por efecto, con la CSP aplicada. El #643 se
+     * publicó con los editores vacíos: Monaco se pedía a un CDN que la CSP bloquea. Comprueba:
+     * - que los editores HTML y CSS se montan (`.monaco-editor`) y COLOREAN (más de un color);
+     * - que se puede escribir: añade una línea `<p>QA-monaco-…</p>` al HTML, guarda el borrador y
+     *   la lee en la API; después devuelve el HTML como estaba (por la API);
+     * - que Monaco se sirve desde el mismo origen y que no hay NINGUNA infracción de la CSP.
+     * Falla (código 1) si algo de eso no se cumple. Solo páginas de prueba (QA- o PRUEBA) del preview.
+     */
+    if (MODO === "codigo") {
+      if (!process.argv[4])
+        fallar(
+          "Uso: … codigo <id o slug de una página de prueba en modo Código> [id o slug con bloque «HTML»]",
+        );
+      const consolaCsp = [];
+      pagina.on("console", (m) => {
+        const t = m.text();
+        if (/Content[- ]Security[- ]Policy|Refused to/i.test(t)) consolaCsp.push(t.slice(0, 300));
+      });
+      const monacoDe = [];
+      pagina.on("request", (r) => {
+        if (/monaco|\/vs\/loader\.js|editor\.main/i.test(r.url())) {
+          const u = new URL(r.url());
+          monacoDe.push(u.origin === origin ? "mismo-origen" : u.origin);
+        }
+      });
+      await contexto.addInitScript(() => {
+        window.__violaciones = [];
+        document.addEventListener("securitypolicyviolation", (e) =>
+          window.__violaciones.push(`${e.effectiveDirective} ← ${e.blockedURI} (${e.disposition})`),
+        );
+      });
+      const api = (ruta, init) =>
+        pagina.evaluate(
+          async ([r, i]) => {
+            const res = await fetch(r, { credentials: "include", ...i });
+            return { estado: res.status, cuerpo: await res.json().catch(() => null) };
+          },
+          [`${base}${ruta}`, init ?? {}],
+        );
+      // La API pide una página abierta del mismo origen.
+      await pagina.goto(`${base}/admin`, { waitUntil: "networkidle" });
+      /** Un id tal cual; un slug, buscado en la API (borradores incluidos). */
+      const resolver = async (valor) => {
+        if (!valor || /^\d+$/.test(valor)) return valor ?? null;
+        const r = await api(
+          `/api/paginas?where[slug][equals]=${encodeURIComponent(valor)}&depth=0&draft=true&limit=1`,
+        );
+        const encontrado = r.cuerpo?.docs?.[0]?.id;
+        if (!encontrado) fallar(`No hay ninguna página con la dirección «${valor}».`);
+        return String(encontrado);
+      };
+      const id = await resolver(process.argv[4]);
+      const idBloque = await resolver(process.argv[5]);
+      const antes = await api(`/api/paginas/${id}?depth=0&draft=true`);
+      const doc = antes.cuerpo;
+      if (antes.estado !== 200 || !doc)
+        fallar(`No se pudo leer la página ${id} (${antes.estado}).`);
+      // Solo páginas de prueba: título o dirección con «QA-» o «PRUEBA».
+      if (!/^(QA-|PRUEBA)/i.test(doc.titulo ?? "") && !/^(qa-|prueba-)/i.test(doc.slug ?? ""))
+        fallar(`La página ${id} no es de prueba (QA- o PRUEBA): no se toca.`);
+      if (doc.construccion !== "codigo") fallar(`La página ${id} no está en modo Código.`);
+      const htmlOriginal = doc.codigo?.html ?? "";
+
+      /** Abre la ficha, espera los editores y mide su lenguaje y cuántos colores pintan. */
+      const medirEditores = async (ruta, nombre) => {
+        await pagina.goto(`${base}${ruta}`, { waitUntil: "networkidle" });
+        const campos = pagina.locator(".field-type.code");
+        await campos
+          .first()
+          .scrollIntoViewIfNeeded()
+          .catch(() => {});
+        const hay = await pagina
+          .waitForSelector(".monaco-editor .view-lines", { timeout: 30_000 })
+          .then(() => true)
+          .catch(() => false);
+        await pagina.waitForTimeout(1500);
+        const editores = await pagina.evaluate(() =>
+          [...document.querySelectorAll(".code-editor")].map((e) => ({
+            lenguaje: [...e.classList].find((c) => c.startsWith("language--")) ?? "",
+            colores: new Set(
+              [...e.querySelectorAll(".view-line span span")]
+                .filter((s) => s.textContent.trim())
+                .map((s) => getComputedStyle(s).color),
+            ).size,
+            montado: Boolean(e.querySelector(".monaco-editor")),
+          })),
+        );
+        const fichero = path.join(salida, `codigo-${nombre}-${ancho.nombre}.png`);
+        await ((await campos.count()) ? campos.first() : pagina)
+          .screenshot({ path: fichero })
+          .catch(() => {});
+        decir(
+          `· ${nombre} (${ancho.nombre}): Monaco ${hay ? "montado" : "NO MONTADO"} · ${editores
+            .map((e) => `${e.lenguaje || "?"}: ${e.montado ? `${e.colores} colores` : "vacío"}`)
+            .join(" · ")}`,
+        );
+        return { hay, editores };
+      };
+
+      const codigo = await medirEditores(`/admin/collections/paginas/${id}`, "pagina");
+      const fallos = [];
+      if (!codigo.hay) fallos.push("el editor no se monta");
+      for (const lenguaje of ["language--html", "language--css"]) {
+        const e = codigo.editores.find((x) => x.lenguaje === lenguaje);
+        if (!e?.montado) fallos.push(`${lenguaje}: sin editor`);
+        else if (e.colores < 2) fallos.push(`${lenguaje}: sale en un solo color`);
+      }
+
+      // Escribir y guardar: una línea al final del HTML.
+      const marca = `QA-monaco-${Date.now().toString(36)}`;
+      let guardado = false;
+      if (codigo.hay) {
+        const html = pagina.locator(".code-editor.language--html .monaco-editor").first();
+        await html.scrollIntoViewIfNeeded();
+        await html.locator(".view-lines").click();
+        await pagina.keyboard.press("Control+End");
+        await pagina.keyboard.press("End");
+        await pagina.keyboard.press("Enter");
+        await pagina.keyboard.type(`<p>${marca}</p>`);
+        await pagina.waitForTimeout(500);
+        const boton = (await pagina.locator("#action-save-draft").count())
+          ? "#action-save-draft"
+          : "#action-save";
+        await pagina.locator(boton).click();
+        await pagina.waitForTimeout(4000);
+        const despues = await api(`/api/paginas/${id}?depth=0&draft=true`);
+        guardado = (despues.cuerpo?.codigo?.html ?? "").includes(marca);
+        if (!guardado) fallos.push("lo escrito no llegó a guardarse");
+        // Devolver el HTML como estaba (solo la página QA-).
+        const vuelta = await api(`/api/paginas/${id}?draft=true`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ codigo: { ...doc.codigo, html: htmlOriginal } }),
+        });
+        decir(
+          `· escribir y guardar (${ancho.nombre}): ${guardado ? "✓" : "✗"} · HTML devuelto: ${vuelta.estado}`,
+        );
+      }
+
+      let bloque = null;
+      if (idBloque) {
+        bloque = await medirEditores(`/admin/collections/paginas/${idBloque}`, "bloque-html");
+        if (!bloque.hay) fallos.push("bloque «HTML»: el editor no se monta");
+      }
+
+      const violaciones = [...new Set(await pagina.evaluate(() => window.__violaciones ?? []))];
+      const origenes = [...new Set(monacoDe)];
+      if (violaciones.length) fallos.push(`${violaciones.length} infracciones de CSP`);
+      if (!origenes.length) fallos.push("no se pidió ningún fichero de Monaco");
+      if (origenes.some((o) => o !== "mismo-origen"))
+        fallos.push(`Monaco desde ${origenes.join(", ")}`);
+      hallazgos.push({
+        pantalla: "codigo",
+        ancho: ancho.nombre,
+        editores: codigo.editores,
+        bloque: bloque?.editores ?? null,
+        guardado,
+        monacoDesde: origenes,
+        violaciones,
+        consolaCsp,
+        fallos,
+      });
+      decir(
+        `· CSP (${ancho.nombre}): ${violaciones.length} infracciones${violaciones.length ? `: ${violaciones.join(" | ")}` : ""} · Monaco desde ${origenes.join(", ") || "(nada pedido)"}`,
+      );
+      hallazgos.push({ pantalla: "consola", ancho: ancho.nombre, errores });
+      await contexto.close();
+      if (fallos.length) {
+        fs.writeFileSync(path.join(salida, "hallazgos.json"), JSON.stringify(hallazgos, null, 2));
+        fallar(`Editor de código (${ancho.nombre}): ${fallos.join("; ")}.`);
+      }
+      continue;
+    }
+
+    /*
      * Modo `csp` (2026-11-23, para A): los avisos de la Content-Security-Policy (en modo
      * report-only) en el panel con sesión: inicio, lista de usadas, una usada y una nueva. Junta los
      * eventos `securitypolicyviolation` de la página y los mensajes de consola que nombran la CSP.

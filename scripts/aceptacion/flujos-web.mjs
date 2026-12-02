@@ -504,7 +504,7 @@ export const FLUJOS_WEB = [
   {
     id: "W17",
     grupo: "Formularios",
-    nombre: "Antispam: el campo trampa está oculto y un envío inmediato se rechaza",
+    nombre: "Antispam: el campo trampa está oculto y un envío instantáneo se rechaza",
     descripcion: "Puede ESCRIBIR en el preview si el rechazo fallara: usa el nombre «QA-».",
     async correr(ctx) {
       await ctx.abrir("/contactanos/");
@@ -523,22 +523,35 @@ export const FLUJOS_WEB = [
           `el campo trampa está a la vista: ${JSON.stringify(trampa)}`,
         );
       });
-      await ctx.paso("enviar en menos de 3 s: se rechaza y no confirma", async () => {
+      await ctx.paso("un envío instantáneo (como un robot) se rechaza con su aviso", async () => {
         await ctx.abrir("/contactanos/");
         await rellenarFormulario(ctx);
         await p.locator(`${FORMULARIO} input[name="autorizacion"]`).first().check();
+        // Como si el formulario se hubiera mostrado AHORA: cargar la página ya tarda más de 3 s.
+        // (El aviso del servidor se pinta encima del formulario, fuera de la etiqueta <form>.)
+        await p
+          .locator(`${FORMULARIO} input[name="tiempo_inicio"]`)
+          .first()
+          .evaluate((i) => {
+            i.value = String(Date.now());
+          });
         await p.locator(`${FORMULARIO} button[type="submit"]`).first().click();
-        await p.waitForTimeout(6000);
-        const texto =
-          (await p
-            .locator(FORMULARIO)
-            .first()
-            .textContent()
-            .catch(() => "")) ?? "";
-        ctx.texto("respuesta al envío inmediato", texto.replace(/\s+/g, " ").slice(0, 600));
+        const aviso = p
+          .locator("[role=alert]")
+          .filter({ hasText: /demasiado rápido|No pudimos comprobar que eres una persona/ });
+        await aviso
+          .first()
+          .waitFor({ timeout: 30_000 })
+          .catch(() => {});
+        const avisos = await p.locator("[role=alert]").allTextContents();
+        ctx.texto("avisos tras el envío instantáneo", avisos.join(" · ") || "(ninguno)");
         ctx.comprobar(
           (await p.locator('[role="status"]', { hasText: "Recibimos tu solicitud" }).count()) === 0,
-          "un envío inmediato se aceptó",
+          "un envío instantáneo se aceptó",
+        );
+        ctx.comprobar(
+          (await aviso.count()) > 0,
+          `el formulario no mostró el aviso de rechazo; avisos: ${avisos.join(" | ") || "ninguno"}`,
         );
       });
     },

@@ -80,7 +80,7 @@ describe("sinCortePorRed", () => {
     });
     const p = await (await navegador.newContext()).newPage();
     await p.goto("https://x.test/admin", { waitUntil: "networkidle" });
-    assert.equal(pagina.llamadas[0][2], "load");
+    assert.equal(pagina.llamadas[0]?.[2], "load");
   });
 });
 

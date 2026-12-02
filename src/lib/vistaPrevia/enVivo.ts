@@ -11,6 +11,7 @@ export const COLECCIONES_VISTA_PREVIA = [
   "equipos-usados",
   "equipos-nuevos",
   "modelos-repuesto",
+  "paginas",
 ] as const;
 export type ColeccionVistaPrevia = (typeof COLECCIONES_VISTA_PREVIA)[number];
 
@@ -39,16 +40,22 @@ export function rutaVistaPreviaUsada(id: unknown): string | null {
  * `admin.livePreview` de una colección. Un documento sin guardar no tiene id, y entonces no hay
  * vista previa (el botón no sale). Medidas: las dos con las que se revisa todo el sitio.
  */
-export function configVistaPrevia(coleccion: ColeccionVistaPrevia): LivePreviewConfig {
+const MOVIL = { label: "Móvil", name: "movil", width: 390, height: 844 };
+const TABLET = { label: "Tablet", name: "tablet", width: 768, height: 1024 };
+const ESCRITORIO = { label: "Escritorio", name: "escritorio", width: 1440, height: 900 };
+
+export function configVistaPrevia(
+  coleccion: ColeccionVistaPrevia,
+  conTablet = false,
+): LivePreviewConfig {
   return {
     url: ({ data }) => rutaVistaPrevia(coleccion, data?.id),
-    breakpoints: [
-      { label: "Móvil", name: "movil", width: 390, height: 844 },
-      { label: "Escritorio", name: "escritorio", width: 1440, height: 900 },
-    ],
+    breakpoints: conTablet ? [MOVIL, TABLET, ESCRITORIO] : [MOVIL, ESCRITORIO],
   };
 }
 
 export const VISTA_PREVIA_USADA = configVistaPrevia("equipos-usados");
 export const VISTA_PREVIA_NUEVA = configVistaPrevia("equipos-nuevos");
 export const VISTA_PREVIA_MODELO = configVistaPrevia("modelos-repuesto");
+/** Las páginas (tanda 27, tarea 4): también a tamaño de tablet. */
+export const VISTA_PREVIA_PAGINA = configVistaPrevia("paginas", true);

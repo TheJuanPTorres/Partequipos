@@ -48,7 +48,7 @@ export const formatoDePdfPermitido: CollectionBeforeOperationHook = async ({
   const directa = llegoPorSubidaDirecta(file);
 
   const rechazar = async (mensaje: string): Promise<never> => {
-    if (directa) await borrarHuerfanoRechazado(file.name);
+    if (directa) await borrarHuerfanoRechazado(file.name, file);
     throw new APIError(mensaje, 400);
   };
 

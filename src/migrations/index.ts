@@ -135,6 +135,8 @@ import * as migration_20261127_062610_busqueda_tienda from './20261127_062610_bu
 import * as migration_20261127_064529_autorizacion_datos from './20261127_064529_autorizacion_datos';
 import * as migration_20261128_213857_publicacion_programada from './20261128_213857_publicacion_programada';
 import * as migration_20261128_220800_registro_actividad from './20261128_220800_registro_actividad';
+import * as migration_20261201_193235_paginas_codigo from './20261201_193235_paginas_codigo';
+import * as migration_20261201_222639_seguridad_payload_3_90 from './20261201_222639_seguridad_payload_3_90';
 
 export const migrations = [
   {
@@ -820,6 +822,16 @@ export const migrations = [
   {
     up: migration_20261128_220800_registro_actividad.up,
     down: migration_20261128_220800_registro_actividad.down,
-    name: '20261128_220800_registro_actividad'
+    name: '20261128_220800_registro_actividad',
+  },
+  {
+    up: migration_20261201_193235_paginas_codigo.up,
+    down: migration_20261201_193235_paginas_codigo.down,
+    name: '20261201_193235_paginas_codigo',
+  },
+  {
+    up: migration_20261201_222639_seguridad_payload_3_90.up,
+    down: migration_20261201_222639_seguridad_payload_3_90.down,
+    name: '20261201_222639_seguridad_payload_3_90'
   },
 ];

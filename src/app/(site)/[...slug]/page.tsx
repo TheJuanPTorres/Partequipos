@@ -7,6 +7,7 @@ import { PaginaConBloques } from "@/components/bloques/PaginaConBloques";
 import { Breadcrumbs } from "@/components/catalog/Breadcrumbs";
 import { ContactoPagina } from "@/components/indices/ContactoPagina";
 import { FormularioSolicitud } from "@/components/forms/FormularioSolicitud";
+import { PaginaCodigo } from "@/components/html/PaginaCodigo";
 import { PieSinTarjeta } from "@/components/layout/PieSinTarjeta";
 import { RichText } from "@/components/layout/RichText";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -157,6 +158,29 @@ export default async function PaginaRaizPage({ params }: { params: Promise<Param
   ];
 
   /*
+   * PÁGINA EN MODO «CÓDIGO» (tanda 27, tarea 4): su HTML y su CSS propios, limpios y encerrados.
+   * Manda sobre los bloques y la plantilla de siempre (que se quedan guardados, sin pintarse).
+   */
+  if (pagina.construccion === "codigo") {
+    const datosEmpresa = await getEmpresa();
+    return (
+      <PaginaCodigo
+        id={pagina.id}
+        titulo={pagina.titulo}
+        mostrarTitulo={pagina.codigo?.mostrarTitulo !== false}
+        html={pagina.codigo?.html ?? ""}
+        css={pagina.codigo?.css ?? ""}
+        migas={breadcrumbs}
+        contexto={{
+          origen: `/${pagina.slug}`,
+          siteKey: turnstileSiteKey(),
+          whatsapp: datosEmpresa.whatsapp || null,
+        }}
+      />
+    );
+  }
+
+  /*
    * PÁGINA CON BLOQUES (docs/diseno/decisiones-nosotros.md): migas, bloques y
    * JSON-LD; su «Contenido» y sus «Secciones con ancla» no se pintan. Sin
    * bloques, la plantilla de siempre, sin ningún cambio.
@@ -190,8 +214,10 @@ export default async function PaginaRaizPage({ params }: { params: Promise<Param
         </main>
       );
     }
-    // El WhatsApp del formulario solo se pide si la página lo lleva.
-    const conFormulario = vistas.some((b) => b.blockType === "formularioContacto");
+    // El WhatsApp solo se pide si la página lleva el formulario o un bloque «HTML».
+    const conFormulario = vistas.some(
+      (b) => b.blockType === "formularioContacto" || b.blockType === "codigoHtml",
+    );
     const datosEmpresa = conFormulario ? await getEmpresa() : null;
     return (
       <PaginaConBloques
@@ -203,6 +229,7 @@ export default async function PaginaRaizPage({ params }: { params: Promise<Param
           siteKey: turnstileSiteKey(),
           whatsapp: datosEmpresa ? enlaceWhatsApp(datosEmpresa.whatsapp) : undefined,
         }}
+        numeroWhatsApp={datosEmpresa?.whatsapp || null}
       />
     );
   }

@@ -1,0 +1,212 @@
+/*
+ * ESTILOS BASE DEL HTML PROPIO (tanda 27, tarea 4, punto 5): lo que el editor escribe se ve con la
+ * tipografía, los colores y el ancho máximo del sitio sin tener que escribir CSS. Su propio CSS va
+ * dentro de `#pt-…` (más específico que estas clases), así que manda sobre todo lo de aquí.
+ *
+ * Huecos con los dos tokens del sitio (CLAUDE.md §5), sin números a mano entre secciones.
+ */
+.contenido {
+  box-sizing: border-box;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: var(--espacio-interno);
+  color: var(--color-texto);
+  font-size: var(--texto-cuerpo);
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+/* En un bloque de página, el aire de arriba y abajo de una sección. */
+.bloque {
+  padding-block: var(--espacio-seccion);
+}
+
+.contenido :where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+
+.contenido :where(h2, h3, h4, h5, h6) {
+  margin: 0 0 var(--espacio-interno);
+  color: var(--color-texto);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.contenido :where(h2) {
+  font-size: var(--texto-titulo-bloque);
+}
+
+.contenido :where(h3) {
+  font-size: var(--texto-destacado);
+  font-weight: 600;
+}
+
+.contenido :where(h4, h5, h6) {
+  font-size: var(--texto-cuerpo);
+  font-weight: 700;
+}
+
+.contenido :where(p, ul, ol, dl, blockquote, table, figure, details) {
+  margin: 0 0 var(--espacio-interno);
+}
+
+.contenido :where(ul, ol) {
+  padding-left: 1.4em;
+}
+
+.contenido :where(ul) {
+  list-style: disc;
+}
+
+.contenido :where(ol) {
+  list-style: decimal;
+}
+
+.contenido :where(section) + :where(section) {
+  margin-top: var(--espacio-seccion);
+}
+
+.contenido :where(a) {
+  color: var(--color-marca);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.contenido :where(a):focus-visible {
+  outline: 3px solid var(--color-texto);
+  outline-offset: 2px;
+}
+
+.contenido :where(img) {
+  max-width: 100%;
+  height: auto;
+}
+
+.contenido :where(blockquote) {
+  padding-left: var(--espacio-interno);
+  border-left: 4px solid var(--color-marca);
+  color: var(--color-texto-suave);
+}
+
+.contenido :where(hr) {
+  margin: var(--espacio-seccion) 0;
+  border: 0;
+  border-top: 1px solid #d9d9d9;
+}
+
+/* Tablas: si no caben, se desplazan dentro de su caja, nunca la página. */
+.contenido :where(table) {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.contenido :where(th, td) {
+  padding: 8px 12px;
+  border: 1px solid #d9d9d9;
+  text-align: left;
+  vertical-align: top;
+}
+
+.contenido :where(th) {
+  background: var(--color-fondo-seccion);
+  font-weight: 600;
+}
+
+.contenido :where(caption) {
+  padding-bottom: 8px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.contenido :where(summary) {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* Las animaciones del editor respetan «reducir movimiento» (WCAG 2.3.3). */
+@media (prefers-reduced-motion: reduce) {
+  .contenido *,
+  .contenido *::before,
+  .contenido *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ── Etiquetas especiales ─────────────────────────────────────────── */
+
+.formulario {
+  min-width: 0;
+  margin: 0 0 var(--espacio-interno);
+}
+
+.video {
+  position: relative;
+  display: grid;
+  width: 100%;
+  margin: 0 0 var(--espacio-interno);
+  padding: var(--espacio-interno);
+  overflow: hidden;
+  border: 0;
+  border-radius: 8px;
+  background: #1a1a1a;
+  color: #ffffff;
+  cursor: pointer;
+  aspect-ratio: 16 / 9;
+  place-items: center;
+  align-content: center;
+  gap: 12px;
+  font: inherit;
+}
+
+.video:focus-visible {
+  outline: 3px solid var(--color-marca);
+  outline-offset: 3px;
+}
+
+.play {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--color-marca);
+  place-items: center;
+}
+
+.play svg {
+  width: 28px;
+  height: 28px;
+}
+
+.tituloVideo {
+  max-width: 100%;
+  font-weight: 600;
+  text-align: center;
+}
+
+.whatsapp {
+  display: inline-flex;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0 0 var(--espacio-interno);
+  padding: var(--boton-relleno);
+  border: var(--boton-borde) solid;
+  border-radius: 10px;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.whatsapp:focus-visible {
+  outline: 3px solid var(--color-marca);
+  outline-offset: 3px;
+}
+
+.whatsapp svg {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+}

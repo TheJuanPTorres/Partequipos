@@ -161,19 +161,24 @@ try {
   // Los tipos que ofrece el panel dependen de la marca elegida: tras elegirla hay que esperar a que
   // se recarguen, o se coge un tipo de otra marca («El tipo … es de otra marca»).
   // Marca y tipo CONCRETOS que casan (los del ejemplo del capítulo), elegidos por su nombre.
+  // Hay varios tipos con el mismo nombre (uno por marca) y la lista tarda en filtrarse por la marca
+  // elegida. Se espera a que, con el nombre escrito, quede UNA sola opción: la de esa marca.
   const elegir = async (campo, texto) => {
-    await p.locator(`#field-${campo}`).click();
-    await p.keyboard.type(texto);
-    const opcion = p
-      .locator(".rs__option")
-      .filter({ hasText: new RegExp(`^${texto}$`, "i") })
-      .first();
-    try {
-      await opcion.waitFor({ timeout: 15_000 });
-    } catch {
-      fallar(`No existe la opción «${texto}» en «${campo}» de este preview.`);
+    const opciones = p.locator(".rs__option").filter({ hasText: new RegExp(`^${texto}$`, "i") });
+    for (let intento = 0; intento < 12; intento++) {
+      await p.locator(`#field-${campo}`).click();
+      await p.keyboard.type(texto);
+      await p.waitForTimeout(1500);
+      if ((await opciones.count()) === 1) {
+        await opciones.first().click();
+        return;
+      }
+      await p.keyboard.press("Escape");
+      await p.waitForTimeout(1000);
     }
-    await opcion.click();
+    fallar(
+      `«${texto}» en «${campo}»: la lista no quedó con una sola opción (¿no existe o no se filtra por la marca?).`,
+    );
   };
   await elegir("marca", MARCA);
   await p.waitForLoadState("networkidle");

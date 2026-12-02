@@ -2391,23 +2391,31 @@ try {
             editar: d.querySelector(".pq-vr__accion--principal")?.getAttribute("href") ?? "",
             // El texto de los botones se tiene que LEER: contraste del texto con su fondo.
             contrastes: [...d.querySelectorAll(".pq-vr__accion")].map((a) => {
-              const luz = (color) => {
-                const [r, g, b] = (color.match(/[d.]+/g) ?? [0, 0, 0]).slice(0, 3).map((n) => {
-                  const c = Number(n) / 255;
-                  return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-                });
-                return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-              };
-              // El navegador convierte cualquier color a rgb() al pintarlo en un lienzo.
-              const aRgb = (color) => {
+              // El navegador convierte cualquier color (oklch, color-mix…) a sus cuatro
+              // canales al pintarlo en un lienzo: se leen de ahí, sin interpretar texto.
+              const canales = (color) => {
                 const c = document.createElement("canvas").getContext("2d");
+                c.clearRect(0, 0, 1, 1);
                 c.fillStyle = color;
                 c.fillRect(0, 0, 1, 1);
-                const [r, g, b] = c.getImageData(0, 0, 1, 1).data;
-                return `rgb(${r}, ${g}, ${b})`;
+                return [...c.getImageData(0, 0, 1, 1).data];
               };
-              const estilo = getComputedStyle(a);
-              const [x, y] = [luz(aRgb(estilo.color)), luz(aRgb(estilo.backgroundColor))];
+              const luz = ([r, g, b]) => {
+                const lineal = (n) => {
+                  const c = n / 255;
+                  return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+                };
+                return 0.2126 * lineal(r) + 0.7152 * lineal(g) + 0.0722 * lineal(b);
+              };
+              // El fondo es el del primer elemento, de este hacia arriba, que pinta uno
+              // opaco: un botón de fondo transparente se lee sobre el de la ventana.
+              let fondo = null;
+              for (let e = a; e && !fondo; e = e.parentElement) {
+                const c = canales(getComputedStyle(e).backgroundColor);
+                if (c[3] >= 250) fondo = c;
+              }
+              if (!fondo) return 0;
+              const [x, y] = [luz(canales(getComputedStyle(a).color)), luz(fondo)];
               return Math.round(((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)) * 10) / 10;
             }),
             verEnSitio: [...d.querySelectorAll(".pq-vr__accion")].some((a) =>

@@ -41,7 +41,12 @@ const fallar = (m) => {
   process.exit(1);
 };
 
+// Cada pasada crea su propio modelo, con nombre único (los scripts no borran: borrar lo decide JP).
+const ahora = new Date();
+const dos = (n) => String(n).padStart(2, "0");
+const sello = `${ahora.getUTCFullYear()}${dos(ahora.getUTCMonth() + 1)}${dos(ahora.getUTCDate())}-${dos(ahora.getUTCHours())}${dos(ahora.getUTCMinutes())}`;
 const NOMBRE = "QA-entregables-modelo";
+const nombreUsado = `${NOMBRE}-${sello}`;
 const base = (process.argv[2] ?? "").replace(/\/$/, "");
 if (!base) fallar("Uso: npm run entregables:capturas -- <url del preview>");
 const { hostname, origin } = new URL(base);
@@ -149,7 +154,8 @@ try {
   await capturar(p, "repuestos-modelo-02-formulario", [{ loc: p.locator("#field-nombre"), n: 1 }]);
 
   // 03 · formulario completo (marca y tipo: la primera opción que haya)
-  await p.locator("#field-nombre").fill(NOMBRE);
+  // Si ya hay filas de pasadas anteriores, un número al final evita el choque de nombre y dirección web.
+  await p.locator("#field-nombre").fill(nombreUsado);
   // Los tipos que ofrece el panel dependen de la marca elegida: tras elegirla hay que esperar a que
   // se recarguen, o se coge un tipo de otra marca («El tipo … es de otra marca»).
   await p.locator("#field-marca").click();
@@ -183,10 +189,15 @@ try {
       .getByRole("button", { name: /^Guardar$/ })
       .first()
       .click();
-    return p
-      .getByText(/Actualizado correctamente|creado correctamente/i)
-      .first()
-      .waitFor({ timeout: 15_000 })
+    // Guardado = la dirección pasa a /modelos-repuesto/<id> o aparece «Ver en el sitio»
+    // (el aviso «creado correctamente» se cierra solo y no es fiable).
+    return Promise.any([
+      p.waitForURL(/\/collections\/modelos-repuesto\/\d+/, { timeout: 15_000 }),
+      p
+        .getByRole("link", { name: /Ver en el sitio/i })
+        .first()
+        .waitFor({ timeout: 15_000 }),
+    ])
       .then(() => true)
       .catch(() => false);
   };
@@ -203,7 +214,7 @@ try {
     if (await slug.isVisible().catch(() => false)) {
       if (!(await slug.inputValue())) {
         decir("· «Dirección web» vacía: la escribo a mano y reintento (el capítulo debe decirlo).");
-        await slug.fill("qa-entregables-modelo");
+        await slug.fill(nombreUsado.toLowerCase());
         guardado = await guardar();
       }
     }
@@ -239,7 +250,10 @@ try {
   await m.goto(url, { waitUntil: "networkidle" });
   await capturar(m, "repuestos-modelo-05-web-movil");
   await movil.close();
-  decir(`Listo. Capturas en ${salida}. Fila de prueba: «${NOMBRE}» (limpiar en el preview).`);
+  const idFila = (p.url().match(/modelos-repuesto\/(\d+)/) ?? [])[1] ?? "desconocido";
+  decir(
+    `Listo. Capturas en ${salida}. Fila de prueba: «${nombreUsado}», id ${idFila} (apuntar para la lista de JP; no se borra aquí).`,
+  );
 } finally {
   await navegador.close();
 }

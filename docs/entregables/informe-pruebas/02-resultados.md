@@ -253,5 +253,21 @@ una de las 650 direcciones del sitio actual, sin seguir redirecciones:
 - La base de la vista previa no es idéntica a la del sitio publicado: el cruce se repite sobre el
   dominio publicado con la versión congelada.
 
-**No probado todavía:** el recuento por colección (artículos, modelos, fichas) frente a los
-inventarios de cada importación, y la comparación del contenido de cada página con su original.
+**Recuento por colección** en la base de la vista previa (2026-12-02,
+`scripts/qa/recuento-migracion.ts`, solo lectura), frente a los inventarios de cada importación:
+
+| Contenido                | En la base | Inventario                                                            | ¿Cuadra?      |
+| ------------------------ | ---------- | --------------------------------------------------------------------- | ------------- |
+| Artículos del blog       | 53         | 53 artículos importados (`docs/blog-importacion.md`)                  | Sí            |
+| Modelos de repuestos     | 349        | 351 del rastreo, menos los 2 duplicados «-copy» que no se migran      | Sí            |
+| Marcas de repuestos      | 13         | 13 (`docs/repuestos-importacion.md`)                                  | Sí            |
+| Unidades usadas          | 134        | 128 de maquinaria, 4 aditamentos y 2 bulldozers del catálogo tal cual | Sí            |
+| Equipos nuevos (fichas)  | 103        | 80 fichas, 12 aditamentos y las tarjetas sueltas migradas después     | Sin conciliar |
+| Tipos de repuestos       | 33         | 32 de la importación, más el tipo anidado de CASE                     | Sí            |
+| Redirecciones en la base | 290        | Sin inventario único: se crearon por tandas                           | Sin conciliar |
+
+«Sin conciliar» quiere decir que la cifra es coherente con lo importado pero no se ha comprobado
+registro a registro contra una lista.
+
+**No probado todavía:** la comparación del contenido de cada página con su original (textos,
+fotos y fichas), y este mismo recuento en la base del sitio publicado.

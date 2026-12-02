@@ -115,7 +115,9 @@ export function TarjetaListado({
       <div className={estilos.datos}>
         <h3 className={`${estilos.nombre}`}>
           {href ? (
-            <Link href={href}>
+            // El título de la PRIMERA tarjeta queda donde está el botón flotante de WhatsApp al
+            // abrir la página con zoom: el botón sube lo justo para no taparlo (`WhatsAppFlotante`).
+            <Link href={href} data-evita-flotante={prioridad ? "" : undefined}>
               <TextoTitulo texto={titulo} mayusculas nivel="pequeno" />
             </Link>
           ) : (

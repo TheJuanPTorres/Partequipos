@@ -39,6 +39,9 @@
  * - Modo `copiar` (tanda 27 t4): «Copiar dirección» en Imágenes, Documentos y Vídeos (el botón en
  *   todas las filas, el portapapeles con la dirección y «Copiada» por aria-live) y en «Elegir
  *   existente» (copia sin elegir la fila); solo lee.
+ * - Modo `archivo-viejo` (subida a Payload 3.90): `archivo-viejo crear` sube una imagen «QA- archivo
+ *   viejo» contra un preview con el código anterior; `archivo-viejo`, contra el preview nuevo,
+ *   comprueba que se sirve, le cambia el alt y la borra. Solo toca esa imagen.
  * - Modo `sinonimo` (#631): «Crear sinónimo» desde «Búsquedas sin resultado», por efecto; crea una
  *   búsqueda de prueba y devuelve «Sinónimos propios» a como estaba.
  * - No escribe nada en el panel, salvo el modo `arrastrar`, que cambia el orden y lo devuelve: solo navega y lee. En modo `ficha` pulsa
@@ -2129,7 +2132,11 @@ try {
           const f = await fetch(d.url);
           const b = new Uint8Array(await f.arrayBuffer());
           const firma = String.fromCharCode(...b.slice(0, 4), ...b.slice(8, 12));
-          const mapa = await createImageBitmap(new Blob([b]));
+          // Un fichero vacío o roto no se puede abrir: se anota, no se rompe la pasada.
+          const mapa = await createImageBitmap(new Blob([b])).catch(() => ({
+            width: 0,
+            height: 0,
+          }));
           return {
             filename: d.filename,
             mimeType: d.mimeType,
@@ -2148,22 +2155,168 @@ try {
           const r = await fetch(`/api/media/${i}`, { method: "DELETE", credentials: "include" });
           return r.status;
         }, id);
+        /*
+         * Lo SERVIDO tiene que ser lo que dice el registro: mismo tamaño (y no 0), mismo tipo en
+         * la cabecera, mismo formato REAL (por la firma del contenido) y mismas medidas. Con
+         * Payload 3.90 las WebP de subida directa quedaban en 0 bytes con el registro «bien».
+         */
+        const FIRMAS = { "image/webp": /^RIFFWEBP/, "image/png": /^.PNG/, "image/jpeg": /^ÿØÿ/ };
+        const igual =
+          doc.servido.estado === 200 &&
+          doc.servido.bytes > 0 &&
+          doc.servido.bytes === doc.filesize &&
+          doc.servido.tipo === doc.mimeType &&
+          (FIRMAS[doc.mimeType]?.test(doc.servido.firma) ?? false) &&
+          doc.servido.medidas === doc.medidas;
         hallazgos.push({
           pantalla: "imagen",
           nombre,
           original: datos.length,
           id,
           ...doc,
+          servidoIgualQueElRegistro: igual,
           avisos,
           borrada,
         });
+        if (!igual) {
+          decir(
+            `✗ ${nombre}: lo servido NO coincide con el registro — registro ${doc.mimeType} ` +
+              `${doc.filesize} bytes ${doc.medidas}; servido ${JSON.stringify(doc.servido)}`,
+          );
+        }
         decir(
-          `✓ ${nombre} (${datos.length} bytes) → id ${id} · ${doc.filename} · ${doc.mimeType} · ` +
+          `${igual ? "✓" : "·"} ${nombre} (${datos.length} bytes) → id ${id} · ${doc.filename} · ${doc.mimeType} · ` +
             `${doc.filesize} bytes · ${doc.medidas} · servido ${JSON.stringify(doc.servido)} · ` +
             `avisos: ${avisos.join(" | ").slice(0, 300) || "ninguno"} · borrado: HTTP ${borrada}`,
         );
       }
       hallazgos.push({ pantalla: "consola", ancho: ancho.nombre, errores });
+      await contexto.close();
+      continue;
+    }
+
+    /*
+     * Modo `archivo-viejo` (2026-12-01, subida a Payload 3.90): un archivo subido ANTES de que
+     * existiera la columna `_objectkey` tiene que seguir sirviéndose, editándose y borrándose.
+     * Solo toca imágenes cuyo texto alternativo empieza por «QA- archivo viejo».
+     *   … archivo-viejo crear  → contra un preview con el código ANTERIOR: sube la imagen de prueba.
+     *   … archivo-viejo        → contra el preview nuevo: la sirve, le cambia el alt y la borra.
+     */
+    if (MODO === "archivo-viejo") {
+      if (ancho.movil) {
+        await contexto.close();
+        continue;
+      }
+      const MARCA = "QA- archivo viejo";
+      const buscar = () =>
+        pagina.evaluate(async (marca) => {
+          const r = await fetch(
+            `/api/media?depth=0&limit=5&sort=-createdAt&where[alt][like]=${encodeURIComponent(marca)}`,
+            { credentials: "include" },
+          );
+          const d = await r.json();
+          return (d.docs ?? []).filter((x) => String(x.alt ?? "").startsWith(marca));
+        }, MARCA);
+      const servido = (url) =>
+        pagina.evaluate(async (u) => {
+          const r = await fetch(`${u}?qa=${Date.now()}`, { cache: "no-store" });
+          return r.status;
+        }, url);
+      const anotar = (paso, ok, detalle) => {
+        hallazgos.push({ pantalla: "archivo-viejo", paso, ok, detalle });
+        decir(`${ok ? "✓" : "✗"} ${paso} — ${detalle}`);
+      };
+
+      if (process.argv[4] === "crear") {
+        await pagina.goto(`${base}/admin/collections/media/create`, { waitUntil: "networkidle" });
+        // Una imagen propia, pintada aquí mismo: sin ficheros ni dependencias.
+        const png = await pagina.evaluate(async () => {
+          const lienzo = document.createElement("canvas");
+          lienzo.width = 640;
+          lienzo.height = 400;
+          const c = lienzo.getContext("2d");
+          c.fillStyle = "#d92035";
+          c.fillRect(0, 0, 640, 400);
+          c.fillStyle = "#ffffff";
+          c.font = "bold 40px sans-serif";
+          c.fillText("QA archivo viejo", 40, 210);
+          const blob = await new Promise((listo) => lienzo.toBlob(listo, "image/png"));
+          return Array.from(new Uint8Array(await blob.arrayBuffer()));
+        });
+        await pagina.locator('input[type="file"]').setInputFiles({
+          name: `qa-archivo-viejo-${Date.now()}.png`,
+          mimeType: "image/png",
+          buffer: Buffer.from(png),
+        });
+        await pagina.locator("#field-alt").fill(`${MARCA}, imagen de prueba ${Date.now()}`);
+        await pagina.locator("#action-save").click();
+        const creada = await pagina
+          .waitForURL((u) => /\/media\/\d+/.test(u.pathname), { timeout: 60_000 })
+          .then(() => true)
+          .catch(() => false);
+        const id = creada ? new URL(pagina.url()).pathname.split("/").filter(Boolean).pop() : null;
+        anotar(
+          "crear",
+          creada,
+          creada ? `imagen ${id} subida con el código de este preview` : "no se guardó",
+        );
+        await pagina.screenshot({ path: path.join(salida, "archivo-viejo-crear.png") });
+      } else {
+        const [doc] = await buscar();
+        if (!doc)
+          fallar(`No hay ninguna imagen «${MARCA}…»: créala antes con «archivo-viejo crear».`);
+        // «(sin columna)»: el código de este preview no conoce el campo.
+        const clave = "_objectKey" in doc ? doc._objectKey || "(vacía)" : "(sin columna)";
+        anotar("encontrada", true, `imagen ${doc.id} · ${doc.filename} · _objectKey: ${clave}`);
+        const antes = await servido(doc.url);
+        anotar("se sirve", antes === 200, `HTTP ${antes}`);
+
+        const altNuevo = `${MARCA}, alt cambiado ${Date.now()}`;
+        await pagina.goto(`${base}/admin/collections/media/${doc.id}`, {
+          waitUntil: "networkidle",
+        });
+        await pagina.locator("#field-alt").fill(altNuevo);
+        const guardado = pagina
+          .waitForResponse(
+            (r) => r.request().method() === "PATCH" && r.url().includes(`/api/media/${doc.id}`),
+            { timeout: 60_000 },
+          )
+          .then((r) => r.status())
+          .catch(() => 0);
+        await pagina.locator("#action-save").click();
+        const estadoGuardar = await guardado;
+        await pagina.waitForTimeout(1500);
+        await pagina.screenshot({ path: path.join(salida, "archivo-viejo-editada.png") });
+        const [tras] = await buscar();
+        anotar(
+          "editar el alt",
+          estadoGuardar === 200 && tras?.alt === altNuevo && tras?.url === doc.url,
+          `guardar HTTP ${estadoGuardar}; alt guardado: ${tras?.alt === altNuevo}; misma URL: ${tras?.url === doc.url}`,
+        );
+        const despues = await servido(doc.url);
+        anotar("se sigue sirviendo tras editar", despues === 200, `HTTP ${despues}`);
+
+        const borrada = await pagina.evaluate(async (i) => {
+          const r = await fetch(`/api/media/${i}`, { method: "DELETE", credentials: "include" });
+          return r.status;
+        }, doc.id);
+        const quedan = (await buscar()).filter((x) => x.id === doc.id).length;
+        anotar(
+          "borrar",
+          borrada === 200 && quedan === 0,
+          `HTTP ${borrada}; sigue en la lista: ${quedan > 0}`,
+        );
+        // El CDN del Blob puede tardar hasta 60 s en dejar de servir un fichero borrado (§10.32).
+        await pagina.waitForTimeout(70_000);
+        const final = await servido(doc.url);
+        anotar(
+          "el fichero deja de servirse",
+          final === 404,
+          `HTTP ${final} a los 70 s del borrado${final === 404 ? "" : " (el fichero sigue en el Blob)"}`,
+        );
+      }
+      hallazgos.push({ pantalla: "consola", ancho: ancho.nombre, errores });
+      hallazgos.push({ pantalla: "peticiones-fallidas", ancho: ancho.nombre, fallidas });
       await contexto.close();
       continue;
     }

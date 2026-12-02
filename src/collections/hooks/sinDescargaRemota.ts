@@ -21,9 +21,17 @@ import { APIError, type CollectionBeforeOperationHook } from "payload";
  * fichero— siguen funcionando, y todo lo demás se rechaza.
  *
  * DEPENDE DE UN COMPORTAMIENTO INTERNO DE PAYLOAD: que `beforeOperation` corra
- * ANTES de `generateFileData` (create, update y updateByID en 3.89) y que la
- * url se lea de `data.url`. Revisar en cada actualización: docs/design-tokens.md,
- * tabla de defectos de Payload.
+ * ANTES de `generateFileData` (create, update y updateByID) y de dónde se lea
+ * la url. Revisar en cada actualización: docs/design-tokens.md, tabla de
+ * defectos de Payload.
+ *
+ * CAMBIÓ EN PAYLOAD 3.90 (leído en 3.90.2, `collections/operations/create.js` y
+ * `uploads/sanitizeUploadData.js`): al CREAR, Payload aparta `filename` y `url`
+ * en una variable suya y los QUITA de `args.data` ANTES de llamar a este gancho,
+ * y después descarga igual. Mirando solo `args.data` el gancho no veía nada y
+ * la vía quedaba abierta sin ningún error. Por eso se mira también `req.data`,
+ * que conserva lo que mandó el cliente. Al actualizar, 3.90 ya no usa la url
+ * del cliente (usa la del documento guardado).
  */
 
 /** Host público del almacén de Blob, deducido del token como hace el plugin. */
@@ -60,8 +68,13 @@ export const sinDescargaRemota: CollectionBeforeOperationHook = ({ args, operati
   // trae a un temporal con su propio manejador, no por una url del cliente.
   if (req.file?.tempFilePath) return args;
 
-  const url = (args as { data?: { url?: unknown } }).data?.url;
-  if (urlDeSubidaPermitida(url, hostDeBlob(process.env.BLOB_READ_WRITE_TOKEN))) return args;
+  // Las dos: lo que queda en los datos de la operación y lo que mandó el cliente (ver arriba).
+  const hostPropio = hostDeBlob(process.env.BLOB_READ_WRITE_TOKEN);
+  const urls = [
+    (args as { data?: { url?: unknown } }).data?.url,
+    (req as { data?: { url?: unknown } }).data?.url,
+  ];
+  if (urls.every((url) => urlDeSubidaPermitida(url, hostPropio))) return args;
 
   /*
    * 400: es un dato de entrada no admitido. El mensaje no repite la url: no se

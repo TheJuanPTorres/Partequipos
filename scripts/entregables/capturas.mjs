@@ -133,10 +133,16 @@ try {
 
   // 01 · lista de Modelos
   await p.goto(`${base}/admin/collections/modelos-repuesto`, { waitUntil: "networkidle" });
-  await capturar(p, "repuestos-modelo-01-lista", [
-    { loc: p.locator("nav a", { hasText: "Modelos" }).first(), n: 1 },
-    { loc: p.getByRole("link", { name: /Crear nuevo/i }).first(), n: 2 },
-  ]);
+  // Los recuadros son opcionales: si el menú está plegado o el texto cambia, no se rompe la captura.
+  const visibles = [];
+  for (const [loc, n] of [
+    [p.locator('a[href$="/admin/collections/modelos-repuesto"]').first(), 1],
+    [p.locator('a[href$="/admin/collections/modelos-repuesto/create"]').first(), 2],
+  ]) {
+    if (await loc.isVisible().catch(() => false)) visibles.push({ loc, n });
+    else decir(`· sin recuadro ${n}: elemento no visible`);
+  }
+  await capturar(p, "repuestos-modelo-01-lista", visibles);
 
   // 02 · formulario vacío
   await p.goto(`${base}/admin/collections/modelos-repuesto/create`, { waitUntil: "networkidle" });

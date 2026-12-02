@@ -67,6 +67,17 @@ abrir la página, sin haberse desplazado):
 | Contáctanos                   | 360 y 390 px                     | El botón tapa el final del enlace a la política de tratamiento de datos, junto a la casilla de autorización | Baja: al desplazar la página el enlace queda libre |
 | Listado de excavadoras usadas | 1366 y 1440 px con zoom al 125 % | El botón tapa la esquina del título de la primera tarjeta                                                   | Baja: al desplazar queda libre                     |
 
+**Los dos están corregidos y comprobados** (#653, publicado el 2026-12-02 en `6ece51e6`). El botón
+sube lo justo cuando cae sobre la casilla de autorización o sobre la primera tarjeta del listado; no
+cambia de sitio ni de tamaño. Vuelto a medir en la vista previa del cambio: los 4 casos y una
+muestra de otras páginas a 360, 390 y 1440 px y con zoom al 125 %, 20 medidas sin fallos. La
+primera versión del arreglo hacía que el botón, al subir, cayera sobre el control «Ver en rejilla»;
+lo detectó esta misma medición y se corrigió antes de publicar.
+
+Al medir la muestra apareció un caso nuevo, en una página que no estaba entre las 14: en «Trabaja
+con nosotros», a 390 px, el botón tapa dos enlaces de ciudad de la lista de vacantes al abrir la
+página. Ya ocurría antes del cambio (medido también sin él). Está en los defectos abiertos.
+
 Ningún caso de página más ancha que la ventana, de texto cortado ni de textos que se pisan.
 
 Límites de esta medición:

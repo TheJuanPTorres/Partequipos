@@ -183,7 +183,7 @@ capítulo 4.
 
 ## 2.8 Migración de contenido
 
-**Recuento parcial.** Hay dos cifras medidas y falta el cruce entre ellas.
+**Cruce de direcciones hecho en la vista previa; recuento por colección, pendiente.**
 
 **Antes: el sitio actual del cliente.** Su rastreo completo (`docs/url-map.csv`): 650 direcciones,
 todas con respuesta 200.
@@ -228,7 +228,30 @@ clasificar.
 - Varias direcciones del sitio actual pasan a ser redirecciones, no páginas.
 - La base de la vista previa no es idéntica a la del sitio publicado.
 
-**No probado todavía:** el cruce dirección a dirección, es decir, que cada una de las 650
-direcciones del sitio actual tiene en el nuevo su página o su redirección; y el recuento por
-colección (artículos, modelos, fichas) frente a los inventarios de cada importación. Es lo que
-dirá si falta contenido.
+**El cruce dirección a dirección** (2026-12-02, vista previa de `60cd164e`, el mismo código que
+`a09105f1` de `main`; `scripts/qa/cruce-migracion.ts`, solo lectura). Se pidió al sitio nuevo cada
+una de las 650 direcciones del sitio actual, sin seguir redirecciones:
+
+| Sección     | Direcciones | Página (200) | Redirección en el código | Redirección en la base, con destino 200 | Sin página ni redirección |
+| ----------- | ----------- | ------------ | ------------------------ | --------------------------------------- | ------------------------- |
+| Repuestos   | 435         | 358          | 0                        | 77                                      | 0                         |
+| Maquinaria  | 122         | 95           | 1                        | 24                                      | 2                         |
+| Blog        | 53          | 53           | 0                        | 0                                       | 0                         |
+| Corporativo | 34          | 10           | 0                        | 22                                      | 2                         |
+| Otras       | 6           | 6            | 0                        | 0                                       | 0                         |
+| **Total**   | **650**     | **522**      | **1**                    | **123**                                 | **4**                     |
+
+- **646 de 650** tienen su página o su redirección en la vista previa.
+- **Las 4 restantes**, pedidas después al sitio publicado: 3 responden 301 allí (`/elementor-48399/`,
+  `/excavadoras/` y la categoría «compactadores» de usada; sus redirecciones se crearon en el panel
+  del sitio publicado y no están en la base de la vista previa) y 1 responde 404:
+  `/maquinaria-pesada/test/`, una página de prueba del sitio actual que no se migra.
+- **Límite del método.** En una vista previa las redirecciones guardadas en la base no se aplican
+  (la protección del despliegue impide cargarlas). De las 123 se comprobó que la redirección existe
+  en la base y que su destino responde 200; que se aplican solo se ve en el dominio publicado, y
+  allí **no se han recorrido** las 123. Ningún destino dio error.
+- La base de la vista previa no es idéntica a la del sitio publicado: el cruce se repite sobre el
+  dominio publicado con la versión congelada.
+
+**No probado todavía:** el recuento por colección (artículos, modelos, fichas) frente a los
+inventarios de cada importación, y la comparación del contenido de cada página con su original.

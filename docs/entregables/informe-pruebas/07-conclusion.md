@@ -21,7 +21,10 @@
 - Su rendimiento: no se ha medido sobre esta versión.
 - Que funciona en Safari y en Firefox.
 - Que los avisos por correo llegan.
-- Que el contenido migrado está completo: falta el recuento.
+- Que el contenido migrado está completo: 646 de las 650 direcciones del sitio actual tienen página
+  o redirección en la vista previa (3 de las otras 4 redirigen en el sitio publicado y 1 es una
+  página de prueba), pero falta el recuento por colección y repetir el cruce en el dominio
+  publicado.
 - El resultado de 13 de los 35 puntos del QA externo, sin su informe original.
 
 ## 7.3 Recomendación

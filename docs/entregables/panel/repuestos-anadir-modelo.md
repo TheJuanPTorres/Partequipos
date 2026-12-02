@@ -16,17 +16,17 @@ Cuando un cliente busca repuestos para su máquina, entra por la marca, elige el
 
 ## Pasos
 
-1. En el menú de la izquierda, abre el grupo **Repuestos** y pulsa **Modelos**. Verás la lista de todos los modelos.
+1. En el menú de la izquierda, abre el grupo **Repuestos** y pulsa **Modelos**. Verás la lista de todos los modelos. Si no ves el menú, pulsa el botón de las tres rayas, arriba a la izquierda.
 
    ![Menú Repuestos y lista de Modelos](capturas/repuestos-modelo-01-lista.png)
 
-2. Pulsa el botón **Crear nuevo**, arriba a la derecha. Se abre el formulario vacío.
+2. Pulsa el botón **Crear**, junto al título «Modelos». Se abre el formulario vacío.
 
    ![Formulario vacío de un modelo nuevo](capturas/repuestos-modelo-02-formulario.png)
 
-3. Escribe el **Nombre**: como quieres que salga en la página, por ejemplo «Excavadora Caterpillar 320D». El campo **Slug** (la dirección web) se rellena solo a partir del nombre.
+3. Escribe el **Nombre**: como quieres que salga en la página, por ejemplo «Excavadora Caterpillar 320D». El campo **Dirección web** (a la derecha) se rellena solo al guardar, a partir del nombre. No hace falta escribirlo.
 
-4. Elige la **Marca** en el desplegable. Después elige el **Tipo de equipo**: solo aparecen los tipos de esa marca. Si cambias la marca, vuelve a elegir el tipo.
+4. Elige la **Marca** en el desplegable. Espera un momento y elige el **Tipo de equipo**: solo aparecen los tipos de esa marca. Si cambias la marca, vuelve a elegir el tipo.
 
 5. Si lo tienes, escribe el **Código** («320D») y, solo si el tipo tiene series, la **Serie**.
 
@@ -36,7 +36,7 @@ Cuando un cliente busca repuestos para su máquina, entra por la marca, elige el
 
    ![Formulario completo antes de guardar](capturas/repuestos-modelo-03-completo.png)
 
-8. Pulsa **Guardar**, arriba a la derecha. Aparece el aviso verde «Actualizado correctamente» y el modelo ya está en la lista.
+8. Pulsa **Guardar**, arriba a la derecha. El título pasa a mostrar el modelo guardado y aparece el enlace **Ver en el sitio**. El modelo ya está en la lista.
 
 ## Resultado esperado y cómo comprobarlo en la web
 
@@ -51,12 +51,12 @@ Cuando un cliente busca repuestos para su máquina, entra por la marca, elige el
 
 ## Errores frecuentes
 
-| Qué ves                                 | Por qué pasa                                                                      | Qué hacer                                                                   |
-| --------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| No puedes elegir el **Tipo de equipo**  | Aún no has elegido la marca, o la marca no tiene ese tipo                         | Elige primero la marca; si el tipo no existe, créalo en **Tipos de equipo** |
-| «El siguiente campo es inválido: Marca» | El tipo elegido es de otra marca                                                  | Vuelve a elegir marca y tipo, en ese orden                                  |
-| Guardas y la web no cambia              | La página tarda unos segundos, o el modelo tiene **Mostrar en la web** desmarcado | Espera, recarga con Ctrl + F5 y revisa la casilla                           |
-| Aviso amarillo «sin fotos»              | El modelo se guardó sin ninguna foto                                              | Sube al menos una en **Fotos**                                              |
+| Qué ves                                                                                  | Por qué pasa                                                                      | Qué hacer                                                                   |
+| ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| No puedes elegir el **Tipo de equipo**                                                   | Aún no has elegido la marca, o la marca no tiene ese tipo                         | Elige primero la marca; si el tipo no existe, créalo en **Tipos de equipo** |
+| «El tipo … es de otra marca. Elige un tipo de la marca seleccionada, o cambia la marca.» | El tipo elegido es de otra marca                                                  | Vuelve a elegir marca y tipo, en ese orden                                  |
+| Guardas y la web no cambia                                                               | La página tarda unos segundos, o el modelo tiene **Mostrar en la web** desmarcado | Espera, recarga con Ctrl + F5 y revisa la casilla                           |
+| Aviso amarillo «sin fotos»                                                               | El modelo se guardó sin ninguna foto                                              | Sube al menos una en **Fotos**                                              |
 
 ## Para saber más
 

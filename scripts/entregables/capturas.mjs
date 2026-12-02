@@ -140,11 +140,12 @@ try {
 
   // 01 · lista de Modelos
   await p.goto(`${base}/admin/collections/modelos-repuesto`, { waitUntil: "networkidle" });
-  // Los recuadros son opcionales: si el menú está plegado o el texto cambia, no se rompe la captura.
+  // 1 = el título de la lista, 2 = el botón «Crear», 3 = el buscador. Si alguno no está visible, se dice.
   const visibles = [];
   for (const [loc, n] of [
-    [p.locator('a[href$="/admin/collections/modelos-repuesto"]').first(), 1],
-    [p.locator('a[href$="/admin/collections/modelos-repuesto/create"]').first(), 2],
+    [p.locator("h1").first(), 1],
+    [p.getByRole("link", { name: /^Crear$/ }).first(), 2],
+    [p.locator('input[type="text"]').first(), 3],
   ]) {
     if (await loc.isVisible().catch(() => false)) visibles.push({ loc, n });
     else decir(`· sin recuadro ${n}: elemento no visible`);
@@ -258,7 +259,10 @@ try {
   await instalarDerivacion(movil, origin, bypass);
   const m = await movil.newPage();
   await m.goto(url, { waitUntil: "networkidle" });
-  await capturar(m, "repuestos-modelo-05-web-movil");
+  // Solo la parte de arriba: más abajo salen tarjetas con imágenes de prueba del preview.
+  await capturar(m, "repuestos-modelo-05-web-movil", [], {
+    clip: { x: 0, y: 0, width: 390, height: 620 },
+  });
   await movil.close();
   const idFila = (p.url().match(/modelos-repuesto\/(\d+)/) ?? [])[1] ?? "desconocido";
   decir(

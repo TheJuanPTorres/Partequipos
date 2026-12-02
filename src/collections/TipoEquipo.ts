@@ -9,6 +9,7 @@ import { borradoAdmin, escrituraContenido, lecturaContenido } from "../lib/segur
 import { revalidarMegamenu } from "./hooks/megamenuHooks";
 import { validarSerieDeEntrada, validarSeries } from "../lib/repuestos/series";
 import { slugPadreDelTipo, slugPadreDeLosHijos } from "./hooks/tipoPadre";
+import { etiquetaDelTipo } from "./hooks/etiquetaTipo";
 import { conPestanas } from "../lib/fields/pestanasFicha";
 
 const menu = revalidarMegamenu("tipos-equipo");
@@ -24,7 +25,8 @@ export const TipoEquipo: CollectionConfig = {
     plural: "Tipos de equipo",
   },
   admin: {
-    useAsTitle: "nombre",
+    // «Nombre · Marca»: hay un tipo con el mismo nombre por marca (ver `etiquetaTipo.ts`).
+    useAsTitle: "etiqueta",
     group: "Repuestos",
   },
   access: {
@@ -39,7 +41,7 @@ export const TipoEquipo: CollectionConfig = {
   // ISR: revalida el tipo, la página de su marca y las fichas de sus modelos.
   hooks: {
     beforeOperation: [joinsSoloEnElPanel],
-    beforeValidate: [slugPadreDelTipo],
+    beforeValidate: [slugPadreDelTipo, etiquetaDelTipo],
     afterChange: [slugPadreDeLosHijos, revalidarTipo, menu.afterChange],
     afterDelete: [revalidarTipoBorrado, menu.afterDelete],
   },
@@ -50,6 +52,13 @@ export const TipoEquipo: CollectionConfig = {
         type: "text",
         required: true,
         label: "Nombre",
+      },
+      {
+        name: "etiqueta",
+        type: "text",
+        label: "Etiqueta en el panel",
+        // La pone el servidor («Nombre · Marca»): es lo que ve el editor en los selectores y listas.
+        admin: { hidden: true, readOnly: true },
       },
       // slug sin unicidad global; la unicidad la da el índice compuesto de arriba.
       slugField(),

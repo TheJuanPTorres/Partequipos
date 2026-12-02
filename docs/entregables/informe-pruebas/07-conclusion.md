@@ -20,7 +20,7 @@
 - Que funciona en Safari y en Firefox.
 - Que los avisos por correo llegan.
 - Que el contenido migrado está completo: falta el recuento.
-- El resultado de 18 de los 35 puntos del QA externo, sin su informe original.
+- El resultado de 13 de los 35 puntos del QA externo, sin su informe original.
 
 ## 7.3 Recomendación
 

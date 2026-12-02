@@ -170,6 +170,52 @@ capítulo 4.
 
 ## 2.8 Migración de contenido
 
-**No probado en esta campaña.** El informe final llevará el recuento antes (las 648 direcciones
-medidas en el sitio actual del cliente y sus inventarios) y después (por colección y por tipo de
-dirección en el sitio nuevo), con cada diferencia explicada.
+**Recuento parcial.** Hay dos cifras medidas y falta el cruce entre ellas.
+
+**Antes: el sitio actual del cliente.** Su rastreo completo (`docs/url-map.csv`): 650 direcciones,
+todas con respuesta 200.
+
+| Sección     | Direcciones |
+| ----------- | ----------- |
+| Repuestos   | 435         |
+| Maquinaria  | 122         |
+| Blog        | 53          |
+| Corporativo | 34          |
+| Otras       | 6           |
+| **Total**   | **650**     |
+
+Por tipo de página: 433 modelos, 108 institucionales, 51 tipos, 32 categorías, 20 marcas y 6 sin
+clasificar.
+
+**Después: el sitio nuevo.** Las direcciones del sitemap de la vista previa de `c61c573b`, el
+2026-12-02: 759.
+
+| Sección                                                            | Direcciones |
+| ------------------------------------------------------------------ | ----------- |
+| Repuestos: modelos                                                 | 350         |
+| Repuestos: tipos                                                   | 32          |
+| Repuestos: marcas                                                  | 13          |
+| Repuestos: categorías técnicas                                     | 12          |
+| Repuestos: índices                                                 | 2           |
+| Maquinaria nueva                                                   | 132         |
+| Maquinaria usada                                                   | 145         |
+| Maquinaria: índice                                                 | 1           |
+| Lubricantes                                                        | 7           |
+| Portada, páginas institucionales y artículos del blog (en la raíz) | 62          |
+| Blog: índice                                                       | 1           |
+| Otras                                                              | 2           |
+| **Total**                                                          | **759**     |
+
+**Por qué las dos cifras no se comparan fila a fila:**
+
+- El sitio nuevo tiene páginas que el actual no tenía: una por cada unidad usada, y las páginas
+  generales de tipo de maquinaria nueva.
+- El sitemap deja fuera a propósito lo que no debe indexarse (categorías y marcas sin unidades,
+  listados filtrados, la búsqueda).
+- Varias direcciones del sitio actual pasan a ser redirecciones, no páginas.
+- La base de la vista previa no es idéntica a la del sitio publicado.
+
+**No probado todavía:** el cruce dirección a dirección, es decir, que cada una de las 650
+direcciones del sitio actual tiene en el nuevo su página o su redirección; y el recuento por
+colección (artículos, modelos, fichas) frente a los inventarios de cada importación. Es lo que
+dirá si falta contenido.

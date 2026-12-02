@@ -38,13 +38,42 @@ Medido el 2026-12-02 en la vista previa de `c61c573b`, con el formulario de cont
 
 ## 2.3 Pantallas (responsive)
 
-**No probado sobre esta versión.** El proyecto tiene una comprobación de desbordes que abre cada
-plantilla a 360, 390, 430, 768, 820, 1024, 1180, 1280, 1366, 1440, 1920, 2560 y 3840 px y con
-zoom del 80 al 200 %, y busca texto cortado, elementos que se solapan y contenido tapado. No se ha
-ejecutado en esta campaña. Para el informe final se ejecuta por tandas y se añade la tabla de
-plantilla por ancho.
+Medido el 2026-12-02 en la vista previa de `c61c573b`, con la comprobación de desbordes del
+proyecto. Abre cada página ya pintada en Chrome, a cada ancho y zoom, y busca cuatro cosas: que la
+página no sea más ancha que la ventana, texto o botones cortados, enlaces o botones tapados por el
+botón flotante de WhatsApp, y textos que se pisan.
 
-Lo único medido hoy: el menú móvil a 390 px (W03, pasa).
+**Resultado: 294 medidas, 290 sin fallos y 4 con fallo, que son 2 problemas distintos.**
+
+| Vistas                                   | Páginas | Medidas | Con fallo |
+| ---------------------------------------- | ------- | ------- | --------- |
+| 360, 390 y 430 px                        | 14      | 42      | 2         |
+| 768, 820, 1024 y 1180 px                 | 14      | 56      | 0         |
+| 1280, 1366 y 1440 px                     | 14      | 42      | 0         |
+| 1920, 2560 y 3840 px                     | 14      | 42      | 0         |
+| 1366 px con zoom al 80, 125, 150 y 200 % | 14      | 56      | 1         |
+| 1440 px con zoom al 80, 125, 150 y 200 % | 14      | 56      | 1         |
+| **Total**                                |         | **294** | **4**     |
+
+Las 14 páginas son una por plantilla principal: portada, Nosotros, Contáctanos, el índice de tipos
+de maquinaria nueva y una ficha, el índice de usada, un listado y una ficha, el índice de
+repuestos y una marca, lubricantes y su marca, Servicio técnico y el blog.
+
+Los dos problemas, los dos del mismo tipo (algo queda debajo del botón flotante de WhatsApp al
+abrir la página, sin haberse desplazado):
+
+| Página                        | Dónde                            | Qué pasa                                                                                                    | Gravedad                                           |
+| ----------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Contáctanos                   | 360 y 390 px                     | El botón tapa el final del enlace a la política de tratamiento de datos, junto a la casilla de autorización | Baja: al desplazar la página el enlace queda libre |
+| Listado de excavadoras usadas | 1366 y 1440 px con zoom al 125 % | El botón tapa la esquina del título de la primera tarjeta                                                   | Baja: al desplazar queda libre                     |
+
+Ningún caso de página más ancha que la ventana, de texto cortado ni de textos que se pisan.
+
+Límites de esta medición:
+
+- Son 14 páginas, una por plantilla: no prueba las demás páginas de cada plantilla.
+- Los anchos y el zoom se simulan en Chrome de escritorio; no hay dispositivos reales.
+- El panel de administración no entra en esta comprobación.
 
 ## 2.4 Accesibilidad
 

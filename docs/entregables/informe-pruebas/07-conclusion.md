@@ -8,12 +8,13 @@
 - Los 23 flujos de la suite de aceptación que se pudieron ejecutar pasan en la vista previa.
 - El sitio publicado responde bien tras la actualización de seguridad del 2026-12-02, con sus
   cabeceras de seguridad y la API cerrada.
+- En 294 medidas de pantalla (14 páginas, de 360 a 3840 px y con zoom del 80 al 200 %) hay 4 con
+  fallo, de 2 problemas leves con el botón flotante de WhatsApp.
 - Los defectos graves de esta campaña se encontraron en la vista previa y se corrigieron antes de
   llegar al sitio publicado.
 
 ## 7.2 Qué no se puede afirmar todavía
 
-- Que el sitio se ve bien en todos los anchos de pantalla: no se ha medido sobre esta versión.
 - Que cumple WCAG 2.1 AA: falta la evaluación completa.
 - Su rendimiento: no se ha medido sobre esta versión.
 - Que funciona en Safari y en Firefox.

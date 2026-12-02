@@ -25,6 +25,8 @@ había; los tres tienen ahora su prueba.
 | --- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | 1   | Media    | Avisos de seguridad de dependencias que cierra la siguiente actualización de Next.js y Payload (detalle en la nota de auditoría, fuera de este repositorio) | Hacer esa actualización. Pendiente de decisión                             |
 | 2   | Baja     | Las imágenes WebP subidas antes del 2026-12-02 pueden tener en su registro un peso distinto del fichero que se sirve                                        | Un script que lo corrija, si se quiere. No afecta a lo que ve el visitante |
+| 3   | Baja     | En Contáctanos, a 360 y 390 px, el botón flotante de WhatsApp tapa el final del enlace a la política de tratamiento de datos al abrir la página             | Dejarle sitio al botón en esa página                                       |
+| 4   | Baja     | En el listado de excavadoras usadas, a 1366 y 1440 px con zoom al 125 %, el botón flotante tapa la esquina del título de la primera tarjeta                 | Dejarle sitio al botón en los listados                                     |
 
 ## 4.3 Riesgos residuales
 

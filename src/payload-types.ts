@@ -307,6 +307,7 @@ export interface User {
   resetPasswordExpiration?: string | null;
   salt?: string | null;
   hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
   loginAttempts?: number | null;
   lockUntil?: string | null;
   sessions?:
@@ -624,6 +625,7 @@ export interface Media {
    */
   alt: string;
   actualizadoPor?: (number | null) | User;
+  _objectKey?: string | null;
   createdAt: string;
   url?: string | null;
   thumbnailURL?: string | null;
@@ -772,6 +774,7 @@ export interface Documento {
    */
   paginas?: (number | Media)[] | null;
   actualizadoPor?: (number | null) | User;
+  _objectKey?: string | null;
   createdAt: string;
   url?: string | null;
   thumbnailURL?: string | null;
@@ -1382,6 +1385,7 @@ export interface Video {
    */
   decorativo?: boolean | null;
   actualizadoPor?: (number | null) | User;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -2186,6 +2190,7 @@ export interface Animacion {
   ancho?: number | null;
   alto?: number | null;
   actualizadoPor?: (number | null) | User;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -2568,6 +2573,7 @@ export interface Fuente {
    */
   formato?: ('woff2' | 'woff' | 'truetype') | null;
   actualizadoPor?: (number | null) | User;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -4302,6 +4308,7 @@ export interface MediaSelect<T extends boolean = true> {
   updatedAt?: T;
   alt?: T;
   actualizadoPor?: T;
+  _objectKey?: T;
   createdAt?: T;
   url?: T;
   thumbnailURL?: T;
@@ -4322,6 +4329,7 @@ export interface DocumentosSelect<T extends boolean = true> {
   titulo?: T;
   paginas?: T;
   actualizadoPor?: T;
+  _objectKey?: T;
   createdAt?: T;
   url?: T;
   thumbnailURL?: T;
@@ -4340,6 +4348,7 @@ export interface VideosSelect<T extends boolean = true> {
   poster?: T;
   decorativo?: T;
   actualizadoPor?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -4359,6 +4368,7 @@ export interface AnimacionesSelect<T extends boolean = true> {
   ancho?: T;
   alto?: T;
   actualizadoPor?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -4377,6 +4387,7 @@ export interface FuentesSelect<T extends boolean = true> {
   nombre?: T;
   formato?: T;
   actualizadoPor?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -4418,6 +4429,7 @@ export interface UsersSelect<T extends boolean = true> {
   resetPasswordExpiration?: T;
   salt?: T;
   hash?: T;
+  resetPasswordRequestedAt?: T;
   loginAttempts?: T;
   lockUntil?: T;
   sessions?:
@@ -5535,7 +5547,10 @@ export interface TaskSchedulePublish {
           value: number | Articulo;
         } | null);
     global?: string | null;
-    user?: (number | null) | User;
+    user?: {
+      relationTo: 'users';
+      value: number | User;
+    } | null;
   };
   output?: unknown;
 }

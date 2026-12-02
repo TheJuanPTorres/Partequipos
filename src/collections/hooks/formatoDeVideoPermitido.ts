@@ -69,7 +69,7 @@ export const formatoDeVideoPermitido: CollectionBeforeOperationHook = async ({
   if (!file || !muestra) return args;
 
   const rechazar = async (mensaje: string): Promise<never> => {
-    if (llegoPorSubidaDirecta(file)) await borrarHuerfanoRechazado(file.name);
+    if (llegoPorSubidaDirecta(file)) await borrarHuerfanoRechazado(file.name, file);
     throw new APIError(mensaje, 400);
   };
 

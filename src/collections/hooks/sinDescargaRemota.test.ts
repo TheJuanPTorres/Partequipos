@@ -6,11 +6,11 @@ import { hostDeBlob, sinDescargaRemota, urlDeSubidaPermitida } from "./sinDescar
 const PROPIO = "abc123store.public.blob.vercel-storage.com";
 type Argumentos = Parameters<typeof sinDescargaRemota>[0];
 
-function llamar(data: object, operation = "create", file?: Buffer) {
+function llamar(data: object, operation = "create", file?: Buffer, enviado?: object) {
   return sinDescargaRemota({
     args: { data },
     operation,
-    req: { file: file ? { data: file, name: "x.png" } : undefined },
+    req: { data: enviado, file: file ? { data: file, name: "x.png" } : undefined },
   } as unknown as Argumentos);
 }
 
@@ -68,6 +68,26 @@ describe("el gancho", () => {
     assert.throws(
       () => llamar({ filename: "x.png", url: "https://evil.example/x.png" }),
       /dirección externa/,
+    );
+  });
+
+  it("Payload 3.90 quita la url de los datos antes del gancho: se lee de lo que mandó el cliente", () => {
+    // Así llega un `create` por la API en 3.90: `args.data` ya sin `filename` ni `url`.
+    assert.throws(
+      () =>
+        llamar({ alt: "x" }, "create", undefined, {
+          alt: "x",
+          filename: "x.png",
+          url: "https://evil.example/x.png",
+        }),
+      /dirección externa/,
+    );
+    // Y el caso legítimo (duplicar el propio fichero) sigue pasando.
+    assert.doesNotThrow(() =>
+      llamar({ alt: "x" }, "create", undefined, {
+        filename: "foto.png",
+        url: `https://${PROPIO}/foto.png`,
+      }),
     );
   });
 

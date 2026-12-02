@@ -10,7 +10,9 @@ import {
   RUTA_SUBIDA_DIRECTA,
   endurecerSubidaDirecta,
   rutaSubidaDirecta,
+  type UtilidadesDeRecibo,
 } from "./rutaSubidaDirecta";
+import { rutaEnElAlmacen } from "./huerfanoRechazado";
 
 /**
  * GUARDARRAÍL (decisión de dirección del 2026-10-05, CLAUDE.md §10.39): la
@@ -98,16 +100,45 @@ describe("subida directa: nuestro plugin las sustituye", () => {
   });
 });
 
-describe("subida directa: el permiso que firma la ruta endurecida", () => {
-  const cuerpo = (pathname: string, coleccion: string) => ({
-    type: "blob.generate-client-token",
-    payload: { pathname, clientPayload: coleccion, multipart: false },
+/*
+ * PAYLOAD 3.90: la subida directa exige un RECIBO firmado. Antes de esta batería la ruta propia no
+ * lo emitía y el panel no podía subir nada, sin que ninguna prueba lo viera. Las utilidades de
+ * Payload (que necesitan base y secreto) se sustituyen por dobles que registran sus llamadas.
+ */
+describe("subida directa: recibo y permiso de la ruta endurecida (Payload 3.90)", () => {
+  const RECIBO = "recibo-firmado-de-prueba";
+  const CARPETA = "0b6f6f0e-1111-4222-8333-444455556666";
+  type Llamadas = { emitir: unknown[]; verificar: unknown[] };
+
+  const utilidades = (llamadas: Llamadas, reciboValido = true): UtilidadesDeRecibo => ({
+    comprobarAcceso: async () => {},
+    comprobarTipo: () => {},
+    emitir: (async (args: { filename: string }) => {
+      llamadas.emitir.push(args);
+      return {
+        _objectKey: CARPETA,
+        clientUploadContext: { _objectKey: CARPETA, prefix: "", signedReceipt: RECIBO },
+        fileKey: `${CARPETA}/${args.filename}`,
+        sanitizedDocPrefix: "",
+        sanitizedFilename: args.filename,
+      };
+    }) as unknown as UtilidadesDeRecibo["emitir"],
+    verificar: ((args: { expectedFileKey: string; signedReceipt: string }) => {
+      llamadas.verificar.push(args);
+      if (!reciboValido || args.signedReceipt !== RECIBO) throw new Error("recibo no válido");
+      return { context: {}, filename: args.expectedFileKey };
+    }) as unknown as UtilidadesDeRecibo["verificar"],
   });
-  const peticion = (cuerpoJson: unknown, user: unknown, puedeCrear: boolean) =>
+
+  const peticion = (
+    cuerpoJson: unknown,
+    { user = { id: 1 } as unknown, puedeCrear = true, emitir = false } = {},
+  ) =>
     ({
       user,
       t: ((k: string) => k) as unknown,
       json: async () => cuerpoJson,
+      searchParams: new URLSearchParams(emitir ? "issue-client-upload=1" : ""),
       url: "https://ejemplo.vercel.app/api/vercel-blob-client-upload-route/",
       headers: new Headers({ host: "ejemplo.vercel.app" }),
       payload: {
@@ -118,34 +149,155 @@ describe("subida directa: el permiso que firma la ruta endurecida", () => {
         logger: { error: () => {} },
       },
     }) as unknown as PayloadRequest;
-  const manejador = rutaSubidaDirecta(TOKEN) as NonNullable<Endpoint["handler"]>;
-  const estado = async (req: PayloadRequest) => {
+
+  const pedirRecibo = (filename: string, coleccion: string, mimeType: string, extra = {}) => ({
+    collectionSlug: coleccion,
+    filename,
+    mimeType,
+    ...extra,
+  });
+  const pedirPermiso = (pathname: string, carga: unknown) => ({
+    type: "blob.generate-client-token",
+    payload: {
+      pathname,
+      clientPayload: typeof carga === "string" ? carga : JSON.stringify(carga),
+      multipart: false,
+    },
+  });
+
+  const estado = async (manejador: NonNullable<Endpoint["handler"]>, req: PayloadRequest) => {
     try {
-      const r = await manejador(req);
-      return r.status;
+      return (await manejador(req)).status;
     } catch (e) {
       return (e as { status?: number }).status ?? 500;
     }
   };
+  const con = (llamadas: Llamadas, reciboValido = true) =>
+    rutaSubidaDirecta(TOKEN, utilidades(llamadas, reciboValido)) as NonNullable<
+      Endpoint["handler"]
+    >;
+  const nuevas = (): Llamadas => ({ emitir: [], verificar: [] });
 
-  it("sin sesión: 403", async () => {
-    assert.equal(await estado(peticion(cuerpo("ficha.pdf", "documentos"), null, true)), 403);
+  it("sin sesión: 403, en los dos pasos", async () => {
+    const m = con(nuevas());
+    const recibo = pedirRecibo("ficha.pdf", "documentos", "application/pdf");
+    assert.equal(await estado(m, peticion(recibo, { user: null, emitir: true })), 403);
+    const permiso = pedirPermiso(`${CARPETA}/ficha.pdf`, {
+      collectionSlug: "documentos",
+      signedReceipt: RECIBO,
+    });
+    assert.equal(await estado(m, peticion(permiso, { user: null })), 403);
   });
 
-  it("con sesión pero SIN permiso de crear: 403", async () => {
-    assert.equal(await estado(peticion(cuerpo("ficha.pdf", "documentos"), { id: 1 }, false)), 403);
+  it("con sesión pero SIN permiso de crear: 403, y no se emite recibo", async () => {
+    const llamadas = nuevas();
+    const recibo = pedirRecibo("ficha.pdf", "documentos", "application/pdf");
+    assert.equal(
+      await estado(con(llamadas), peticion(recibo, { puedeCrear: false, emitir: true })),
+      403,
+    );
+    assert.equal(llamadas.emitir.length, 0);
   });
 
-  it("colección sin regla o nombre con carpeta: 400", async () => {
-    assert.equal(await estado(peticion(cuerpo("anim.json", "animaciones"), { id: 1 }, true)), 400);
-    assert.equal(await estado(peticion(cuerpo("a/b.pdf", "documentos"), { id: 1 }, true)), 400);
+  it("el recibo se niega a otra colección, a un nombre con carpeta, a otro tipo y a un prefijo", async () => {
+    const llamadas = nuevas();
+    const m = con(llamadas);
+    const casos = [
+      pedirRecibo("anim.json", "animaciones", "application/json"),
+      pedirRecibo("a/b.pdf", "documentos", "application/pdf"),
+      pedirRecibo("ficha.pdf", "documentos", "image/png"),
+      pedirRecibo("ficha.pdf", "documentos", "application/pdf", { docPrefix: "otra-carpeta" }),
+      { collectionSlug: "documentos" },
+    ];
+    for (const c of casos) assert.equal(await estado(m, peticion(c, { emitir: true })), 400);
+    assert.equal(llamadas.emitir.length, 0);
   });
 
-  it("con permiso, firma un permiso de subida (sin red)", async () => {
-    const r = await manejador(peticion(cuerpo("ficha.pdf", "documentos"), { id: 1 }, true));
+  it("EMITE el recibo: nombre, ruta en carpeta nueva y la firma (lo que el panel necesita)", async () => {
+    const llamadas = nuevas();
+    const r = await con(llamadas)(
+      peticion(pedirRecibo("foto.png", "media", "image/png"), { emitir: true }),
+    );
+    assert.equal(r.status, 200);
+    const json = (await r.json()) as {
+      clientUploadContext: { signedReceipt: string };
+      filename: string;
+      pathname: string;
+    };
+    assert.equal(json.clientUploadContext.signedReceipt, RECIBO);
+    assert.equal(json.filename, "foto.png");
+    assert.equal(json.pathname, `${CARPETA}/foto.png`);
+    // Sin prefijo del cliente y sin prefijos compuestos: la carpeta la decide el servidor.
+    const args = llamadas.emitir[0] as Record<string, unknown>;
+    assert.equal(args.collectionPrefix, "");
+    assert.equal(args.docPrefix, undefined);
+  });
+
+  it("firma el permiso SOLO con un recibo válido para esa ruta exacta", async () => {
+    const llamadas = nuevas();
+    const ruta = `${CARPETA}/ficha.pdf`;
+    const r = await con(llamadas)(
+      peticion(pedirPermiso(ruta, { collectionSlug: "documentos", signedReceipt: RECIBO })),
+    );
     assert.equal(r.status, 200);
     const json = (await r.json()) as { type: string; clientToken: string };
     assert.equal(json.type, "blob.generate-client-token");
     assert.match(json.clientToken, /^vercel_blob_client_/);
+    assert.equal((llamadas.verificar[0] as { expectedFileKey: string }).expectedFileKey, ruta);
+  });
+
+  it("sin recibo, con el formato antiguo o con un recibo que no vale: 400 (falla cuando debe)", async () => {
+    const ruta = `${CARPETA}/ficha.pdf`;
+    const m = con(nuevas());
+    // Así pedía el permiso nuestro manejador hasta Payload 3.89: la colección a secas.
+    assert.equal(await estado(m, peticion(pedirPermiso(ruta, "documentos"))), 400);
+    assert.equal(
+      await estado(m, peticion(pedirPermiso(ruta, { collectionSlug: "documentos" }))),
+      400,
+    );
+    assert.equal(
+      await estado(
+        con(nuevas(), false),
+        peticion(pedirPermiso(ruta, { collectionSlug: "documentos", signedReceipt: RECIBO })),
+      ),
+      400,
+    );
+  });
+
+  it("el permiso nunca deja sobrescribir ni añade sufijo, y lleva el tope de la colección", async () => {
+    const r = await con(nuevas())(
+      peticion(
+        pedirPermiso(`${CARPETA}/ficha.pdf`, {
+          collectionSlug: "documentos",
+          signedReceipt: RECIBO,
+        }),
+      ),
+    );
+    const { clientToken } = (await r.json()) as { clientToken: string };
+    // El permiso de Vercel lleva sus condiciones en claro, en base64, tras la firma.
+    const interior = Buffer.from(clientToken.split("_").pop() ?? "", "base64").toString("utf8");
+    const condiciones = JSON.parse(
+      Buffer.from(interior.slice(interior.indexOf(".") + 1), "base64").toString("utf8"),
+    ) as Record<string, unknown>;
+    assert.equal(condiciones.allowOverwrite, false);
+    assert.equal(condiciones.addRandomSuffix, false);
+    assert.equal(condiciones.maximumSizeInBytes, 30 * 1024 * 1024);
+    assert.deepEqual(condiciones.allowedContentTypes, ["application/pdf"]);
+  });
+});
+
+describe("subida directa: dónde está el fichero para borrarlo si se rechaza", () => {
+  it("con carpeta del recibo, dentro de ella; sin ella o con una rara, en la raíz", () => {
+    const carpeta = "0b6f6f0e-1111-4222-8333-444455556666";
+    assert.equal(
+      rutaEnElAlmacen("foto 1.png", { clientUploadContext: { _objectKey: carpeta } }),
+      `${carpeta}/foto%201.png`,
+    );
+    assert.equal(rutaEnElAlmacen("foto.png"), "foto.png");
+    assert.equal(rutaEnElAlmacen("foto.png", { clientUploadContext: {} }), "foto.png");
+    assert.equal(
+      rutaEnElAlmacen("foto.png", { clientUploadContext: { _objectKey: "../otro" } }),
+      "foto.png",
+    );
   });
 });

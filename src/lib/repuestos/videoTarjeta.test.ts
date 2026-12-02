@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
-  anchoPanel,
+  anchoVideo,
   avisosVideoTarjeta,
+  escalaPanel,
   flipDesde,
   masCentrada,
   posicionPanel,
@@ -50,16 +51,46 @@ describe("puedeReproducir", () => {
   });
 });
 
-describe("anchoPanel", () => {
-  it("clamp(360, 32vw, 480), con la escala desde 1600 y sin pasarse de la ventana", () => {
-    const de = (ventana: number, alto = 2000) => anchoPanel({ ventana, alto, arriba: 80, pie: 64 });
-    assert.equal(de(1440), 460);
-    assert.equal(de(1024), 360);
-    assert.equal(de(1920), 576);
-    assert.equal(de(3840), 1152);
-    assert.equal(de(360), 328);
-    // Zoom al 200 % de 1440 (720 × 450 px CSS): cabe en el alto bajo la cabecera.
-    assert.equal(anchoPanel({ ventana: 720, alto: 450, arriba: 70, pie: 64 }), 284);
+describe("anchoVideo", () => {
+  it("clamp(280, 24vw, 360), con la escala desde 1600 y sin pasarse de la ventana", () => {
+    assert.equal(anchoVideo(1440), 345);
+    assert.equal(anchoVideo(1024), 280);
+    assert.equal(anchoVideo(1920), 432);
+    assert.equal(anchoVideo(3840), 864);
+    assert.equal(anchoVideo(300), 268);
+  });
+});
+
+describe("escalaPanel", () => {
+  // Una baldosa del índice a 1440: 200 × 260, con el hueco de la foto de 172 de ancho.
+  const tarjeta = { ancho: 200, alto: 260 };
+  it("el hueco de la foto pasa a medir el ancho del vídeo: el mismo en todas las tarjetas", () => {
+    const s = escalaPanel({ tarjeta, medio: 172, ventana: 1440, alto: 900, arriba: 80 });
+    assert.equal(Math.round(172 * s), 345);
+    // Otra tarjeta con otro hueco: el vídeo mide lo mismo.
+    const s2 = escalaPanel({
+      tarjeta: { ancho: 250, alto: 300 },
+      medio: 222,
+      ventana: 1440,
+      alto: 900,
+      arriba: 80,
+    });
+    assert.equal(Math.round(222 * s2), 345);
+  });
+  it("si no cabe en alto (zoom al 200 %), se queda en lo que cabe, y nunca encoge", () => {
+    const s = escalaPanel({ tarjeta, medio: 172, ventana: 720, alto: 450, arriba: 70 });
+    assert.ok(260 * s <= 450 - 70 - 32 + 1e-9);
+    assert.equal(
+      escalaPanel({
+        tarjeta: { ancho: 600, alto: 700 },
+        medio: 560,
+        ventana: 1440,
+        alto: 900,
+        arriba: 80,
+      }),
+      1,
+    );
+    assert.equal(escalaPanel({ tarjeta, medio: 0, ventana: 1440, alto: 900, arriba: 80 }), 1);
   });
 });
 
@@ -111,7 +142,7 @@ describe("posicionPanel", () => {
         { izquierda: 100, arriba: 50, ancho: 400, alto: 500 },
         { izquierda: 180, arriba: 150, ancho: 200, alto: 250 },
       ),
-      "translate(80.00px, 100.00px) scale(0.5000, 0.5000)",
+      "translate(80.00px, 100.00px) scale(0.5000)",
     );
   });
 });

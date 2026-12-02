@@ -1,36 +1,62 @@
-import { anchoPanel, flipDesde, posicionPanel, type Caja } from "@/lib/repuestos/videoTarjeta";
+import { escalaPanel, flipDesde, posicionPanel, type Caja } from "@/lib/repuestos/videoTarjeta";
 
 import estilos from "./panelVideo.module.css";
 
 /**
- * EL EFECTO CON VÍDEO (tanda 27, t6, versión 2). Lo carga `ActivadorVideoTarjetas` cuando se
- * cumple la intención (o a los 150 ms de ella, para precargar el vídeo); antes no viaja ni este
- * código ni el vídeo. Las decisiones (cuándo abrir y cerrar) son de la máquina de estados
- * `lib/repuestos/panelVideo.ts`; aquí solo el DOM.
+ * EL EFECTO CON VÍDEO (tanda 27, t6, versión 3, Juan Pablo, 2026-12-02). Lo carga
+ * `ActivadorVideoTarjetas` cuando se cumple la intención (o a los 150 ms de ella, para precargar el
+ * vídeo); antes no viaja ni este código ni el vídeo. Las decisiones (cuándo abrir y cerrar) son de
+ * la máquina de estados `lib/repuestos/panelVideo.ts`; aquí solo el DOM.
  *
- * CON RATÓN: un PANEL propio, del mismo tamaño en todas las tarjetas (`anchoPanel`), con el vídeo
- * 1:1 arriba y el nombre y «Ver productos» debajo, a su tamaño normal. Va centrado sobre la
- * tarjeta y desplazado lo necesario junto a los bordes y la cabecera, cubriendo SIEMPRE su huella
- * (`posicionPanel`). Se abre desde la caja de la tarjeta con FLIP (transform y opacity, fuera del
- * flujo: CLS 0) y se cierra al revés. Todo el panel es un enlace a la categoría; para el teclado y
- * los lectores es decorativo (el enlace es la tarjeta, que conserva el foco).
+ * CON RATÓN: el panel es LA MISMA TARJETA, MÁS GRANDE. Es una copia del enlace de la tarjeta de cada
+ * sitio (portada, índice y página de modelo), con su fondo, borde, radio, foto y textos, ampliada
+ * con `zoom` (una sola escala, `escalaPanel`: el hueco de la foto pasa a medir `anchoVideo`). Así:
+ * - el primer fotograma coincide con la tarjeta (misma foto, encaje, texto y posición, opacidad 1)
+ *   y la tarjeta de debajo se oculta mientras tanto: no hay imagen doble;
+ * - crece con FLIP (traslación y escala a la vez, en línea recta) hasta `transform: none`, con el
+ *   texto nítido, y la sombra crece a la par;
+ * - con el tamaño ≥ 90 % y el vídeo listo, la foto se funde con el vídeo;
+ * - al cerrar, vídeo → foto y encoge por el mismo camino; al terminar vuelve la tarjeta.
+ * Mientras está abierto, las demás tarjetas de la cuadrícula se atenúan (`ATENUAR`).
  *
  * EN TÁCTIL: sin panel, el vídeo dentro del hueco de la foto de la propia tarjeta.
  */
 
-/** La curva del sitio (la de la ventana del formulario y las entradas). */
+/** La curva del sitio (la de la ventana del formulario y las entradas): fundidos. */
 const CURVA = "cubic-bezier(0.33, 0, 0.2, 1)";
-const ABRIR_MS = 280;
-const CERRAR_MS = 200;
+/** Crecer y encoger: rápida al principio y sin rebote. */
+const CURVA_PANEL = "cubic-bezier(0.22, 1, 0.36, 1)";
+const CRECER_MS = 320;
+const ENCOGER_MS = 220;
+/** Foto → vídeo al abrir y vídeo → foto al cerrar. */
+const FUNDIDO_MS = 200;
+const FUNDIDO_CERRAR_MS = 120;
+/** El vídeo sustituye a la foto con el panel a este tamaño (del final) o más. */
+const TAMANO_FUNDIDO = 0.9;
+/** Opacidad de las demás tarjetas mientras hay un panel (un solo valor, para poder quitarlo). */
+const ATENUAR = 0.65;
+const ATENUAR_MS = 200;
 const MARGEN = 16;
+/** Sombra al empezar (la de una tarjeta) y con el panel abierto (contenida). */
+const SOMBRA_TARJETA = "0 1px 2px rgb(20 17 15 / 0.06), 0 6px 16px -10px rgb(20 17 15 / 0.18)";
+const SOMBRA_PANEL = "0 16px 36px -14px rgb(20 17 15 / 0.32), 0 4px 12px rgb(20 17 15 / 0.08)";
 
 const escala = () => Math.max(1, innerWidth / 1600);
 
 /** Vídeos precargados (o sonando), por tarjeta. */
 const videos = new Map<HTMLElement, HTMLVideoElement>();
-let panel: { li: HTMLElement; nodo: HTMLAnchorElement } | null = null;
+let panel: {
+  li: HTMLElement;
+  nodo: HTMLDivElement;
+  enlace: HTMLElement;
+  foto: HTMLElement | null;
+  video: HTMLVideoElement | null;
+  atenuadas: HTMLElement[];
+  /** La caja del panel abierto, sin transformar. */
+  final: Caja;
+} | null = null;
 
-function crearVideo(url: string, clase?: string): HTMLVideoElement {
+function crearVideo(url: string): HTMLVideoElement {
   const v = document.createElement("video");
   v.muted = true;
   v.defaultMuted = true;
@@ -41,9 +67,6 @@ function crearVideo(url: string, clase?: string): HTMLVideoElement {
   v.setAttribute("playsinline", "");
   v.setAttribute("aria-hidden", "true");
   v.setAttribute("tabindex", "-1");
-  if (clase) v.className = clase;
-  // Se ve cuando ya puede reproducirse: hasta entonces (o si falla), la foto.
-  v.addEventListener("playing", () => v.setAttribute("data-listo", ""));
   v.src = url;
   return v;
 }
@@ -58,7 +81,7 @@ function soltar(v: HTMLVideoElement) {
 /** A los 150 ms de la intención: el vídeo empieza a descargarse (sin reproducirse). */
 export function precargar(li: HTMLElement) {
   if (videos.has(li) || !li.dataset.tarjetaVideo) return;
-  const v = crearVideo(li.dataset.tarjetaVideo, estilos.video);
+  const v = crearVideo(li.dataset.tarjetaVideo);
   v.preload = "auto";
   v.load();
   videos.set(li, v);
@@ -92,6 +115,34 @@ const cajaDe = (r: DOMRect): Caja => ({
   alto: r.height,
 });
 
+/** La copia del enlace de la tarjeta, decorativa: sin ids, sin foco y con las fotos ya cargadas. */
+function copiaDe(enlace: HTMLElement): HTMLElement {
+  const copia = enlace.cloneNode(true) as HTMLElement;
+  for (const n of [copia, ...copia.querySelectorAll<HTMLElement>("*")]) {
+    n.removeAttribute("id");
+    n.removeAttribute("data-video-hueco");
+    if (n.tabIndex >= 0) n.tabIndex = -1;
+  }
+  // La misma imagen que ya se ve (sin `srcset`: elegiría otra al ampliarse y parpadearía).
+  const originales = [...enlace.querySelectorAll("img")];
+  copia.querySelectorAll("img").forEach((img, i) => {
+    const o = originales[i];
+    img.removeAttribute("srcset");
+    img.removeAttribute("sizes");
+    img.loading = "eager";
+    img.decoding = "sync";
+    if (o) img.src = o.currentSrc || o.src;
+  });
+  return copia;
+}
+
+/** El tamaño actual del panel respecto al final (la escala de su `transform`). */
+function tamanoActual(nodo: HTMLElement): number {
+  const t = getComputedStyle(nodo).transform;
+  if (!t || t === "none") return 1;
+  return new DOMMatrixReadOnly(t).a;
+}
+
 export type Avisos = {
   /** El cursor entra o sale del panel. */
   entrar: () => void;
@@ -105,59 +156,23 @@ export function abrir(li: HTMLElement, teclado: boolean, avisos: Avisos) {
   const enlace = li.querySelector<HTMLAnchorElement>("a[href]");
   if (!enlace) return;
   precargar(li);
-  const video = videos.get(li);
-  const foto = li.querySelector<HTMLImageElement>("[data-video-hueco] img");
-  const nombre = li.dataset.tarjetaNombre ?? enlace.textContent?.trim() ?? "";
+  const video = videos.get(li) ?? null;
+  const hueco = li.querySelector<HTMLElement>("[data-video-hueco]");
+  const fotoOriginal = hueco?.querySelector<HTMLImageElement>("img") ?? null;
 
-  const nodo = document.createElement("a");
-  nodo.href = enlace.href;
-  nodo.className = `${estilos.panel} ${teclado ? estilos.teclado : ""}`;
-  // Decorativo para el teclado y los lectores: el enlace es la tarjeta, que se queda con el foco.
-  nodo.setAttribute("aria-hidden", "true");
-  nodo.tabIndex = -1;
-  nodo.dataset.panelVideo = "";
-  const medio = document.createElement("span");
-  medio.className = estilos.medio ?? "";
-  if (foto?.currentSrc || foto?.src) {
-    const img = document.createElement("img");
-    img.className = estilos.foto ?? "";
-    img.src = foto.currentSrc || foto.src;
-    img.alt = "";
-    medio.appendChild(img);
-  }
-  if (video) {
-    video.removeAttribute("data-listo");
-    medio.appendChild(video);
-  }
-  const pie = document.createElement("span");
-  pie.className = estilos.pie ?? "";
-  const n = document.createElement("span");
-  n.className = estilos.nombre ?? "";
-  n.textContent = nombre;
-  const ver = document.createElement("span");
-  ver.className = estilos.ver ?? "";
-  ver.textContent = "Ver productos →";
-  pie.append(n, ver);
-  nodo.append(medio, pie);
-
-  // Medir: invisible y sin animar, con el ancho del vídeo ya puesto.
-  Object.assign(nodo.style, { visibility: "hidden", left: "0px", top: "0px" });
-  document.body.appendChild(nodo);
+  // Medir la tarjeta y el hueco del vídeo (la caja de la foto, o el hueco si no tiene).
+  const tarjeta = cajaDe(enlace.getBoundingClientRect());
+  const medio = (fotoOriginal ?? hueco)?.getBoundingClientRect().width ?? tarjeta.ancho;
   const arriba = bordeSuperior();
   const anchoVentana = document.documentElement.clientWidth;
-  nodo.style.width = `${anchoPanel({
-    ventana: anchoVentana,
-    alto: innerHeight,
-    arriba,
-    pie: pie.getBoundingClientRect().height,
-  })}px`;
-  const r = nodo.getBoundingClientRect();
-  const tarjeta = cajaDe(enlace.getBoundingClientRect());
+  const s = escalaPanel({ tarjeta, medio, ventana: anchoVentana, alto: innerHeight, arriba });
+  const ancho = tarjeta.ancho * s;
+  const alto = tarjeta.alto * s;
   const m = MARGEN * escala();
   const pos = posicionPanel({
     tarjeta,
-    ancho: r.width,
-    alto: r.height,
+    ancho,
+    alto,
     limites: {
       izquierda: m,
       arriba: arriba + m,
@@ -165,21 +180,87 @@ export function abrir(li: HTMLElement, teclado: boolean, avisos: Avisos) {
       abajo: innerHeight - m,
     },
   });
-  const caja = { izquierda: pos.izquierda, arriba: pos.arriba, ancho: r.width, alto: r.height };
+  const final: Caja = { izquierda: pos.izquierda, arriba: pos.arriba, ancho, alto };
+
+  // El panel: un marco fijo con la sombra y, dentro, la copia de la tarjeta ampliada con `zoom`.
+  const nodo = document.createElement("div");
+  nodo.className = `${estilos.panel ?? ""} ${teclado ? (estilos.teclado ?? "") : ""}`;
+  nodo.setAttribute("aria-hidden", "true");
+  nodo.dataset.panelVideo = "";
+  const radio = parseFloat(getComputedStyle(enlace).borderTopLeftRadius) || 0;
+  const copia = copiaDe(enlace);
+  Object.assign(copia.style, {
+    width: `${tarjeta.ancho}px`,
+    height: `${tarjeta.alto}px`,
+    margin: "0",
+    zoom: String(s),
+  });
+  const foto = copia.querySelector<HTMLElement>("img");
+  if (video) {
+    // El vídeo ocupa la caja de la foto (o el hueco, si la tarjeta no tiene foto).
+    const caja = foto?.parentElement ?? copia.querySelector<HTMLElement>("span");
+    if (caja) {
+      if (getComputedStyle(fotoOriginal?.parentElement ?? enlace).position === "static")
+        caja.style.position = "relative";
+      // Encaje como la foto; los vídeos son de fondo blanco: con `multiply` se funden con el hueco.
+      Object.assign(video.style, {
+        position: "absolute",
+        inset: "0",
+        width: "100%",
+        height: "100%",
+        objectFit: "contain",
+        mixBlendMode: "multiply",
+        opacity: "0",
+        transition: `opacity ${FUNDIDO_MS}ms ${CURVA}`,
+        pointerEvents: "none",
+      });
+      caja.appendChild(video);
+    }
+  }
+  if (foto) foto.style.transition = `opacity ${FUNDIDO_MS}ms ${CURVA}`;
+  nodo.appendChild(copia);
   Object.assign(nodo.style, {
-    left: `${pos.izquierda}px`,
-    top: `${pos.arriba}px`,
-    transform: flipDesde(caja, tarjeta),
-    opacity: "0",
-    visibility: "",
+    left: `${final.izquierda}px`,
+    top: `${final.arriba}px`,
+    width: `${ancho}px`,
+    height: `${alto}px`,
+    borderRadius: `${radio * s}px`,
+    transform: flipDesde(final, tarjeta),
+    boxShadow: SOMBRA_TARJETA,
     transition: "none",
   });
   nodo.addEventListener("pointerenter", avisos.entrar);
   nodo.addEventListener("pointerleave", avisos.salir);
-  panel = { li, nodo };
 
-  // Desde el segundo 0, y se funde con la foto en cuanto puede reproducirse.
+  // Primer fotograma = la tarjeta: el panel entra encima y la de debajo se oculta a la vez.
+  document.body.appendChild(nodo);
+  // Con opacidad y no `visibility`: así la tarjeta conserva el foco del teclado.
+  enlace.style.transition = "none";
+  enlace.style.opacity = "0";
+  const atenuadas = [...(li.parentElement?.children ?? [])].filter(
+    (n): n is HTMLElement => n instanceof HTMLElement && n !== li,
+  );
+  for (const n of atenuadas) {
+    n.style.transition = `opacity ${ATENUAR_MS}ms ${CURVA}`;
+    n.style.opacity = String(ATENUAR);
+  }
+  panel = { li, nodo, enlace, foto, video, atenuadas, final };
+
+  // Foto → vídeo: con el panel al 90 % o más y el vídeo reproduciéndose.
+  let sonando = false;
+  let fundido = false;
+  const fundir = () => {
+    if (fundido || panel?.nodo !== nodo || !video || !sonando) return;
+    if (tamanoActual(nodo) < TAMANO_FUNDIDO) return;
+    fundido = true;
+    video.style.opacity = "1";
+    if (foto) foto.style.opacity = "0";
+  };
   if (video) {
+    video.addEventListener("playing", () => {
+      sonando = true;
+      fundir();
+    });
     try {
       video.currentTime = 0;
     } catch {
@@ -187,15 +268,22 @@ export function abrir(li: HTMLElement, teclado: boolean, avisos: Avisos) {
     }
     void video.play().catch(() => {});
   }
+  const vigilar = () => {
+    if (fundido || panel?.nodo !== nodo) return;
+    fundir();
+    requestAnimationFrame(vigilar);
+  };
+
   nodo.getBoundingClientRect();
   requestAnimationFrame(() => {
     if (panel?.nodo !== nodo) return;
-    nodo.style.transition = `transform ${ABRIR_MS}ms ${CURVA}, opacity ${ABRIR_MS}ms ${CURVA}`;
+    nodo.style.transition = `transform ${CRECER_MS}ms ${CURVA_PANEL}, box-shadow ${CRECER_MS}ms ${CURVA_PANEL}`;
     nodo.style.transform = "none";
-    nodo.style.opacity = "1";
+    nodo.style.boxShadow = SOMBRA_PANEL;
+    requestAnimationFrame(vigilar);
     window.setTimeout(() => {
       if (panel?.nodo === nodo) avisos.abierto();
-    }, ABRIR_MS + 20);
+    }, CRECER_MS + 20);
   });
 }
 
@@ -215,22 +303,40 @@ export function cerrar(li: HTMLElement, cerrado: () => void) {
     cerrado();
     return;
   }
-  const { nodo } = panel;
+  const { nodo, enlace, foto, video, atenuadas, final } = panel;
   panel = null;
-  const video = videos.get(li);
   videos.delete(li);
-  if (video) video.pause();
-  const enlace = li.querySelector<HTMLAnchorElement>("a[href]");
-  const caja = cajaDe(nodo.getBoundingClientRect());
   nodo.style.pointerEvents = "none";
-  nodo.style.transition = `transform ${CERRAR_MS}ms ${CURVA}, opacity ${CERRAR_MS}ms ${CURVA}`;
-  nodo.style.transform = enlace ? flipDesde(caja, cajaDe(enlace.getBoundingClientRect())) : "none";
-  nodo.style.opacity = "0";
-  window.setTimeout(() => {
-    if (video) soltar(video);
-    nodo.remove();
-    cerrado();
-  }, CERRAR_MS + 10);
+  for (const n of atenuadas) n.style.opacity = "";
+
+  // 1) Vídeo → foto (solo si el vídeo llegó a verse).
+  const conVideo = !!video && video.style.opacity === "1";
+  if (video && conVideo) {
+    video.style.transition = `opacity ${FUNDIDO_CERRAR_MS}ms ${CURVA}`;
+    video.style.opacity = "0";
+    if (foto) {
+      foto.style.transition = `opacity ${FUNDIDO_CERRAR_MS}ms ${CURVA}`;
+      foto.style.opacity = "1";
+    }
+  }
+  // 2) Encoge por el mismo camino hasta la caja de la tarjeta (medida ahora).
+  window.setTimeout(
+    () => {
+      nodo.style.transition = `transform ${ENCOGER_MS}ms ${CURVA_PANEL}, box-shadow ${ENCOGER_MS}ms ${CURVA_PANEL}`;
+      nodo.style.transform = flipDesde(final, cajaDe(enlace.getBoundingClientRect()));
+      nodo.style.boxShadow = SOMBRA_TARJETA;
+      window.setTimeout(() => {
+        // 3) Vuelve la tarjeta, idéntica al último fotograma.
+        enlace.style.opacity = "";
+        enlace.style.transition = "";
+        for (const n of atenuadas) n.style.transition = "";
+        if (video) soltar(video);
+        nodo.remove();
+        cerrado();
+      }, ENCOGER_MS + 10);
+    },
+    conVideo ? FUNDIDO_CERRAR_MS : 0,
+  );
 }
 
 /** Táctil: el vídeo dentro del hueco de la foto de la propia tarjeta, sin panel. */

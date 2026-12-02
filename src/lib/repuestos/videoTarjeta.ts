@@ -100,35 +100,51 @@ export function posicionPanel(e: {
 }
 
 /**
- * Ancho del vídeo del panel (1:1): `clamp(360px, 32vw, 480px)` —unos 460 px a 1440— con la escala
- * del #499 desde 1600 px (los px crecen con la ventana), y nunca más ancho que la ventana menos
- * 32 px ni más alto de lo que cabe bajo la cabecera con el pie del panel (zoom al 200 %).
+ * Ancho del VÍDEO en el panel (versión 3, Juan Pablo, 2026-12-02): `clamp(280px, 24vw, 360px)`
+ * —unos 345 px a 1440— con la escala del #499 desde 1600 px, y nunca más ancho que la ventana
+ * menos 32 px. Un solo valor para todas las tarjetas y los tres sitios.
  */
-export function anchoPanel(e: {
+export function anchoVideo(ventana: number): number {
+  const px = Math.max(1, ventana / 1600);
+  const deseado = Math.min(Math.max(280 * px, 0.24 * ventana), 360 * px);
+  return Math.floor(Math.max(0, Math.min(deseado, ventana - 32 * px)));
+}
+
+/**
+ * La ESCALA de la tarjeta al panel, una sola para los dos ejes: el panel es LA MISMA TARJETA, más
+ * grande. El hueco de la foto (`medio`, su ancho en la tarjeta) pasa a medir `anchoVideo`, salvo que
+ * así el panel no quepa en la ventana (32 px de aire en ancho, y en alto bajo la cabecera). Nunca
+ * encoge: una tarjeta que ya es tan grande se queda a su tamaño.
+ */
+export function escalaPanel(e: {
+  tarjeta: { ancho: number; alto: number };
+  /** Ancho del hueco de la foto en la tarjeta. */
+  medio: number;
   ventana: number;
   alto: number;
   /** Lo de arriba que no se tapa: el borde de la cabecera fija (o 0). */
   arriba: number;
-  /** Alto del pie del panel (nombre y «Ver productos»). */
-  pie: number;
 }): number {
+  if (!(e.medio > 0 && e.tarjeta.ancho > 0 && e.tarjeta.alto > 0)) return 1;
   const px = Math.max(1, e.ventana / 1600);
-  const deseado = Math.min(Math.max(360 * px, 0.32 * e.ventana), 480 * px);
-  return Math.floor(
-    Math.max(0, Math.min(deseado, e.ventana - 32 * px, e.alto - e.arriba - 32 * px - e.pie)),
+  const s = Math.min(
+    anchoVideo(e.ventana) / e.medio,
+    (e.ventana - 32 * px) / e.tarjeta.ancho,
+    (e.alto - e.arriba - 32 * px) / e.tarjeta.alto,
   );
+  return Math.max(1, s);
 }
 
 /**
  * El FLIP de la animación: la transformación que lleva la caja del PANEL a la de la TARJETA
- * (origen arriba a la izquierda). Se abre desde ella hasta `none` y se cierra al revés.
+ * (origen arriba a la izquierda), con UNA escala (la del ancho): como el panel es la tarjeta a otra
+ * escala, nada se estira. Crece desde ella hasta `none` y encoge al revés, en línea recta.
  */
 export function flipDesde(panel: Caja, tarjeta: Caja): string {
-  const sx = tarjeta.ancho / panel.ancho;
-  const sy = tarjeta.alto / panel.alto;
+  const s = tarjeta.ancho / panel.ancho;
   const dx = tarjeta.izquierda - panel.izquierda;
   const dy = tarjeta.arriba - panel.arriba;
-  return `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+  return `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${s.toFixed(4)})`;
 }
 
 /**

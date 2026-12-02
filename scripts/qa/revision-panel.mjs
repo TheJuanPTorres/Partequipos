@@ -42,6 +42,9 @@
  * - Modo `archivo-viejo` (subida a Payload 3.90): `archivo-viejo crear` sube una imagen «QA- archivo
  *   viejo» contra un preview con el código anterior; `archivo-viejo`, contra el preview nuevo,
  *   comprueba que se sirve, le cambia el alt y la borra. Solo toca esa imagen.
+ * - Modo `vista-rapida` (tanda 28 t1): la miniatura de una fila abre la ventana con sus fotos y
+ *   datos (usadas, nuevas, modelos, marcas y artículos); teclado, «Siguiente», foco y 403 sin
+ *   sesión; solo lee.
  * - Modo `sinonimo` (#631): «Crear sinónimo» desde «Búsquedas sin resultado», por efecto; crea una
  *   búsqueda de prueba y devuelve «Sinónimos propios» a como estaba.
  * - No escribe nada en el panel, salvo el modo `arrastrar`, que cambia el orden y lo devuelve: solo navega y lee. En modo `ficha` pulsa
@@ -2314,6 +2317,152 @@ try {
           final === 404,
           `HTTP ${final} a los 70 s del borrado${final === 404 ? "" : " (el fichero sigue en el Blob)"}`,
         );
+      }
+      hallazgos.push({ pantalla: "consola", ancho: ancho.nombre, errores });
+      hallazgos.push({ pantalla: "peticiones-fallidas", ancho: ancho.nombre, fallidas });
+      await contexto.close();
+      continue;
+    }
+
+    /*
+     * Modo `vista-rapida` (tanda 28 t1): la miniatura de una fila abre la ventana con sus fotos y
+     * datos. Por lista: la miniatura es un botón con nombre y el nombre sigue enlazando a la ficha;
+     * la ventana carga, ←/→ pasan de foto, «Siguiente» cambia de fila sin cerrar, nada desborda,
+     * Esc cierra y el foco vuelve a la miniatura de la fila que se veía. Sin sesión, 403. Solo lee.
+     * Capturas: `vista-rapida-<lista>-<ancho>.png`.
+     */
+    if (MODO === "vista-rapida") {
+      const LISTAS = ancho.movil
+        ? ["equipos-usados", "equipos-nuevos", "modelos-repuesto"]
+        : ["equipos-usados", "equipos-nuevos", "modelos-repuesto", "marcas", "articulos"];
+      const anotar = (lista, paso, ok, detalle = "") => {
+        hallazgos.push({ pantalla: "vista-rapida", ancho: ancho.nombre, lista, paso, ok, detalle });
+        decir(
+          `${ok ? "✓" : "✗"} ${lista} (${ancho.nombre}): ${paso}${detalle ? ` — ${detalle}` : ""}`,
+        );
+      };
+      for (const lista of LISTAS) {
+        await pagina.goto(`${base}/admin/collections/${lista}?limit=10`, {
+          waitUntil: "networkidle",
+        });
+        const botones = pagina.locator("button[data-vista-rapida]");
+        const cuantos = await botones.count();
+        if (cuantos === 0) {
+          anotar(lista, "la lista tiene miniaturas con vista rápida", false, "ninguna");
+          continue;
+        }
+        const primero = botones.first();
+        const etiqueta = (await primero.getAttribute("aria-label")) ?? "";
+        const idFila = await primero.getAttribute("data-id");
+        anotar(
+          lista,
+          "la miniatura es un botón con nombre",
+          /^Vista rápida de .+/.test(etiqueta),
+          etiqueta,
+        );
+        // El nombre de la fila sigue abriendo la ficha (un enlace, fuera del botón).
+        const enlaces = await pagina
+          .locator(`table a[href$="/collections/${lista}/${idFila}"]`)
+          .count();
+        anotar(
+          lista,
+          "el nombre de la fila enlaza a la ficha",
+          enlaces > 0,
+          `${enlaces} enlace(s)`,
+        );
+
+        await primero.click();
+        const ventana = pagina.locator("dialog.pq-vp[open]");
+        await ventana.waitFor({ timeout: 15_000 });
+        await ventana
+          .locator(".pq-vp__datos, .pq-aviso")
+          .first()
+          .waitFor({ timeout: 30_000 })
+          .catch(() => {});
+        const leer = () =>
+          ventana.evaluate((d) => ({
+            titulo: d.querySelector(".pq-vp__titulo")?.textContent?.trim() ?? "",
+            datos: [...d.querySelectorAll(".pq-vp__datos dt")].map((n) => n.textContent.trim()),
+            fotos:
+              d.querySelectorAll(".pq-vr__mini").length ||
+              (d.querySelector(".pq-vp__imagen") ? 1 : 0),
+            contador: d.querySelector(".pq-vr__contador")?.textContent?.trim() ?? "",
+            estado: d.querySelector(".pq-vr__estado")?.textContent?.trim() ?? "",
+            editar: d.querySelector(".pq-vr__accion--principal")?.getAttribute("href") ?? "",
+            verEnSitio: [...d.querySelectorAll(".pq-vr__accion")].some((a) =>
+              a.textContent.includes("Ver en el sitio"),
+            ),
+            posicion: d.querySelector(".pq-vr__posicion")?.textContent?.trim() ?? "",
+            dentro: d.contains(document.activeElement),
+            desborda:
+              d.querySelector(".pq-vp__caja").scrollWidth >
+                d.querySelector(".pq-vp__caja").clientWidth ||
+              document.documentElement.scrollWidth > window.innerWidth,
+            cabe: d.getBoundingClientRect().right <= window.innerWidth + 1,
+          }));
+        let v = await leer();
+        anotar(
+          lista,
+          "la ventana carga sus datos",
+          v.datos.length > 0 && v.editar.endsWith(`/collections/${lista}/${idFila}`),
+          `«${v.titulo.slice(0, 70)}» · ${v.fotos} foto(s) · ${v.estado || "sin estado"} · ` +
+            `datos: ${v.datos.join(", ")} · ver en el sitio: ${v.verEnSitio ? "sí" : "no"}`,
+        );
+        anotar(lista, "el foco queda dentro y nada desborda", v.dentro && !v.desborda && v.cabe);
+        if (v.fotos > 1) {
+          await pagina.keyboard.press("ArrowRight");
+          await pagina.waitForTimeout(300);
+          const tras = (await leer()).contador;
+          anotar(lista, "→ pasa a la foto siguiente", /^Foto 2 de /.test(tras), tras);
+        }
+        await pagina.screenshot({
+          path: path.join(salida, `vista-rapida-${lista}-${ancho.nombre}.png`),
+        });
+
+        const siguiente = ventana.locator(".pq-vr__fila", { hasText: "Siguiente" });
+        let idActual = idFila;
+        if ((await siguiente.count()) > 0 && (await siguiente.isEnabled())) {
+          await siguiente.click();
+          await ventana
+            .locator(".pq-vp__datos")
+            .first()
+            .waitFor({ timeout: 30_000 })
+            .catch(() => {});
+          const otra = await leer();
+          anotar(
+            lista,
+            "«Siguiente» cambia de fila sin cerrar",
+            otra.posicion.startsWith("2 de") && otra.editar !== v.editar,
+            `${otra.posicion} · «${otra.titulo.slice(0, 60)}»`,
+          );
+          idActual = otra.editar.split("/").pop();
+          v = otra;
+        }
+        await pagina.keyboard.press("Escape");
+        await pagina.waitForTimeout(400);
+        const cierre = await pagina.evaluate(() => ({
+          abierta: !!document.querySelector("dialog.pq-vp[open]"),
+          foco: document.activeElement?.getAttribute("data-id") ?? null,
+          esBoton: document.activeElement?.hasAttribute("data-vista-rapida") ?? false,
+        }));
+        anotar(
+          lista,
+          "Esc cierra y el foco vuelve a la miniatura de la fila vista",
+          !cierre.abierta && cierre.esBoton && cierre.foco === idActual,
+          JSON.stringify(cierre),
+        );
+        if (lista === "equipos-usados" && !ancho.movil) {
+          const sinSesion = await pagina.evaluate(async (ruta) => {
+            const r = await fetch(ruta, { credentials: "omit" });
+            return r.status;
+          }, `/api/${lista}/${idFila}/vista-rapida/`);
+          anotar(
+            lista,
+            "sin sesión, el servidor no da los datos",
+            sinSesion === 403,
+            `HTTP ${sinSesion}`,
+          );
+        }
       }
       hallazgos.push({ pantalla: "consola", ancho: ancho.nombre, errores });
       hallazgos.push({ pantalla: "peticiones-fallidas", ancho: ancho.nombre, fallidas });

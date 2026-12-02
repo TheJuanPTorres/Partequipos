@@ -1,9 +1,8 @@
 "use client";
 
-import { IconExternalLink, IconFile, IconX } from "@tabler/icons-react";
+import { IconExternalLink, IconFile } from "@tabler/icons-react";
 import { getImageProps } from "next/image";
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useId, useMemo, useState, type CSSProperties } from "react";
 
 import { VisorLibro } from "@/components/documentos/VisorLibro";
 import { contarPaginasPdf } from "@/lib/documentos/contarPaginas";
@@ -11,6 +10,7 @@ import { paginasDelLibro } from "@/lib/documentos/paginasLibro";
 import { duracionLegible, type VistaPrevia } from "@/lib/panel/archivos/vistaPrevia";
 
 import { Aviso } from "../aviso/Aviso";
+import { MarcoVentana } from "../ventana/MarcoVentana";
 
 type Uso = { coleccion: string; titulo: string; href: string };
 type Respuesta = { vista: VistaPrevia; usos: Uso[] | null; hayMas: boolean };
@@ -21,19 +21,10 @@ type Estado =
 const MAX_BYTES_PARA_CONTAR = 15 * 1024 * 1024;
 const TAMANOS_DE_MUESTRA = [16, 24, 40, 64];
 const FRASE_DE_MUESTRA = "El veloz murciélago hindú comía feliz cardillo y kiwi. 0123456789";
-const ENFOCABLES =
-  'a[href], button:not([disabled]), video[controls], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 /**
- * VENTANA DE «VISTA PREVIA» de un archivo del panel (tanda 27 t5).
- *
- * DIÁLOGO NATIVO (`<dialog>` con `showModal`): el resto de la página queda inerte, el foco no
- * sale, Esc y la X cierran, y al cerrar el foco vuelve al botón del ojo (`BotonVistaPrevia`).
- *
- * DENTRO DE «ELEGIR EXISTENTE» se monta en el cajón de Payload, no en `body`: ese cajón tiene su
- * propia trampa de foco (`focus-trap`), que devolvería el foco al cajón si la ventana estuviera
- * fuera. Y Tab y Esc se paran aquí, para que ni esa trampa ni el «Esc cierra el cajón» de Payload
- * actúen: Esc cierra solo esta ventana y lo elegido no se pierde.
+ * VENTANA DE «VISTA PREVIA» de un archivo del panel (tanda 27 t5). El diálogo (foco, Esc, X y el
+ * montaje dentro de «Elegir existente») es el marco común: `MarcoVentana`.
  *
  * Los datos y «Dónde se usa» llegan de `GET /api/<colección>/<id>/vista-previa/` al abrir.
  */
@@ -51,48 +42,7 @@ export default function VentanaVistaPrevia({
   origen: () => HTMLElement | null;
   alCerrar: () => void;
 }) {
-  const titulo = useId();
-  const dialogo = useRef<HTMLDialogElement>(null);
-  // Dónde se monta: el cajón de Payload que contiene el botón, o la página. Solo se pinta en el
-  // navegador (`BotonVistaPrevia` la carga sin servidor).
-  const [destino] = useState<Element>(
-    () => origen()?.closest('[class*="modal-item"]') ?? document.body,
-  );
   const [estado, setEstado] = useState<Estado>({ fase: "cargando" });
-
-  useEffect(() => {
-    const d = dialogo.current;
-    if (!d) return;
-    if (!d.open) d.showModal();
-
-    // En la fase de captura de `window`: antes que la trampa de foco y el Esc de Payload.
-    function alTeclear(e: KeyboardEvent) {
-      if (!d || !d.open) return;
-      if (e.key === "Escape") {
-        // El cierre lo hace el propio diálogo (`cancel`); que no cierre además el cajón.
-        e.stopPropagation();
-        return;
-      }
-      if (e.key !== "Tab") return;
-      e.stopPropagation();
-      const enfocables = [...d.querySelectorAll<HTMLElement>(ENFOCABLES)].filter(
-        (el) => el.getClientRects().length > 0,
-      );
-      const primero = enfocables[0];
-      const ultimo = enfocables.at(-1);
-      if (!primero || !ultimo) return;
-      const activo = document.activeElement;
-      if (e.shiftKey && (activo === primero || !d.contains(activo))) {
-        e.preventDefault();
-        ultimo.focus();
-      } else if (!e.shiftKey && (activo === ultimo || !d.contains(activo))) {
-        e.preventDefault();
-        primero.focus();
-      }
-    }
-    window.addEventListener("keydown", alTeclear, true);
-    return () => window.removeEventListener("keydown", alTeclear, true);
-  }, []);
 
   useEffect(() => {
     const cancelar = new AbortController();
@@ -121,46 +71,23 @@ export default function VentanaVistaPrevia({
     return () => cancelar.abort();
   }, [coleccion, id]);
 
-  return createPortal(
-    <dialog
-      ref={dialogo}
-      className="pq-vp"
-      aria-labelledby={titulo}
-      onClose={alCerrar}
-      // Un clic en el fondo (fuera de la caja) cierra; dentro, no llega a la fila de la lista.
-      onClick={(e) => {
-        e.stopPropagation();
-        if (e.target === dialogo.current) dialogo.current?.close();
-      }}
+  return (
+    <MarcoVentana
+      antetitulo="Vista previa"
+      titulo={estado.fase === "lista" ? estado.datos.vista.nombre : nombre}
+      etiquetaCerrar="Cerrar la vista previa"
+      origen={origen}
+      alCerrar={alCerrar}
+      ocupada={estado.fase === "cargando"}
     >
-      <div className="pq-vp__caja">
-        <header className="pq-vp__cabecera">
-          <h2 id={titulo} className="pq-vp__titulo">
-            <span className="pq-vp__antetitulo">Vista previa</span>
-            {estado.fase === "lista" ? estado.datos.vista.nombre : nombre}
-          </h2>
-          <button
-            type="button"
-            className="pq-vp__cerrar"
-            aria-label="Cerrar la vista previa"
-            onClick={() => dialogo.current?.close()}
-          >
-            <IconX aria-hidden="true" size={20} />
-          </button>
-        </header>
-
-        <div className="pq-vp__cuerpo" aria-live="polite" aria-busy={estado.fase === "cargando"}>
-          {estado.fase === "cargando" ? <p className="pq-vp__estado">Cargando…</p> : null}
-          {estado.fase === "error" ? (
-            <Aviso tono="error" rol="alerta">
-              {estado.mensaje}
-            </Aviso>
-          ) : null}
-          {estado.fase === "lista" ? <Contenido datos={estado.datos} /> : null}
-        </div>
-      </div>
-    </dialog>,
-    destino,
+      {estado.fase === "cargando" ? <p className="pq-vp__estado">Cargando…</p> : null}
+      {estado.fase === "error" ? (
+        <Aviso tono="error" rol="alerta">
+          {estado.mensaje}
+        </Aviso>
+      ) : null}
+      {estado.fase === "lista" ? <Contenido datos={estado.datos} /> : null}
+    </MarcoVentana>
   );
 }
 

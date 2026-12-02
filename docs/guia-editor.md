@@ -108,6 +108,8 @@ texto («Disponible», «Borrador», «Nueva»…), las **fechas** como «hace 2
 (pasa el ratón o llega con el tabulador para ver la fecha exacta) y los
 equipos, modelos y artículos llevan una **miniatura** de su primera foto.
 
+**Vista rápida:** pulsa la **miniatura** de una fila (equipos, modelos, marcas, tipos, categorías y artículos) y se abre una ventana con todas sus fotos en grande y sus datos principales, sin salir de la lista; desde ahí puedes ir a «Editar», a «Ver en el sitio» (si se ve en la web) o pasar a la fila «Anterior» o «Siguiente». El **nombre** de la fila sigue abriendo la ficha; la ventana se cierra con la X o con Esc.
+
 En cada listado puedes **buscar** (en modelos y equipos nuevos, también por
 código, p. ej. «320D»), **ordenar** pulsando en una columna y **filtrar** con
 el botón «Filtros».

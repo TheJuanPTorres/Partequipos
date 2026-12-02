@@ -61,7 +61,8 @@ export function FiltroCiudades({
   }, [ciudadActual]);
 
   return (
-    <ul ref={lista} className={estilos.filtroLista}>
+    // El WhatsApp flotante la esquiva: a 390 px tapaba dos ciudades al abrir la página.
+    <ul ref={lista} className={estilos.filtroLista} data-evita-flotante="">
       <li>
         <Link
           href={ruta}

@@ -68,7 +68,8 @@ export default async function CeldaMiniatura(props: DefaultServerCellComponentPr
     VISTAS_RAPIDAS[collectionConfig.slug] &&
     (typeof fila === "number" || typeof fila === "string")
   ) {
-    const titulo = (rowData as Record<string, unknown>)[collectionConfig.admin.useAsTitle];
+    const campoTitulo = collectionConfig.admin?.useAsTitle;
+    const titulo = campoTitulo ? (rowData as Record<string, unknown>)[campoTitulo] : undefined;
     return (
       <BotonVistaRapida
         coleccion={collectionConfig.slug}

@@ -39,12 +39,8 @@ import os from "node:os";
 import path from "node:path";
 
 import { convertHTMLToLexical, editorConfigFactory } from "@payloadcms/richtext-lexical";
-/*
- * happy-dom NO es dependencia directa: llega con `@lexical/headless`, que es
- * dependencia de `@payloadcms/richtext-lexical` (como en el importador del
- * blog). El conversor de Payload pide un constructor con la forma de `JSDOM`.
- */
-import { Window } from "happy-dom";
+// El DOM del conversor, sin red y sin ejecutar nada (`domSinRed.ts`).
+import { DomSinRed } from "../../src/lib/importacion/domSinRed";
 import { getPayload } from "payload";
 import sharp from "sharp";
 
@@ -144,16 +140,6 @@ if (modo === "simular") {
 const editorConfig = await editorConfigFactory.default({ config: payload.config });
 
 const log = (m: string) => process.stdout.write(`[fichas] ${m}\n`);
-
-/** El conversor de Payload espera un constructor con la forma de `JSDOM`. */
-class DomFeliz {
-  window: { document: Document };
-  constructor(html: string) {
-    const w = new Window();
-    w.document.write(`<!doctype html><html><body>${html}</body></html>`);
-    this.window = w as unknown as { document: Document };
-  }
-}
 
 // ---------- Fuentes ----------
 
@@ -328,7 +314,7 @@ for (const f of fichas) {
   let lexical: Plan["descripcion"]["lexical"] = "vacía";
   if (planoDescripcion) {
     try {
-      convertHTMLToLexical({ editorConfig, html: htmlDescripcion, JSDOM: DomFeliz });
+      convertHTMLToLexical({ editorConfig, html: htmlDescripcion, JSDOM: DomSinRed });
       lexical = "ok";
     } catch {
       lexical = "falla";
@@ -889,7 +875,11 @@ for (const p of tanda) {
   const fichaTecnicaPdf = p.pdf ? await pdfADocumento(p.pdf, p.nombre) : null;
   const html = htmlDe.get(p.ruta) ?? "";
   const descripcion = textoPlano(html)
-    ? (convertHTMLToLexical({ editorConfig, html, JSDOM: DomFeliz }) as EquiposNuevo["descripcion"])
+    ? (convertHTMLToLexical({
+        editorConfig,
+        html,
+        JSDOM: DomSinRed,
+      }) as EquiposNuevo["descripcion"])
     : null;
   const data = {
     nombre: p.nombre,

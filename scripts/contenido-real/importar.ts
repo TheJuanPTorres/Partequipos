@@ -37,8 +37,8 @@ import os from "node:os";
 import path from "node:path";
 
 import { convertHTMLToLexical, editorConfigFactory } from "@payloadcms/richtext-lexical";
-// happy-dom llega con `@lexical/headless` (como en el importador del blog y el de fichas).
-import { Window } from "happy-dom";
+// El DOM del conversor, sin red y sin ejecutar nada (`domSinRed.ts`).
+import { DomSinRed } from "../../src/lib/importacion/domSinRed";
 import { getPayload } from "payload";
 
 import { exigirAlmacen } from "../blob/exigirAlmacen";
@@ -104,16 +104,6 @@ if (modo === "simular") {
 }
 const editorConfig = await editorConfigFactory.default({ config: payload.config });
 const log = (m: string) => process.stdout.write(`[real] ${m}\n`);
-
-/** El conversor de Payload espera un constructor con la forma de `JSDOM`. */
-class DomFeliz {
-  window: { document: Document };
-  constructor(html: string) {
-    const w = new Window();
-    w.document.write(`<!doctype html><html><body>${html}</body></html>`);
-    this.window = w as unknown as { document: Document };
-  }
-}
 
 type Id = number;
 type Doc = Record<string, unknown> & { id: Id };
@@ -736,7 +726,7 @@ const deNosotros = (
   );
 const tarjetasActuales = filas(bloque(bloquesActuales, "tarjetasExpandibles").tarjetas);
 const tarjetasAntes = filas(bloque(bloquesAntes, "tarjetasExpandibles").tarjetas);
-const parrafo = convertHTMLToLexical({ editorConfig, html: n.parrafoHtml, JSDOM: DomFeliz });
+const parrafo = convertHTMLToLexical({ editorConfig, html: n.parrafoHtml, JSDOM: DomSinRed });
 const bloquesNosotros =
   todo && nosotros
     ? [

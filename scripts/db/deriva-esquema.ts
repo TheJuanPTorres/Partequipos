@@ -28,6 +28,14 @@ import { veredictoDeriva } from "../../src/lib/db/derivaEsquema";
 process.env.PAYLOAD_DISABLE_PUSH = "true";
 // Y no lanza el proceso hijo que regenera los tipos (ver `payload.config.ts`).
 process.env.PAYLOAD_SIN_GENERAR_TIPOS = "true";
+/*
+ * EL ESQUEMA SE MIDE COMO EN UN DESPLIEGUE, CON EL ALMACENAMIENTO ACTIVO. Desde Payload 3.90 el
+ * adaptador del Blob añade la columna `_objectkey` a las colecciones de archivos, y SOLO si tiene
+ * token (sin él se desactiva y no añade campos). En CI no hay token: el esquema salía sin esa
+ * columna y la deriva pedía borrarla. Con uno de relleno, del formato que el adaptador exige, el
+ * esquema es el mismo con y sin secretos. No se usa para nada: aquí no hay conexión ni subidas.
+ */
+process.env.BLOB_READ_WRITE_TOKEN ||= "vercel_blob_rw_deriva_sintoken";
 const { default: config } = await import("../../src/payload.config");
 const payload = await getPayload({ config, disableDBConnect: true });
 

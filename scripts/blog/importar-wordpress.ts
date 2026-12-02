@@ -57,13 +57,8 @@ import os from "node:os";
 import path from "node:path";
 
 import { convertHTMLToLexical, editorConfigFactory } from "@payloadcms/richtext-lexical";
-/*
- * happy-dom NO es dependencia directa: llega con `@lexical/headless`, que es
- * dependencia de `@payloadcms/richtext-lexical` (el mismo DOM que usa Lexical
- * para importar HTML en el servidor). Solo lo usa este script, nunca el sitio.
- * El conversor de Payload pide un constructor con la forma de `JSDOM`.
- */
-import { Window } from "happy-dom";
+// El DOM del conversor, sin red y sin ejecutar nada (`domSinRed.ts`).
+import { DomSinRed, ventanaSinRed } from "../../src/lib/importacion/domSinRed";
 import { getPayload } from "payload";
 import sharp from "sharp";
 
@@ -661,16 +656,6 @@ async function imagenAMedia(img: Imagen, titulo: string, n: number): Promise<Res
 
 // ---------- Contenido: aplanar Elementor y convertir a Lexical ----------
 
-/** El conversor de Payload espera un constructor con la forma de `JSDOM`. */
-class DomFeliz {
-  window: { document: Document };
-  constructor(html: string) {
-    const w = new Window();
-    w.document.write(`<!doctype html><html><body>${html}</body></html>`);
-    this.window = w as unknown as { document: Document };
-  }
-}
-
 const MARCA_IMG = (n: number) => `@@IMAGEN-${n}@@`;
 const DESENVOLVER = new Set([
   "DIV",
@@ -708,7 +693,7 @@ type Aplanado = {
 };
 
 function aplanar(html: string): Aplanado {
-  const w = new Window();
+  const w = ventanaSinRed();
   const doc = w.document;
   doc.write(`<!doctype html><html><body>${html}</body></html>`);
   const cuerpo = doc.body;
@@ -1209,7 +1194,7 @@ for (const pagina of contenido === "paginas" ? posts : []) {
     }
 
     // Bloques de primer nivel (el texto suelto, en su párrafo) → contenido y secciones.
-    const w = new Window();
+    const w = ventanaSinRed();
     w.document.write(`<!doctype html><html><body>${html}</body></html>`);
     const bloques: Bloque[] = [];
     for (const n of [...w.document.body.childNodes]) {
@@ -1236,7 +1221,7 @@ for (const pagina of contenido === "paginas" ? posts : []) {
     const convertir = (bs: Bloque[], nivelMinimo: number) => {
       if (!bs.length) return null;
       const htmlParte = bs.map((b) => b.html).join("");
-      const estado = convertHTMLToLexical({ editorConfig, html: htmlParte, JSDOM: DomFeliz });
+      const estado = convertHTMLToLexical({ editorConfig, html: htmlParte, JSDOM: DomSinRed });
       const raiz = estado.root as unknown as NodoLexical;
       ponerImagenes(raiz, ids);
       const l = limpiarLexical(raiz as never, { nivelMinimo, encabezadosSinContenido: true });
@@ -1385,7 +1370,7 @@ for (const post of contenido === "blog"
       ids.push(r.id);
     }
 
-    const estado = convertHTMLToLexical({ editorConfig, html: plano.html, JSDOM: DomFeliz });
+    const estado = convertHTMLToLexical({ editorConfig, html: plano.html, JSDOM: DomSinRed });
     const raiz = estado.root as unknown as NodoLexical;
     ponerImagenes(raiz, ids);
     entrada.limpieza = limpiarLexical(raiz as never);

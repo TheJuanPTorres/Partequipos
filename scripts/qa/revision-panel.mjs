@@ -2464,6 +2464,89 @@ try {
           );
         }
       }
+
+      /*
+       * OTROS ANCHOS Y ZOOM (solo en la pasada de escritorio): la ventana abierta a 768, 1024,
+       * 1920 y 2560 en las tres listas de producto, a 3840 solo en usadas, y con zoom del 200 % a
+       * 1440 (una ventana de 720 px con el doble de densidad). Una página cada vez. Comprueba que
+       * la ventana cabe, que nada desborda y que el foco queda dentro; deja una captura por vista.
+       */
+      if (!ancho.movil) {
+        const PRODUCTOS = ["equipos-usados", "equipos-nuevos", "modelos-repuesto"];
+        const VISTAS = [
+          { nombre: "768", viewport: { width: 768, height: 1024 }, listas: PRODUCTOS },
+          { nombre: "1024", viewport: { width: 1024, height: 768 }, listas: PRODUCTOS },
+          { nombre: "1920", viewport: { width: 1920, height: 1080 }, listas: PRODUCTOS },
+          { nombre: "2560", viewport: { width: 2560, height: 1440 }, listas: PRODUCTOS },
+          { nombre: "3840", viewport: { width: 3840, height: 2160 }, listas: ["equipos-usados"] },
+          {
+            nombre: "1440-zoom200",
+            viewport: { width: 720, height: 450 },
+            densidad: 2,
+            listas: PRODUCTOS,
+          },
+        ];
+        const sesion = await contexto.storageState();
+        for (const vista of VISTAS) {
+          const otro = await navegador.newContext({
+            viewport: vista.viewport,
+            deviceScaleFactor: vista.densidad ?? 1,
+            locale: "es-CO",
+            storageState: sesion,
+          });
+          await instalarDerivacion(otro, origin, bypass);
+          const pag = await otro.newPage();
+          for (const lista of vista.listas) {
+            await pag.goto(`${base}/admin/collections/${lista}?limit=10`, {
+              waitUntil: "networkidle",
+            });
+            const boton = pag.locator("button[data-vista-rapida]").first();
+            if ((await boton.count()) === 0) {
+              anotar(lista, `a ${vista.nombre}: hay miniaturas con vista rápida`, false, "ninguna");
+              continue;
+            }
+            await boton.scrollIntoViewIfNeeded();
+            await boton.click();
+            const abierta = pag.locator("dialog.pq-vp[open]");
+            await abierta.waitFor({ timeout: 15_000 });
+            await abierta
+              .locator(".pq-vp__datos, .pq-aviso")
+              .first()
+              .waitFor({ timeout: 30_000 })
+              .catch(() => {});
+            const m = await abierta.evaluate((d) => {
+              const caja = d.querySelector(".pq-vp__caja");
+              const r = d.getBoundingClientRect();
+              return {
+                datos: d.querySelectorAll(".pq-vp__datos dt").length,
+                cabe:
+                  r.left >= -1 &&
+                  r.top >= -1 &&
+                  r.right <= window.innerWidth + 1 &&
+                  r.bottom <= window.innerHeight + 1,
+                desborda:
+                  caja.scrollWidth > caja.clientWidth ||
+                  document.documentElement.scrollWidth > window.innerWidth,
+                dentro: d.contains(document.activeElement),
+                ancho: Math.round(r.width),
+                alto: Math.round(r.height),
+              };
+            });
+            anotar(
+              lista,
+              `a ${vista.nombre}: la ventana cabe, no desborda y tiene el foco`,
+              m.datos > 0 && m.cabe && !m.desborda && m.dentro,
+              `${m.ancho}×${m.alto} px · ${m.datos} datos`,
+            );
+            await pag.screenshot({
+              path: path.join(salida, `vista-rapida-${lista}-${vista.nombre}.png`),
+            });
+            await pag.keyboard.press("Escape");
+            await pag.waitForTimeout(300);
+          }
+          await otro.close();
+        }
+      }
       hallazgos.push({ pantalla: "consola", ancho: ancho.nombre, errores });
       hallazgos.push({ pantalla: "peticiones-fallidas", ancho: ancho.nombre, fallidas });
       await contexto.close();

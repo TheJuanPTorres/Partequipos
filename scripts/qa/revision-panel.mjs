@@ -42,6 +42,9 @@
  * - Modo `archivo-viejo` (subida a Payload 3.90): `archivo-viejo crear` sube una imagen «QA- archivo
  *   viejo» contra un preview con el código anterior; `archivo-viejo`, contra el preview nuevo,
  *   comprueba que se sirve, le cambia el alt y la borra. Solo toca esa imagen.
+ * - Modo `vista-rapida` (tanda 28 t1): la miniatura de una fila abre la ventana con sus fotos y
+ *   datos (usadas, nuevas, modelos, marcas y artículos); teclado, «Siguiente», foco y 403 sin
+ *   sesión; solo lee.
  * - Modo `sinonimo` (#631): «Crear sinónimo» desde «Búsquedas sin resultado», por efecto; crea una
  *   búsqueda de prueba y devuelve «Sinónimos propios» a como estaba.
  * - No escribe nada en el panel, salvo el modo `arrastrar`, que cambia el orden y lo devuelve: solo navega y lee. En modo `ficha` pulsa
@@ -54,6 +57,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { instalarDerivacion } from "../../src/lib/preview/derivacion.mjs";
+import { contraste } from "../../src/lib/qa/contraste.mjs";
 
 /*
  * `playwright-core` NO está en node_modules: lo trae `npx -p`, igual que
@@ -2491,6 +2495,305 @@ try {
           final === 404,
           `HTTP ${final} a los 70 s del borrado${final === 404 ? "" : " (el fichero sigue en el Blob)"}`,
         );
+      }
+      hallazgos.push({ pantalla: "consola", ancho: ancho.nombre, errores });
+      hallazgos.push({ pantalla: "peticiones-fallidas", ancho: ancho.nombre, fallidas });
+      await contexto.close();
+      continue;
+    }
+
+    /*
+     * Modo `vista-rapida` (tanda 28 t1): la miniatura de una fila abre la ventana con sus fotos y
+     * datos. Por lista: la miniatura es un botón con nombre y el nombre sigue enlazando a la ficha;
+     * la ventana carga, ←/→ pasan de foto, «Siguiente» cambia de fila sin cerrar, nada desborda,
+     * Esc cierra y el foco vuelve a la miniatura de la fila que se veía. Sin sesión, 403. Solo lee.
+     * Capturas: `vista-rapida-<lista>-<ancho>.png`.
+     */
+    if (MODO === "vista-rapida") {
+      const LISTAS = ancho.movil
+        ? ["equipos-usados", "equipos-nuevos", "modelos-repuesto"]
+        : ["equipos-usados", "equipos-nuevos", "modelos-repuesto", "marcas", "articulos"];
+      const anotar = (lista, paso, ok, detalle = "") => {
+        hallazgos.push({ pantalla: "vista-rapida", ancho: ancho.nombre, lista, paso, ok, detalle });
+        decir(
+          `${ok ? "✓" : "✗"} ${lista} (${ancho.nombre}): ${paso}${detalle ? ` — ${detalle}` : ""}`,
+        );
+      };
+      for (const lista of LISTAS) {
+        await pagina.goto(`${base}/admin/collections/${lista}?limit=10`, {
+          waitUntil: "networkidle",
+        });
+        const botones = pagina.locator("button[data-vista-rapida]");
+        const cuantos = await botones.count();
+        if (cuantos === 0) {
+          anotar(lista, "la lista tiene miniaturas con vista rápida", false, "ninguna");
+          continue;
+        }
+        const primero = botones.first();
+        const etiqueta = (await primero.getAttribute("aria-label")) ?? "";
+        const idFila = await primero.getAttribute("data-id");
+        anotar(
+          lista,
+          "la miniatura es un botón con nombre",
+          /^Vista rápida de .+/.test(etiqueta),
+          etiqueta,
+        );
+        // El nombre de la fila sigue abriendo la ficha (un enlace, fuera del botón).
+        const enlaces = await pagina
+          .locator(`table a[href$="/collections/${lista}/${idFila}"]`)
+          .count();
+        anotar(
+          lista,
+          "el nombre de la fila enlaza a la ficha",
+          enlaces > 0,
+          `${enlaces} enlace(s)`,
+        );
+
+        await primero.click();
+        const ventana = pagina.locator("dialog.pq-vp[open]");
+        await ventana.waitFor({ timeout: 15_000 });
+        await ventana
+          .locator(".pq-vp__datos, .pq-aviso")
+          .first()
+          .waitFor({ timeout: 30_000 })
+          .catch(() => {});
+        const leer = () =>
+          ventana.evaluate((d) => ({
+            titulo: d.querySelector(".pq-vp__titulo")?.textContent?.trim() ?? "",
+            datos: [...d.querySelectorAll(".pq-vp__datos dt")].map((n) => n.textContent.trim()),
+            fotos:
+              d.querySelectorAll(".pq-vr__mini").length ||
+              (d.querySelector(".pq-vp__imagen") ? 1 : 0),
+            contador: d.querySelector(".pq-vr__contador")?.textContent?.trim() ?? "",
+            estado: d.querySelector(".pq-vr__estado")?.textContent?.trim() ?? "",
+            editar: d.querySelector(".pq-vr__accion--principal")?.getAttribute("href") ?? "",
+            // El texto de los botones se tiene que LEER: contraste del texto con su fondo.
+            // Los colores de los botones, como canales: el contraste se calcula fuera,
+            // con `contraste` (src/lib/qa/contraste.mjs), que tiene sus pruebas.
+            colores: [...d.querySelectorAll(".pq-vr__accion")].map((a) => {
+              // El navegador convierte cualquier color (oklch, color-mix…) a sus cuatro
+              // canales al pintarlo en un lienzo: se leen de ahí, sin interpretar texto.
+              const canales = (color) => {
+                const c = document.createElement("canvas").getContext("2d");
+                c.clearRect(0, 0, 1, 1);
+                c.fillStyle = color;
+                c.fillRect(0, 0, 1, 1);
+                return [...c.getImageData(0, 0, 1, 1).data];
+              };
+              // El fondo es el del primer elemento, de este hacia arriba, que pinta uno
+              // opaco: un botón de fondo transparente se lee sobre el de la ventana.
+              let fondo = null;
+              for (let e = a; e && !fondo; e = e.parentElement) {
+                const c = canales(getComputedStyle(e).backgroundColor);
+                if (c[3] >= 250) fondo = c;
+              }
+              return {
+                nombre: a.textContent.trim(),
+                texto: canales(getComputedStyle(a).color),
+                fondo,
+              };
+            }),
+            verEnSitio: [...d.querySelectorAll(".pq-vr__accion")].some((a) =>
+              a.textContent.includes("Ver en el sitio"),
+            ),
+            posicion: d.querySelector(".pq-vr__posicion")?.textContent?.trim() ?? "",
+            dentro: d.contains(document.activeElement),
+            desborda:
+              d.querySelector(".pq-vp__caja").scrollWidth >
+                d.querySelector(".pq-vp__caja").clientWidth ||
+              document.documentElement.scrollWidth > window.innerWidth,
+            cabe: d.getBoundingClientRect().right <= window.innerWidth + 1,
+          }));
+        let v = await leer();
+        anotar(
+          lista,
+          "la ventana carga sus datos",
+          v.datos.length > 0 && v.editar.endsWith(`/collections/${lista}/${idFila}`),
+          `«${v.titulo.slice(0, 70)}» · ${v.fotos} foto(s) · ${v.estado || "sin estado"} · ` +
+            `datos: ${v.datos.join(", ")} · ver en el sitio: ${v.verEnSitio ? "sí" : "no"}`,
+        );
+        anotar(lista, "el foco queda dentro y nada desborda", v.dentro && !v.desborda && v.cabe);
+        anotar(
+          lista,
+          "el texto de «Editar» y «Ver en el sitio» se lee (contraste de 4,5 o más)",
+          v.colores.length > 0 && v.colores.every((c) => contraste(c.texto, c.fondo) >= 4.5),
+          v.colores
+            .map(
+              (c) =>
+                `${c.nombre}: ${contraste(c.texto, c.fondo)} (texto ${c.texto.slice(0, 3).join(",")} sobre ${c.fondo ? c.fondo.slice(0, 3).join(",") : "sin fondo opaco"})`,
+            )
+            .join(" · "),
+        );
+        if (v.fotos > 1) {
+          await pagina.keyboard.press("ArrowRight");
+          await pagina.waitForTimeout(300);
+          const tras = (await leer()).contador;
+          anotar(lista, "→ pasa a la foto siguiente", /^Foto 2 de /.test(tras), tras);
+        }
+        // La foto se tiene que VER: cargada y con tamaño. Se espera a que cargue antes de
+        // capturar (una captura anterior salió sin foto porque aún no había llegado).
+        if (v.fotos > 0) {
+          const foto = ventana.locator("img.pq-vp__imagen").first();
+          const vista = await foto
+            .evaluate(
+              (img) =>
+                new Promise((listo) => {
+                  const medir = () => {
+                    const r = img.getBoundingClientRect();
+                    listo({
+                      cargada: img.complete && img.naturalWidth > 0,
+                      ancho: Math.round(r.width),
+                      alto: Math.round(r.height),
+                    });
+                  };
+                  if (img.complete) return medir();
+                  img.addEventListener("load", medir, { once: true });
+                  img.addEventListener("error", medir, { once: true });
+                  setTimeout(medir, 15_000);
+                }),
+            )
+            .catch(() => ({ cargada: false, ancho: 0, alto: 0 }));
+          anotar(
+            lista,
+            "la foto se ve en la ventana (cargada y con tamaño)",
+            vista.cargada && vista.ancho >= 80 && vista.alto >= 60,
+            `${vista.cargada ? "cargada" : "sin cargar"}, ${vista.ancho} × ${vista.alto} px`,
+          );
+        }
+        await pagina.screenshot({
+          path: path.join(salida, `vista-rapida-${lista}-${ancho.nombre}.png`),
+        });
+
+        const siguiente = ventana.locator(".pq-vr__fila", { hasText: "Siguiente" });
+        let idActual = idFila;
+        if (
+          (await siguiente.count()) > 0 &&
+          (await siguiente.getAttribute("aria-disabled")) !== "true"
+        ) {
+          await siguiente.click();
+          await ventana
+            .locator(".pq-vp__datos")
+            .first()
+            .waitFor({ timeout: 30_000 })
+            .catch(() => {});
+          const otra = await leer();
+          anotar(
+            lista,
+            "«Siguiente» cambia de fila sin cerrar",
+            otra.posicion.startsWith("2 de") && otra.editar !== v.editar,
+            `${otra.posicion} · «${otra.titulo.slice(0, 60)}»`,
+          );
+          idActual = otra.editar.split("/").pop();
+          v = otra;
+        }
+        await pagina.keyboard.press("Escape");
+        await pagina.waitForTimeout(400);
+        const cierre = await pagina.evaluate(() => ({
+          abierta: !!document.querySelector("dialog.pq-vp[open]"),
+          foco: document.activeElement?.getAttribute("data-id") ?? null,
+          esBoton: document.activeElement?.hasAttribute("data-vista-rapida") ?? false,
+        }));
+        anotar(
+          lista,
+          "Esc cierra y el foco vuelve a la miniatura de la fila vista",
+          !cierre.abierta && cierre.esBoton && cierre.foco === idActual,
+          JSON.stringify(cierre),
+        );
+        if (lista === "equipos-usados" && !ancho.movil) {
+          const sinSesion = await pagina.evaluate(async (ruta) => {
+            const r = await fetch(ruta, { credentials: "omit" });
+            return r.status;
+          }, `/api/${lista}/${idFila}/vista-rapida/`);
+          anotar(
+            lista,
+            "sin sesión, el servidor no da los datos",
+            sinSesion === 403,
+            `HTTP ${sinSesion}`,
+          );
+        }
+      }
+
+      /*
+       * OTROS ANCHOS Y ZOOM (solo en la pasada de escritorio): la ventana abierta a 768, 1024,
+       * 1920 y 2560 en las tres listas de producto, a 3840 solo en usadas, y con zoom del 200 % a
+       * 1440 (una ventana de 720 px con el doble de densidad). Una página cada vez. Comprueba que
+       * la ventana cabe, que nada desborda y que el foco queda dentro; deja una captura por vista.
+       */
+      if (!ancho.movil) {
+        const PRODUCTOS = ["equipos-usados", "equipos-nuevos", "modelos-repuesto"];
+        const VISTAS = [
+          { nombre: "768", viewport: { width: 768, height: 1024 }, listas: PRODUCTOS },
+          { nombre: "1024", viewport: { width: 1024, height: 768 }, listas: PRODUCTOS },
+          { nombre: "1920", viewport: { width: 1920, height: 1080 }, listas: PRODUCTOS },
+          { nombre: "2560", viewport: { width: 2560, height: 1440 }, listas: PRODUCTOS },
+          { nombre: "3840", viewport: { width: 3840, height: 2160 }, listas: ["equipos-usados"] },
+          {
+            nombre: "1440-zoom200",
+            viewport: { width: 720, height: 450 },
+            densidad: 2,
+            listas: PRODUCTOS,
+          },
+        ];
+        const sesion = await contexto.storageState();
+        for (const vista of VISTAS) {
+          const otro = await navegador.newContext({
+            viewport: vista.viewport,
+            deviceScaleFactor: vista.densidad ?? 1,
+            locale: "es-CO",
+            storageState: sesion,
+          });
+          await instalarDerivacion(otro, origin, bypass);
+          const pag = await otro.newPage();
+          for (const lista of vista.listas) {
+            await pag.goto(`${base}/admin/collections/${lista}?limit=10`, {
+              waitUntil: "networkidle",
+            });
+            const boton = pag.locator("button[data-vista-rapida]").first();
+            if ((await boton.count()) === 0) {
+              anotar(lista, `a ${vista.nombre}: hay miniaturas con vista rápida`, false, "ninguna");
+              continue;
+            }
+            await boton.scrollIntoViewIfNeeded();
+            await boton.click();
+            const abierta = pag.locator("dialog.pq-vp[open]");
+            await abierta.waitFor({ timeout: 15_000 });
+            await abierta
+              .locator(".pq-vp__datos, .pq-aviso")
+              .first()
+              .waitFor({ timeout: 30_000 })
+              .catch(() => {});
+            const m = await abierta.evaluate((d) => {
+              const caja = d.querySelector(".pq-vp__caja");
+              const r = d.getBoundingClientRect();
+              return {
+                datos: d.querySelectorAll(".pq-vp__datos dt").length,
+                cabe:
+                  r.left >= -1 &&
+                  r.top >= -1 &&
+                  r.right <= window.innerWidth + 1 &&
+                  r.bottom <= window.innerHeight + 1,
+                desborda:
+                  caja.scrollWidth > caja.clientWidth ||
+                  document.documentElement.scrollWidth > window.innerWidth,
+                dentro: d.contains(document.activeElement),
+                ancho: Math.round(r.width),
+                alto: Math.round(r.height),
+              };
+            });
+            anotar(
+              lista,
+              `a ${vista.nombre}: la ventana cabe, no desborda y tiene el foco`,
+              m.datos > 0 && m.cabe && !m.desborda && m.dentro,
+              `${m.ancho}×${m.alto} px · ${m.datos} datos`,
+            );
+            await pag.screenshot({
+              path: path.join(salida, `vista-rapida-${lista}-${vista.nombre}.png`),
+            });
+            await pag.keyboard.press("Escape");
+            await pag.waitForTimeout(300);
+          }
+          await otro.close();
+        }
       }
       hallazgos.push({ pantalla: "consola", ancho: ancho.nombre, errores });
       hallazgos.push({ pantalla: "peticiones-fallidas", ancho: ancho.nombre, fallidas });

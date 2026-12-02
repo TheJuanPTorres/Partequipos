@@ -2416,10 +2416,21 @@ html[data-theme="dark"] :is(.auth-fields, .where-builder, .group-by-builder, .up
     flex: none;
   }
 
-  &:hover .pq-celda-nombre__texto,
-  &:focus-visible .pq-celda-nombre__texto {
-    text-decoration: underline;
-    text-underline-offset: 2px;
+  // El nombre es el enlace a la ficha; la miniatura, a su lado, el botón de la vista rápida.
+  &__texto {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--pq-foreground);
+      outline-offset: 2px;
+      border-radius: 2px;
+    }
   }
 }
 
@@ -3046,4 +3057,248 @@ html[data-theme="dark"] :is(.auth-fields, .where-builder, .group-by-builder, .up
     color: var(--pq-foreground);
     font-size: 12px;
   }
+}
+
+/* ==========================================================================
+ * VISTA RÁPIDA DE UNA FILA (tanda 28 t1)
+ * --------------------------------------------------------------------------
+ * La miniatura de la lista es un botón que abre la ventana (`MarcoVentana`,
+ * la misma de la vista previa de archivos: reutiliza `.pq-vp…`). Aquí va solo
+ * lo propio: el botón de la miniatura, la galería y las acciones. Sin
+ * animaciones.
+ * ========================================================================== */
+.pq-miniatura-boton {
+  display: inline-flex;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--pq-radius-lg);
+  background: none;
+  cursor: zoom-in;
+  vertical-align: middle;
+
+  &:hover .pq-miniatura {
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklab, var(--pq-foreground) 10%, transparent),
+      0 0 0 2px var(--pq-foreground);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--pq-foreground);
+    outline-offset: 2px;
+  }
+}
+
+.pq-vr {
+  // «Anterior / Siguiente» por las filas de la lista, en la cabecera de la ventana.
+  &__filas {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__fila,
+  &__accion {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--pq-campo-borde);
+    border-radius: var(--pq-radius-lg);
+    background: var(--pq-background);
+    color: var(--pq-foreground);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover:not([aria-disabled="true"]) {
+      background: var(--pq-muted);
+    }
+
+    &[aria-disabled="true"] {
+      color: var(--pq-muted-foreground);
+      cursor: default;
+      opacity: 0.6;
+    }
+  }
+
+  &__accion--principal {
+    border-color: var(--pq-foreground);
+    background: var(--pq-foreground);
+    color: var(--pq-background);
+
+    &:hover {
+      background: color-mix(in oklab, var(--pq-foreground) 85%, var(--pq-background));
+    }
+  }
+
+  &__posicion,
+  &__contador {
+    margin: 0;
+    color: var(--pq-muted-foreground);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  &__contador {
+    text-align: center;
+  }
+
+  &__galeria {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  // El lienzo de `.pq-vp`, con las flechas a los lados de la foto.
+  &__lienzo {
+    position: relative;
+  }
+
+  &__flecha {
+    position: absolute;
+    top: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--pq-campo-borde);
+    border-radius: 999px;
+    background: var(--pq-background);
+    color: var(--pq-foreground);
+    cursor: pointer;
+    translate: 0 -50%;
+
+    &--anterior {
+      left: 8px;
+    }
+
+    &--siguiente {
+      right: 8px;
+    }
+
+    &:hover:not([aria-disabled="true"]) {
+      background: var(--pq-muted);
+    }
+
+    &[aria-disabled="true"] {
+      cursor: default;
+      opacity: 0.45;
+    }
+  }
+
+  &__tira {
+    display: flex;
+    gap: 6px;
+    margin: 0;
+    padding: 4px;
+    overflow-x: auto;
+    list-style: none;
+    overscroll-behavior-x: contain;
+
+    li {
+      flex: none;
+    }
+  }
+
+  &__mini {
+    display: block;
+    width: 64px;
+    height: 48px;
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid transparent;
+    border-radius: var(--pq-radius-lg);
+    background: var(--pq-muted);
+    cursor: pointer;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    &[aria-current="true"] {
+      border-color: var(--pq-foreground);
+    }
+  }
+
+  &__resumen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+  }
+
+  // El estado se dice con texto; el color solo acompaña.
+  &__estado {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 0 8px;
+    border: 1px solid var(--pq-campo-borde);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+
+    &[data-tono="bien"] {
+      border-color: var(--pq-success-foreground);
+      color: var(--pq-success-foreground);
+    }
+
+    &[data-tono="aviso"] {
+      border-color: var(--pq-warning-foreground);
+      color: var(--pq-warning-foreground);
+    }
+  }
+
+  &__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+  }
+}
+
+// En pantallas estrechas, «Anterior / Siguiente» baja a su propia línea bajo el título.
+@media (max-width: 640px) {
+  .pq-vp__cabecera:has(.pq-vr__filas) {
+    flex-wrap: wrap;
+
+    .pq-vp__titulo {
+      flex: 1 1 0;
+    }
+
+    .pq-vr__filas {
+      order: 3;
+      flex: 1 1 100%;
+      justify-content: space-between;
+    }
+  }
+}
+
+// El título ocupa el hueco y «Anterior / Siguiente» queda junto a la X.
+.pq-vp__cabecera:has(.pq-vr__filas) .pq-vp__titulo {
+  flex: 1 1 0;
+}
+
+// Los enlaces con forma de botón de la vista rápida («Editar», «Ver en el sitio»). Con el
+// selector de la ventana delante: `.pq-vp a { color: inherit }` les ganaba por especificidad y
+// «Editar» salía con el texto del mismo color que su fondo (negro sobre negro).
+.pq-vp a.pq-vr__accion {
+  color: var(--pq-foreground);
+  text-decoration: none;
+}
+
+.pq-vp a.pq-vr__accion--principal {
+  color: var(--pq-background);
 }

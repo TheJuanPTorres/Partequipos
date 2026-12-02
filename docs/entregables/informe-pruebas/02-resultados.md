@@ -76,7 +76,9 @@ lo detectó esta misma medición y se corrigió antes de publicar.
 
 Al medir la muestra apareció un caso nuevo, en una página que no estaba entre las 14: en «Trabaja
 con nosotros», a 390 px, el botón tapa dos enlaces de ciudad de la lista de vacantes al abrir la
-página. Ya ocurría antes del cambio (medido también sin él). Está en los defectos abiertos.
+página. Ya ocurría antes del cambio (medido también sin él). **Corregido y comprobado** (#654, publicado el
+2026-12-02 en `a09105f1`): la lista de ciudades lleva la misma marca y el botón la esquiva. Vuelto
+a medir en la vista previa del cambio a 360 y 390 px: 2 medidas sin fallos.
 
 Ningún caso de página más ancha que la ventana, de texto cortado ni de textos que se pisan.
 

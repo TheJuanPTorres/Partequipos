@@ -10,7 +10,8 @@
   cabeceras de seguridad y la API cerrada.
 - En 294 medidas de pantalla (14 páginas, de 360 a 3840 px y con zoom del 80 al 200 %) hubo 4 con
   fallo, de 2 problemas leves con el botón flotante de WhatsApp. Los dos están corregidos y
-  comprobados (#653). Queda uno del mismo tipo, leve, en una página que no estaba entre las 14.
+  comprobados (#653). Uno más del mismo tipo, leve, en una página que no estaba entre las 14,
+  también está corregido y comprobado (#654).
 - Los defectos graves de esta campaña se encontraron en la vista previa y se corrigieron antes de
   llegar al sitio publicado.
 

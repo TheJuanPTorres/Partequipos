@@ -3290,3 +3290,15 @@ html[data-theme="dark"] :is(.auth-fields, .where-builder, .group-by-builder, .up
 .pq-vp__cabecera:has(.pq-vr__filas) .pq-vp__titulo {
   flex: 1 1 0;
 }
+
+// Los enlaces con forma de botón de la vista rápida («Editar», «Ver en el sitio»). Con el
+// selector de la ventana delante: `.pq-vp a { color: inherit }` les ganaba por especificidad y
+// «Editar» salía con el texto del mismo color que su fondo (negro sobre negro).
+.pq-vp a.pq-vr__accion {
+  color: var(--pq-foreground);
+  text-decoration: none;
+}
+
+.pq-vp a.pq-vr__accion--principal {
+  color: var(--pq-background);
+}

@@ -2389,6 +2389,27 @@ try {
             contador: d.querySelector(".pq-vr__contador")?.textContent?.trim() ?? "",
             estado: d.querySelector(".pq-vr__estado")?.textContent?.trim() ?? "",
             editar: d.querySelector(".pq-vr__accion--principal")?.getAttribute("href") ?? "",
+            // El texto de los botones se tiene que LEER: contraste del texto con su fondo.
+            contrastes: [...d.querySelectorAll(".pq-vr__accion")].map((a) => {
+              const luz = (color) => {
+                const [r, g, b] = (color.match(/[d.]+/g) ?? [0, 0, 0]).slice(0, 3).map((n) => {
+                  const c = Number(n) / 255;
+                  return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+                });
+                return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+              };
+              // El navegador convierte cualquier color a rgb() al pintarlo en un lienzo.
+              const aRgb = (color) => {
+                const c = document.createElement("canvas").getContext("2d");
+                c.fillStyle = color;
+                c.fillRect(0, 0, 1, 1);
+                const [r, g, b] = c.getImageData(0, 0, 1, 1).data;
+                return `rgb(${r}, ${g}, ${b})`;
+              };
+              const estilo = getComputedStyle(a);
+              const [x, y] = [luz(aRgb(estilo.color)), luz(aRgb(estilo.backgroundColor))];
+              return Math.round(((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)) * 10) / 10;
+            }),
             verEnSitio: [...d.querySelectorAll(".pq-vr__accion")].some((a) =>
               a.textContent.includes("Ver en el sitio"),
             ),
@@ -2409,6 +2430,12 @@ try {
             `datos: ${v.datos.join(", ")} · ver en el sitio: ${v.verEnSitio ? "sí" : "no"}`,
         );
         anotar(lista, "el foco queda dentro y nada desborda", v.dentro && !v.desborda && v.cabe);
+        anotar(
+          lista,
+          "el texto de «Editar» y «Ver en el sitio» se lee (contraste de 4,5 o más)",
+          v.contrastes.length > 0 && v.contrastes.every((c) => c >= 4.5),
+          v.contrastes.join(" y "),
+        );
         if (v.fotos > 1) {
           await pagina.keyboard.press("ArrowRight");
           await pagina.waitForTimeout(300);

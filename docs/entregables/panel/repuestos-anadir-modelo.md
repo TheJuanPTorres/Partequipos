@@ -1,6 +1,6 @@
 # Repuestos: añadir un modelo
 
-> **Probado el: PENDIENTE (se rellena al ejecutar los pasos en el preview), versión <commit>.**
+> **Probado el: PENDIENTE (se rellena al ejecutar los pasos en el preview), versión \<commit\>.**
 
 Un **modelo** es una máquina concreta de una marca, por ejemplo «Excavadora Caterpillar 320D». Cada modelo tiene su propia página en la web, con su foto, su descripción y el formulario para cotizar repuestos.
 

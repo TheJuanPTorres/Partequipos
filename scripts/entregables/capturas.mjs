@@ -150,10 +150,15 @@ try {
 
   // 03 · formulario completo (marca y tipo: la primera opción que haya)
   await p.locator("#field-nombre").fill(NOMBRE);
-  for (const campo of ["marca", "tipo"]) {
-    await p.locator(`#field-${campo}`).click();
-    await p.locator(".rs__option").first().click();
-  }
+  // Los tipos que ofrece el panel dependen de la marca elegida: tras elegirla hay que esperar a que
+  // se recarguen, o se coge un tipo de otra marca («El tipo … es de otra marca»).
+  await p.locator("#field-marca").click();
+  await p.locator(".rs__option").first().click();
+  await p.waitForLoadState("networkidle");
+  await p.waitForTimeout(2000);
+  await p.locator("#field-tipo").click();
+  await p.locator(".rs__option").first().waitFor({ timeout: 15_000 });
+  await p.locator(".rs__option").first().click();
   await p.locator("#field-codigo").fill("QA-000");
   await p
     .locator("#field-descripcion")

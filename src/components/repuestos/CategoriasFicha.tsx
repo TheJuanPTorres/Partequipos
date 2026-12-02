@@ -1,3 +1,4 @@
+import { ActivadorVideoTarjetas } from "@/components/repuestos/videoTarjeta/ActivadorVideoTarjetas";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -46,12 +47,18 @@ export function CategoriasFicha({
         {conEnlace.map((c) => {
           const destino = destinoPorNombre(c.enlaceTienda, c.titulo, tienda);
           return (
-            <li key={c.clave} className={estilos.caja}>
+            // Con «Vídeo de la tarjeta», el efecto con vídeo (tanda 27 t6, `ActivadorVideoTarjetas`).
+            <li
+              key={c.clave}
+              className={estilos.caja}
+              data-tarjeta-video={c.video?.url}
+              data-tarjeta-nombre={c.video ? c.titulo : undefined}
+            >
               <Link
                 href={c.href ?? "#"}
                 className={`${estilos.tarjeta} ${destino ? estilos.conTienda : ""}`}
               >
-                <span className={estilos.panel}>
+                <span className={estilos.panel} data-video-hueco="">
                   <span aria-hidden="true" className={estilos.luz} />
                   {c.imagen ? (
                     <span className={estilos.foto}>
@@ -95,6 +102,7 @@ export function CategoriasFicha({
           );
         })}
       </ul>
+      {conEnlace.some((c) => c.video) ? <ActivadorVideoTarjetas /> : null}
     </section>
   );
 }

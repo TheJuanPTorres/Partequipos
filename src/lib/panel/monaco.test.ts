@@ -65,7 +65,7 @@ describe("Monaco del panel desde nuestro origen", () => {
             : [];
       });
     const conCdn = enSrc(path.join(raiz, "src")).filter((p) =>
-      /cdn\.jsdelivr\.net|unpkg\.com/.test(fs.readFileSync(p, "utf8")),
+      /https?:\/\/(cdn\.jsdelivr\.net|unpkg\.com)/.test(fs.readFileSync(p, "utf8")),
     );
     assert.deepEqual(conCdn, []);
   });

@@ -36,15 +36,62 @@ describe("Monaco del panel desde nuestro origen", () => {
     assert.equal(json("package.json").dependencies!["@monaco-editor/react"], deUi);
   });
 
-  it("el proveedor del panel apunta el cargador a la ruta propia y está registrado", () => {
-    const proveedor = leer("src/components/admin/MonacoLocal.tsx");
-    assert.match(proveedor, /loader\.config\(\{ paths: \{ vs: RUTA_MONACO \} \}\)/);
-    assert.match(leer("src/payload.config.ts"), /"\/components\/admin\/MonacoLocal"/);
+  it("el campo propio carga Monaco con NUESTRO cargador y nuestra ruta antes de pintar el de Payload", () => {
+    const campo = leer("src/components/admin/codigo/CampoMonaco.tsx");
+    assert.match(campo, /import \{ loader \} from "@monaco-editor\/react"/);
     assert.match(
-      leer("src/app/(payload)/admin/importMap.js"),
-      /"\/components\/admin\/MonacoLocal#default"/,
+      campo,
+      /loader\.config\(\{ paths: \{ vs: RUTA_MONACO \} \}\);\s*cargando = loader\.init\(\)/,
     );
+    // El campo de Payload solo se pinta cuando Monaco ya está cargado.
+    assert.match(campo, /if \(estado === "listo"\) return <CodeField \{\.\.\.props\} \/>;/);
+    assert.match(campo, /if \(estado === "listo"\) return <JSONField \{\.\.\.props\} \/>;/);
+    const mapa = leer("src/app/(payload)/admin/importMap.js");
+    assert.match(mapa, /"\/components\/admin\/codigo\/CampoMonaco#CampoCodigo"/);
+    assert.match(mapa, /"\/components\/admin\/codigo\/CampoMonaco#CampoJson"/);
     assert.equal(RUTA_MONACO, `/${CARPETA_MONACO}/${MONACO_VERSION}/vs`);
+  });
+
+  it("la copia del cargador que Payload lleva dentro usa window.monaco si ya existe (si no, este arreglo no sirve)", () => {
+    // `@payloadcms/ui` empaqueta su propia copia de `@monaco-editor/loader`, con el CDN escrito:
+    // configurar la nuestra no la toca. Lo que funciona es que, si `window.monaco.editor` ya
+    // existe al iniciarse, no pide nada. Si una actualización quita ese atajo, esto falla.
+    const dir = path.join(raiz, "node_modules/@payloadcms/ui/dist/exports/client");
+    const conCdn = fs
+      .readdirSync(dir)
+      .filter((f) => f.endsWith(".js"))
+      .map((f) => fs.readFileSync(path.join(dir, f), "utf8"))
+      .filter((t) => t.includes("cdn.jsdelivr.net/npm/monaco-editor@"));
+    assert.ok(conCdn.length >= 1, "no se encontró el cargador empaquetado de Payload");
+    for (const t of conCdn) assert.match(t, /window\.monaco&&window\.monaco\.editor\)return/);
+  });
+
+  it("todo campo code o json visible del panel usa el campo propio", () => {
+    const dirs = ["src/collections", "src/globals", "src/lib/fields"];
+    const ficheros = (d: string): string[] =>
+      fs
+        .readdirSync(path.join(raiz, d), { withFileTypes: true })
+        .flatMap((e) =>
+          e.isDirectory()
+            ? ficheros(path.join(d, e.name))
+            : /\.ts$/.test(e.name) && !e.name.endsWith(".test.ts")
+              ? [path.join(d, e.name)]
+              : [],
+        );
+    const SALTO = String.fromCharCode(10);
+    const sinCampo: string[] = [];
+    for (const f of dirs.flatMap(ficheros)) {
+      const texto = leer(f);
+      for (const m of texto.matchAll(/type: "(code|json)"/g)) {
+        // El bloque del campo: hasta la siguiente definición de campo (`name:`) o 25 líneas.
+        const resto = texto.slice(m.index).split(SALTO).slice(1, 25);
+        const fin = resto.findIndex((l) => /^\s*name: "/.test(l));
+        const cuerpo = (fin === -1 ? resto : resto.slice(0, fin)).join(SALTO);
+        if (!/CAMPO_CODIGO|CAMPO_JSON|hidden: true/.test(cuerpo))
+          sinCampo.push(`${f}:${texto.slice(0, m.index).split(SALTO).length}`);
+      }
+    }
+    assert.deepEqual(sinCampo, []);
   });
 
   it("los ficheros se copian en build y dev, y no entran en git", () => {

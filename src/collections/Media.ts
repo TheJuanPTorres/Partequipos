@@ -5,6 +5,7 @@ import { formatoDeImagenPermitido } from "./hooks/formatoDeImagenPermitido";
 import { almacenEsperado } from "./hooks/almacenEsperado";
 import { sinDescargaRemota } from "./hooks/sinDescargaRemota";
 import { sinRecorte } from "./hooks/sinRecorte";
+import { anotarSubidaDirecta, conservarSubidaDirecta } from "./hooks/subidaDirectaIntacta";
 import { fechaActualizado } from "../lib/fields/fechasDeLista";
 import { urlMiniatura } from "../lib/panel/miniatura";
 
@@ -84,7 +85,16 @@ export const Media: CollectionConfig = {
   hooks: {
     // Primero el cierre de la descarga remota: esa vía no trae `req.file`, así
     // que el gancho de formato no la vería (§10.32).
-    beforeOperation: [almacenEsperado, sinDescargaRemota, sinRecorte, formatoDeImagenPermitido],
+    beforeOperation: [
+      almacenEsperado,
+      sinDescargaRemota,
+      sinRecorte,
+      formatoDeImagenPermitido,
+      // Al final: solo anota lo que los anteriores dejaron pasar.
+      anotarSubidaDirecta,
+    ],
+    // Payload 3.90 vaciaba las imágenes WebP de subida directa (ver el gancho).
+    beforeChange: [conservarSubidaDirecta],
   },
   fields: [
     // «Última modificación» como fecha relativa en la lista (F3).

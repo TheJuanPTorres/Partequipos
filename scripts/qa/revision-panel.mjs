@@ -2132,7 +2132,11 @@ try {
           const f = await fetch(d.url);
           const b = new Uint8Array(await f.arrayBuffer());
           const firma = String.fromCharCode(...b.slice(0, 4), ...b.slice(8, 12));
-          const mapa = await createImageBitmap(new Blob([b]));
+          // Un fichero vacío o roto no se puede abrir: se anota, no se rompe la pasada.
+          const mapa = await createImageBitmap(new Blob([b])).catch(() => ({
+            width: 0,
+            height: 0,
+          }));
           return {
             filename: d.filename,
             mimeType: d.mimeType,
@@ -2151,17 +2155,37 @@ try {
           const r = await fetch(`/api/media/${i}`, { method: "DELETE", credentials: "include" });
           return r.status;
         }, id);
+        /*
+         * Lo SERVIDO tiene que ser lo que dice el registro: mismo tamaño (y no 0), mismo tipo en
+         * la cabecera, mismo formato REAL (por la firma del contenido) y mismas medidas. Con
+         * Payload 3.90 las WebP de subida directa quedaban en 0 bytes con el registro «bien».
+         */
+        const FIRMAS = { "image/webp": /^RIFFWEBP/, "image/png": /^.PNG/, "image/jpeg": /^ÿØÿ/ };
+        const igual =
+          doc.servido.estado === 200 &&
+          doc.servido.bytes > 0 &&
+          doc.servido.bytes === doc.filesize &&
+          doc.servido.tipo === doc.mimeType &&
+          (FIRMAS[doc.mimeType]?.test(doc.servido.firma) ?? false) &&
+          doc.servido.medidas === doc.medidas;
         hallazgos.push({
           pantalla: "imagen",
           nombre,
           original: datos.length,
           id,
           ...doc,
+          servidoIgualQueElRegistro: igual,
           avisos,
           borrada,
         });
+        if (!igual) {
+          decir(
+            `✗ ${nombre}: lo servido NO coincide con el registro — registro ${doc.mimeType} ` +
+              `${doc.filesize} bytes ${doc.medidas}; servido ${JSON.stringify(doc.servido)}`,
+          );
+        }
         decir(
-          `✓ ${nombre} (${datos.length} bytes) → id ${id} · ${doc.filename} · ${doc.mimeType} · ` +
+          `${igual ? "✓" : "·"} ${nombre} (${datos.length} bytes) → id ${id} · ${doc.filename} · ${doc.mimeType} · ` +
             `${doc.filesize} bytes · ${doc.medidas} · servido ${JSON.stringify(doc.servido)} · ` +
             `avisos: ${avisos.join(" | ").slice(0, 300) || "ninguno"} · borrado: HTTP ${borrada}`,
         );

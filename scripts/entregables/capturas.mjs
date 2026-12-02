@@ -46,6 +46,8 @@ const ahora = new Date();
 const dos = (n) => String(n).padStart(2, "0");
 const sello = `${ahora.getUTCFullYear()}${dos(ahora.getUTCMonth() + 1)}${dos(ahora.getUTCDate())}-${dos(ahora.getUTCHours())}${dos(ahora.getUTCMinutes())}`;
 const NOMBRE = "QA-entregables-modelo";
+const MARCA = "Bobcat";
+const TIPO = "Miniexcavadora";
 const nombreUsado = `${NOMBRE}-${sello}`;
 const base = (process.argv[2] ?? "").replace(/\/$/, "");
 if (!base) fallar("Uso: npm run entregables:capturas -- <url del preview>");
@@ -158,13 +160,24 @@ try {
   await p.locator("#field-nombre").fill(nombreUsado);
   // Los tipos que ofrece el panel dependen de la marca elegida: tras elegirla hay que esperar a que
   // se recarguen, o se coge un tipo de otra marca («El tipo … es de otra marca»).
-  await p.locator("#field-marca").click();
-  await p.locator(".rs__option").first().click();
+  // Marca y tipo CONCRETOS que casan (los del ejemplo del capítulo), elegidos por su nombre.
+  const elegir = async (campo, texto) => {
+    await p.locator(`#field-${campo}`).click();
+    await p.keyboard.type(texto);
+    const opcion = p
+      .locator(".rs__option")
+      .filter({ hasText: new RegExp(`^${texto}$`, "i") })
+      .first();
+    try {
+      await opcion.waitFor({ timeout: 15_000 });
+    } catch {
+      fallar(`No existe la opción «${texto}» en «${campo}» de este preview.`);
+    }
+    await opcion.click();
+  };
+  await elegir("marca", MARCA);
   await p.waitForLoadState("networkidle");
-  await p.waitForTimeout(2000);
-  await p.locator("#field-tipo").click();
-  await p.locator(".rs__option").first().waitFor({ timeout: 15_000 });
-  await p.locator(".rs__option").first().click();
+  await elegir("tipo", TIPO);
   await p.locator("#field-codigo").fill("QA-000");
   await p
     .locator("#field-descripcion")
@@ -201,7 +214,7 @@ try {
       .then(() => true)
       .catch(() => false);
   };
-  let guardado = await guardar();
+  const guardado = await guardar();
   if (!guardado) {
     // Diagnóstico: qué dice el panel y una captura del estado (sin datos reales: es la fila de prueba).
     const avisos = await p
@@ -210,14 +223,6 @@ try {
       .catch(() => []);
     decir(`· el guardado no confirmó. Avisos del panel: ${JSON.stringify(avisos)}`);
     await p.screenshot({ path: path.join(salida, "_depuracion-guardado.png"), fullPage: true });
-    const slug = p.locator("#field-slug");
-    if (await slug.isVisible().catch(() => false)) {
-      if (!(await slug.inputValue())) {
-        decir("· «Dirección web» vacía: la escribo a mano y reintento (el capítulo debe decirlo).");
-        await slug.fill(nombreUsado.toLowerCase());
-        guardado = await guardar();
-      }
-    }
   }
   if (!guardado)
     fallar("El modelo no se guardó (ver _depuracion-guardado.png y los avisos de arriba).");

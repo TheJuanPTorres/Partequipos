@@ -11,6 +11,14 @@ import { campoCodigo } from "../seguridad/acceso";
  * lee en «Lo que se quitó al guardar».
  */
 
+/**
+ * El `Field` que carga Monaco desde nuestro origen antes de pintar el campo de Payload (la CSP no
+ * deja ir al CDN): `src/components/admin/codigo/CampoMonaco.tsx`. TODO campo `code` o `json`
+ * visible en el panel lo usa (lo vigila `src/lib/panel/monaco.test.ts`).
+ */
+export const CAMPO_CODIGO = "/components/admin/codigo/CampoMonaco#CampoCodigo";
+export const CAMPO_JSON = "/components/admin/codigo/CampoMonaco#CampoJson";
+
 export const MAXIMO_HTML = 100_000;
 export const MAXIMO_CSS = 50_000;
 
@@ -41,7 +49,7 @@ export function camposDeCodigo(): Field[] {
       label: "HTML",
       access: { create: campoCodigo, update: campoCodigo },
       validate: longitud(MAXIMO_HTML, "El HTML"),
-      admin: { language: "html", description: AYUDA_HTML },
+      admin: { language: "html", description: AYUDA_HTML, components: { Field: CAMPO_CODIGO } },
     },
     {
       name: "css",
@@ -49,7 +57,7 @@ export function camposDeCodigo(): Field[] {
       label: "CSS",
       access: { create: campoCodigo, update: campoCodigo },
       validate: longitud(MAXIMO_CSS, "El CSS"),
-      admin: { language: "css", description: AYUDA_CSS },
+      admin: { language: "css", description: AYUDA_CSS, components: { Field: CAMPO_CODIGO } },
     },
     {
       name: "avisos",

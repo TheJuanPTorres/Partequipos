@@ -21,10 +21,11 @@
 - Su rendimiento: no se ha medido sobre esta versión.
 - Que funciona en Safari y en Firefox.
 - Que los avisos por correo llegan.
-- Que el contenido migrado está completo: 646 de las 650 direcciones del sitio actual tienen página
-  o redirección en la vista previa (3 de las otras 4 redirigen en el sitio publicado y 1 es una
-  página de prueba), pero falta el recuento por colección y repetir el cruce en el dominio
-  publicado.
+- Que el contenido migrado está completo: 648 de las 650 direcciones del sitio actual responden en
+  el sitio publicado con su página o su redirección (las otras 2 son una página de prueba y una
+  página de Dynapac que da 404, defecto abierto), y los recuentos de artículos, modelos y unidades
+  usadas cuadran en la vista previa; pero no se ha comparado el contenido de cada página con su
+  original ni se ha contado en la base del sitio publicado.
 - El resultado de 13 de los 35 puntos del QA externo, sin su informe original.
 
 ## 7.3 Recomendación

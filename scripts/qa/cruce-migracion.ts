@@ -87,7 +87,7 @@ function clave(ruta: string): string {
   } catch {
     /* se deja como venía */
   }
-  r = r.split("#")[0].split("?")[0];
+  r = (r.split("#")[0] ?? "").split("?")[0] ?? "";
   try {
     r = decodeURI(r);
   } catch {
@@ -98,13 +98,13 @@ function clave(ruta: string): string {
 }
 const conBarra = (r: string) => (r.endsWith("/") ? r : `${r}/`);
 
-const [cabecera, ...filas] = leerCsv(
+const [cabecera = [], ...filas] = leerCsv(
   fs.readFileSync(path.join(raiz, "docs", "url-map.csv"), "utf8"),
 );
 const iUrl = cabecera.indexOf("url");
 const iSeccion = cabecera.indexOf("seccion");
 if (iUrl < 0 || iSeccion < 0) fallar("docs/url-map.csv no tiene las columnas «url» y «seccion»");
-const direcciones = filas.map((f) => ({ ruta: clave(f[iUrl]), seccion: f[iSeccion] || "?" }));
+const direcciones = filas.map((f) => ({ ruta: clave(f[iUrl] ?? ""), seccion: f[iSeccion] || "?" }));
 
 const cliente = new Client({
   connectionString: process.env.DATABASE_URI,
@@ -180,7 +180,7 @@ async function cruzar(d: { ruta: string; seccion: string }): Promise<Resultado> 
   if (r.fuera) return { ...base, veredicto: "redireccion-fuera", detalle: r.fuera };
   if (r.estado === 200 && saltos.length === 0) return { ...base, veredicto: "pagina", detalle: "" };
   if (r.estado === 200)
-    return { ...base, veredicto: "redireccion-codigo", detalle: clave(saltos[saltos.length - 1]) };
+    return { ...base, veredicto: "redireccion-codigo", detalle: clave(saltos.at(-1) ?? "") };
   if (r.estado === 404 || r.estado === 410) {
     const hacia = redirecciones.get(d.ruta);
     if (hacia === undefined) return { ...base, veredicto: "sin-nada", detalle: String(r.estado) };
@@ -203,6 +203,7 @@ let siguiente = 0;
 async function obrero() {
   while (siguiente < direcciones.length) {
     const d = direcciones[siguiente++];
+    if (!d) break;
     resultados.push(await cruzar(d));
     if (resultados.length % 50 === 0)
       process.stdout.write(`[cruce] ${resultados.length} de ${direcciones.length}\n`);

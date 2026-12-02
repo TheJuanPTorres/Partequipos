@@ -24,10 +24,11 @@ había; los tres tienen ahora su prueba.
 
 ## 4.2 Defectos abiertos
 
-| N.º | Gravedad | Defecto                                                                                                                                                     | Qué falta                                                                  |
-| --- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| 1   | Media    | Avisos de seguridad de dependencias que cierra la siguiente actualización de Next.js y Payload (detalle en la nota de auditoría, fuera de este repositorio) | Hacer esa actualización. Pendiente de decisión                             |
-| 2   | Baja     | Las imágenes WebP subidas antes del 2026-12-02 pueden tener en su registro un peso distinto del fichero que se sirve                                        | Un script que lo corrija, si se quiere. No afecta a lo que ve el visitante |
+| N.º | Gravedad | Defecto                                                                                                                                                     | Qué falta                                                                             |
+| --- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| 1   | Media    | Avisos de seguridad de dependencias que cierra la siguiente actualización de Next.js y Payload (detalle en la nota de auditoría, fuera de este repositorio) | Hacer esa actualización. Pendiente de decisión                                        |
+| 2   | Baja     | Las imágenes WebP subidas antes del 2026-12-02 pueden tener en su registro un peso distinto del fichero que se sirve                                        | Un script que lo corrija, si se quiere. No afecta a lo que ve el visitante            |
+| 3   | Media    | En el sitio publicado da 404 la página de compactadores de la marca Dynapac de maquinaria nueva, que existe en el sitio actual y en la vista previa         | Revisar los datos de ese tipo en el panel del sitio publicado, o crear su redirección |
 
 ## 4.3 Riesgos residuales
 

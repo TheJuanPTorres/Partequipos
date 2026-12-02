@@ -248,10 +248,32 @@ una de las 650 direcciones del sitio actual, sin seguir redirecciones:
   `/maquinaria-pesada/test/`, una página de prueba del sitio actual que no se migra.
 - **Límite del método.** En una vista previa las redirecciones guardadas en la base no se aplican
   (la protección del despliegue impide cargarlas). De las 123 se comprobó que la redirección existe
-  en la base y que su destino responde 200; que se aplican solo se ve en el dominio publicado, y
-  allí **no se han recorrido** las 123. Ningún destino dio error.
-- La base de la vista previa no es idéntica a la del sitio publicado: el cruce se repite sobre el
-  dominio publicado con la versión congelada.
+  en la base y que su destino responde 200; que se aplican solo se ve en el dominio publicado (tabla
+  siguiente). Ningún destino dio error.
+
+**El mismo cruce en el dominio publicado** (2026-12-02, despliegue de `575276a4`;
+`scripts/qa/cruce-publicado.ts`: 726 peticiones GET anónimas a páginas públicas, de una en una).
+Aquí las redirecciones sí se aplican, y se siguió cada una hasta su destino:
+
+| Sección     | Direcciones | Página (200) | Redirección con destino 200 | Sin página ni redirección |
+| ----------- | ----------- | ------------ | --------------------------- | ------------------------- |
+| Repuestos   | 435         | 357          | 78                          | 0                         |
+| Maquinaria  | 122         | 73           | 47                          | 2                         |
+| Blog        | 53          | 53           | 0                           | 0                         |
+| Corporativo | 34          | 10           | 24                          | 0                         |
+| Otras       | 6           | 6            | 0                           | 0                         |
+| **Total**   | **650**     | **499**      | **149**                     | **2**                     |
+
+- **648 de 650** responden con su página o con una redirección que acaba en una página. Ninguna
+  redirección lleva a un error ni sale del dominio.
+- **Las 2 que dan 404:**
+  - `/maquinaria-pesada/test/`, la página de prueba del sitio actual, que no se migra.
+  - `/maquinaria-pesada/maquinaria-pesada-nueva/marcas/dynapac/compactadores/`. En la vista previa
+    responde 200; en el sitio publicado, 404 (la marca y su página de pavimentadoras responden 200).
+    **Es un defecto abierto** (capítulo 4): falta en los datos del sitio publicado.
+- Las cifras difieren de las de la vista previa porque las dos bases no son idénticas: en el sitio
+  publicado hay más direcciones de maquinaria que son redirección y no página.
+- Se repite con la versión congelada.
 
 **Recuento por colección** en la base de la vista previa (2026-12-02,
 `scripts/qa/recuento-migracion.ts`, solo lectura), frente a los inventarios de cada importación:

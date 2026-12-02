@@ -42,6 +42,6 @@ const cliente = new Client({
 await cliente.connect();
 for (const tabla of TABLAS) {
   const { rows } = await cliente.query<{ n: string }>(`SELECT count(*) AS n FROM "${tabla}"`);
-  process.stdout.write(`${tabla}: ${rows[0].n}\n`);
+  process.stdout.write(`${tabla}: ${rows[0]?.n ?? "?"}\n`);
 }
 await cliente.end();

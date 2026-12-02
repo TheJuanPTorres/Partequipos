@@ -1,0 +1,35 @@
+# 7. Conclusión y recomendación de salida
+
+> **Provisional.** Esta conclusión es la del 2026-12-02 y cambia con las mediciones que faltan.
+
+## 7.1 Qué se puede afirmar hoy
+
+- El código de `main` pasa sus 2.866 pruebas, y el esquema de la base coincide con sus migraciones.
+- Los 23 flujos de la suite de aceptación que se pudieron ejecutar pasan en la vista previa.
+- El sitio publicado responde bien tras la actualización de seguridad del 2026-12-02, con sus
+  cabeceras de seguridad y la API cerrada.
+- Los defectos graves de esta campaña se encontraron en la vista previa y se corrigieron antes de
+  llegar al sitio publicado.
+
+## 7.2 Qué no se puede afirmar todavía
+
+- Que el sitio se ve bien en todos los anchos de pantalla: no se ha medido sobre esta versión.
+- Que cumple WCAG 2.1 AA: falta la evaluación completa.
+- Su rendimiento: no se ha medido sobre esta versión.
+- Que funciona en Safari y en Firefox.
+- Que los avisos por correo llegan.
+- Que el contenido migrado está completo: falta el recuento.
+- El resultado de 18 de los 35 puntos del QA externo, sin su informe original.
+
+## 7.3 Recomendación
+
+**Hoy: no apto para el lanzamiento.** No por los defectos encontrados, que están corregidos, sino
+por lo que falta por medir y por configurar.
+
+Condiciones para pasar a «apto»:
+
+1. Medir sobre la versión congelada lo que aquí dice «No probado».
+2. Configurar y probar el correo y el reto contra robots.
+3. Cerrar o aceptar por escrito los puntos del QA externo que queden abiertos.
+4. Decidir la actualización pendiente de Next.js y Payload.
+5. Hacer la prueba con usuarios del capítulo 6 y resolver lo que salga con gravedad alta.

@@ -1,0 +1,36 @@
+# Informe de pruebas — Partequipos
+
+Documento 3 de los entregables. Sigue la estructura del informe de cierre de pruebas de
+ISO/IEC/IEEE 29119-3.
+
+| Dato                 | Valor                           |
+| -------------------- | ------------------------------- |
+| Estado               | Borrador, pendiente de revisión |
+| Versión probada      | `main`, `c61c573b`, 2026-12-02  |
+| Última actualización | 2026-12-02                      |
+
+## Capítulos
+
+| N.º | Capítulo                             | Fichero                     | Estado                                                                                       |
+| --- | ------------------------------------ | --------------------------- | -------------------------------------------------------------------------------------------- |
+| 1   | Alcance y versión probada            | `01-alcance.md`             | Escrito                                                                                      |
+| 2   | Resultados por tipo de prueba        | `02-resultados.md`          | Escrito con lo medido; pantallas, accesibilidad completa, rendimiento y migración, sin medir |
+| 3   | QA externo: los 35 puntos            | `03-qa-externo.md`          | 17 puntos identificados; 18 pendientes del informe original                                  |
+| 4   | Defectos, riesgos y pendientes       | `04-defectos-riesgos.md`    | Escrito con esta campaña; falta el histórico                                                 |
+| 5   | Suite de aceptación                  | `05-suite-aceptacion.md`    | 24 flujos ejecutados; 3 del panel sin ejecutar                                               |
+| 6   | Prueba con usuarios                  | `06-prueba-con-usuarios.md` | Acta vacía, para rellenar en la sesión                                                       |
+| 7   | Conclusión y recomendación de salida | `07-conclusion.md`          | Provisional                                                                                  |
+
+## Anexos (fuera de este repositorio)
+
+La evidencia no se guarda aquí: el repositorio es público. Está en la carpeta de entregables del
+proyecto.
+
+- **A. Informe de Allure** de la suite de aceptación, con los pasos y una captura por flujo.
+- **B. Capturas** de las revisiones del panel con sesión.
+- **C. Notas de análisis:** auditoría de dependencias y análisis de `happy-dom`.
+
+## Regla de lectura
+
+Cada cifra lleva su fecha, su versión y su método. Donde dice «No probado», no se ha medido sobre
+esta versión: no es un resultado bueno ni malo.

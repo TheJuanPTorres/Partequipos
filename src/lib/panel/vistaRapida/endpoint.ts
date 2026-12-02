@@ -46,6 +46,8 @@ async function rutaPublica(req: PayloadRequest, coleccion: string, doc: Record<s
         id,
         depth: 0,
         disableErrors: true,
+        // También con el acceso de quien pregunta.
+        overrideAccess: false,
         req,
       })) as { slug?: unknown; slugPadre?: unknown } | null;
       if (!d || typeof d.slug !== "string" || !d.slug) return null;

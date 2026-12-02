@@ -10,6 +10,7 @@ import {
 import { getImageProps } from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { urlMiniatura } from "@/lib/panel/miniatura";
 import type { Foto, VistaRapida } from "@/lib/panel/vistaRapida/definicion";
 import {
   filasUnicas,
@@ -115,13 +116,15 @@ export default function VentanaVistaRapida({
     [total],
   );
 
+  // En los extremos los botones se anuncian desactivados (`aria-disabled`) pero conservan el
+  // foco: con `disabled`, al llegar a la última fila el foco se perdía.
   const navegacion =
     vecinas.total > 1 ? (
       <div className="pq-vr__filas" role="group" aria-label="Otras filas de la lista">
         <button
           type="button"
           className="pq-vr__fila"
-          disabled={!vecinas.anterior}
+          aria-disabled={!vecinas.anterior}
           onClick={() => irA(vecinas.anterior)}
         >
           <IconChevronLeft aria-hidden="true" size={18} />
@@ -133,7 +136,7 @@ export default function VentanaVistaRapida({
         <button
           type="button"
           className="pq-vr__fila"
-          disabled={!vecinas.siguiente}
+          aria-disabled={!vecinas.siguiente}
           onClick={() => irA(vecinas.siguiente)}
         >
           <span>Siguiente</span>
@@ -223,7 +226,7 @@ function Galeria({
             type="button"
             className="pq-vr__flecha pq-vr__flecha--anterior"
             aria-label="Foto anterior"
-            disabled={actual === 0}
+            aria-disabled={actual === 0}
             onClick={() => alElegir(moverFoto(actual, -1, fotos.length))}
           >
             <IconChevronLeft aria-hidden="true" size={24} />
@@ -244,7 +247,7 @@ function Galeria({
             type="button"
             className="pq-vr__flecha pq-vr__flecha--siguiente"
             aria-label="Foto siguiente"
-            disabled={actual === fotos.length - 1}
+            aria-disabled={actual === fotos.length - 1}
             onClick={() => alElegir(moverFoto(actual, 1, fotos.length))}
           >
             <IconChevronRight aria-hidden="true" size={24} />
@@ -253,7 +256,7 @@ function Galeria({
       </div>
       {varias ? (
         <>
-          <p className="pq-vr__contador" aria-live="polite">
+          <p className="pq-vr__contador">
             Foto {actual + 1} de {fotos.length}
           </p>
           <ul className="pq-vr__tira" aria-label="Elegir foto">
@@ -268,7 +271,7 @@ function Galeria({
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- miniatura del optimizador */}
                   <img
-                    src={`/_next/image?url=${encodeURIComponent(f.url)}&w=128&q=75`}
+                    src={urlMiniatura(f.url) ?? f.url}
                     alt=""
                     width={64}
                     height={48}

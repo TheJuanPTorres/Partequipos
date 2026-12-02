@@ -2421,7 +2421,10 @@ try {
 
         const siguiente = ventana.locator(".pq-vr__fila", { hasText: "Siguiente" });
         let idActual = idFila;
-        if ((await siguiente.count()) > 0 && (await siguiente.isEnabled())) {
+        if (
+          (await siguiente.count()) > 0 &&
+          (await siguiente.getAttribute("aria-disabled")) !== "true"
+        ) {
           await siguiente.click();
           await ventana
             .locator(".pq-vp__datos")

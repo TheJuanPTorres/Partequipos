@@ -3116,11 +3116,11 @@ html[data-theme="dark"] :is(.auth-fields, .where-builder, .group-by-builder, .up
     text-decoration: none;
     cursor: pointer;
 
-    &:hover:not(:disabled) {
+    &:hover:not([aria-disabled="true"]) {
       background: var(--pq-muted);
     }
 
-    &:disabled {
+    &[aria-disabled="true"] {
       color: var(--pq-muted-foreground);
       cursor: default;
       opacity: 0.6;
@@ -3132,7 +3132,7 @@ html[data-theme="dark"] :is(.auth-fields, .where-builder, .group-by-builder, .up
     background: var(--pq-foreground);
     color: var(--pq-background);
 
-    &:hover:not(:disabled) {
+    &:hover {
       background: color-mix(in oklab, var(--pq-foreground) 85%, var(--pq-background));
     }
   }
@@ -3185,11 +3185,11 @@ html[data-theme="dark"] :is(.auth-fields, .where-builder, .group-by-builder, .up
       right: 8px;
     }
 
-    &:hover:not(:disabled) {
+    &:hover:not([aria-disabled="true"]) {
       background: var(--pq-muted);
     }
 
-    &:disabled {
+    &[aria-disabled="true"] {
       cursor: default;
       opacity: 0.45;
     }

@@ -2630,6 +2630,36 @@ try {
           const tras = (await leer()).contador;
           anotar(lista, "→ pasa a la foto siguiente", /^Foto 2 de /.test(tras), tras);
         }
+        // La foto se tiene que VER: cargada y con tamaño. Se espera a que cargue antes de
+        // capturar (una captura anterior salió sin foto porque aún no había llegado).
+        if (v.fotos > 0) {
+          const foto = ventana.locator("img.pq-vp__imagen").first();
+          const vista = await foto
+            .evaluate(
+              (img) =>
+                new Promise((listo) => {
+                  const medir = () => {
+                    const r = img.getBoundingClientRect();
+                    listo({
+                      cargada: img.complete && img.naturalWidth > 0,
+                      ancho: Math.round(r.width),
+                      alto: Math.round(r.height),
+                    });
+                  };
+                  if (img.complete) return medir();
+                  img.addEventListener("load", medir, { once: true });
+                  img.addEventListener("error", medir, { once: true });
+                  setTimeout(medir, 15_000);
+                }),
+            )
+            .catch(() => ({ cargada: false, ancho: 0, alto: 0 }));
+          anotar(
+            lista,
+            "la foto se ve en la ventana (cargada y con tamaño)",
+            vista.cargada && vista.ancho >= 80 && vista.alto >= 60,
+            `${vista.cargada ? "cargada" : "sin cargar"}, ${vista.ancho} × ${vista.alto} px`,
+          );
+        }
         await pagina.screenshot({
           path: path.join(salida, `vista-rapida-${lista}-${ancho.nombre}.png`),
         });

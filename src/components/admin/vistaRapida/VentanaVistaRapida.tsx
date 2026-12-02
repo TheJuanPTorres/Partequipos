@@ -239,8 +239,16 @@ function Galeria({
           alt={foto.alt || `Foto ${actual + 1} de ${nombre}`}
           className="pq-vp__imagen"
           decoding="async"
-          // Una imagen pequeña no se amplía.
-          style={foto.ancho ? { maxWidth: `min(100%, ${foto.ancho}px)` } : undefined}
+          // Una imagen pequeña no se amplía. Con sus medidas, la caja se RESERVA antes de que
+          // cargue (ancho y proporción): si no, la ventana se abría sin foto y saltaba al llegar.
+          style={
+            foto.ancho && foto.alto
+              ? {
+                  width: `min(100%, ${foto.ancho}px)`,
+                  aspectRatio: `${foto.ancho} / ${foto.alto}`,
+                }
+              : undefined
+          }
         />
         {varias ? (
           <button

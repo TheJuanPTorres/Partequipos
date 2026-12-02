@@ -1659,20 +1659,21 @@ try {
     }
 
     /*
-     * Modo `codigo` (`… codigo <id de una página QA- en modo Código> [id con bloque «HTML»]`,
+     * Modo `codigo` (`… codigo <id o slug de una página de prueba en modo Código> [id o slug con
+     * bloque «HTML»]`, p. ej. `codigo prueba-t4-codigo prueba-t4-bloque-html`,
      * 2026-12-02): el EDITOR DE CÓDIGO (Monaco) por efecto, con la CSP aplicada. El #643 se
      * publicó con los editores vacíos: Monaco se pedía a un CDN que la CSP bloquea. Comprueba:
      * - que los editores HTML y CSS se montan (`.monaco-editor`) y COLOREAN (más de un color);
      * - que se puede escribir: añade una línea `<p>QA-monaco-…</p>` al HTML, guarda el borrador y
      *   la lee en la API; después devuelve el HTML como estaba (por la API);
      * - que Monaco se sirve desde el mismo origen y que no hay NINGUNA infracción de la CSP.
-     * Falla (código 1) si algo de eso no se cumple. Solo para páginas QA- del preview.
+     * Falla (código 1) si algo de eso no se cumple. Solo páginas de prueba (QA- o PRUEBA) del preview.
      */
     if (MODO === "codigo") {
-      const id = process.argv[4];
-      if (!/^\d+$/.test(id ?? ""))
-        fallar("Uso: … codigo <id de una página QA- en modo Código> [id con bloque «HTML»]");
-      const idBloque = /^\d+$/.test(process.argv[5] ?? "") ? process.argv[5] : null;
+      if (!process.argv[4])
+        fallar(
+          "Uso: … codigo <id o slug de una página de prueba en modo Código> [id o slug con bloque «HTML»]",
+        );
       const consolaCsp = [];
       pagina.on("console", (m) => {
         const t = m.text();
@@ -1701,12 +1702,25 @@ try {
         );
       // La API pide una página abierta del mismo origen.
       await pagina.goto(`${base}/admin`, { waitUntil: "networkidle" });
+      /** Un id tal cual; un slug, buscado en la API (borradores incluidos). */
+      const resolver = async (valor) => {
+        if (!valor || /^\d+$/.test(valor)) return valor ?? null;
+        const r = await api(
+          `/api/paginas?where[slug][equals]=${encodeURIComponent(valor)}&depth=0&draft=true&limit=1`,
+        );
+        const encontrado = r.cuerpo?.docs?.[0]?.id;
+        if (!encontrado) fallar(`No hay ninguna página con la dirección «${valor}».`);
+        return String(encontrado);
+      };
+      const id = await resolver(process.argv[4]);
+      const idBloque = await resolver(process.argv[5]);
       const antes = await api(`/api/paginas/${id}?depth=0&draft=true`);
       const doc = antes.cuerpo;
       if (antes.estado !== 200 || !doc)
         fallar(`No se pudo leer la página ${id} (${antes.estado}).`);
-      if (!/^QA-/i.test(doc.titulo ?? "") && !/^qa-/i.test(doc.slug ?? ""))
-        fallar(`La página ${id} no es una página QA-: no se toca.`);
+      // Solo páginas de prueba: título o dirección con «QA-» o «PRUEBA».
+      if (!/^(QA-|PRUEBA)/i.test(doc.titulo ?? "") && !/^(qa-|prueba-)/i.test(doc.slug ?? ""))
+        fallar(`La página ${id} no es de prueba (QA- o PRUEBA): no se toca.`);
       if (doc.construccion !== "codigo") fallar(`La página ${id} no está en modo Código.`);
       const htmlOriginal = doc.codigo?.html ?? "";
 

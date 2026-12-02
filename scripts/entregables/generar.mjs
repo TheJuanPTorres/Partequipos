@@ -84,7 +84,7 @@ ${r.stdout}`;
   fs.writeFileSync(typ, principal);
   const compilador = NodeCompiler.create({ workspace: salida });
   fs.writeFileSync(path.join(salida, `${id}.pdf`), compilador.pdf({ mainFilePath: typ }));
-  fs.rmSync(typ);
+  if (!process.env.ENTREGABLES_CONSERVAR_TYP) fs.rmSync(typ);
 }
 
 /** Letra y colores de la marca en el .docx de Pandoc, y encabezado y pie con la página. */

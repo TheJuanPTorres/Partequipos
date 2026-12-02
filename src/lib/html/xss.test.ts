@@ -276,6 +276,17 @@ describe("fragmentos legítimos: se conservan", () => {
     );
   });
 
+  it("<pt-widget> conserva su nombre y llega al árbol como etiqueta especial (tanda 28, t2)", () => {
+    const limpio = limpiarHtml('<section><pt-widget nombre="cuenta-atras"></pt-widget></section>');
+    assert.deepEqual(limpio.avisos, []);
+    assert.match(limpio.html, /<pt-widget nombre="cuenta-atras"><\/pt-widget>/);
+    assert.deepEqual(especialesDe(arbolDeHtml(limpio.html)), [
+      { etiqueta: "pt-widget", nombre: "cuenta-atras" },
+    ]);
+    // Sin nombre válido, la etiqueta se quita y se avisa.
+    assert.ok(limpiarHtml('<pt-widget nombre="Mal Nombre"></pt-widget>').avisos.length > 0);
+  });
+
   it("la tabla conserva sus cabeceras con scope", () => {
     assert.match(limpiarHtml(TABLA).html, /<th scope="col">Día<\/th>/);
   });

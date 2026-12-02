@@ -2929,12 +2929,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "video_tarjeta_id": {
-          "name": "video_tarjeta_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
         "fondo_hero_id": {
           "name": "fondo_hero_id",
           "type": "integer",
@@ -3090,21 +3084,6 @@
           "columns": [
             {
               "expression": "imagen_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "categorias_tecnicas_video_tarjeta_idx": {
-          "name": "categorias_tecnicas_video_tarjeta_idx",
-          "columns": [
-            {
-              "expression": "video_tarjeta_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -3282,19 +3261,6 @@
           "tableTo": "media",
           "columnsFrom": [
             "imagen_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "categorias_tecnicas_video_tarjeta_id_videos_id_fk": {
-          "name": "categorias_tecnicas_video_tarjeta_id_videos_id_fk",
-          "tableFrom": "categorias_tecnicas",
-          "tableTo": "videos",
-          "columnsFrom": [
-            "video_tarjeta_id"
           ],
           "columnsTo": [
             "id"
@@ -12001,6 +11967,133 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.paginas_blocks_codigo_html": {
+      "name": "paginas_blocks_codigo_html",
+      "schema": "",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_path": {
+          "name": "_path",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "varchar",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "ancla": {
+          "name": "ancla",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "html": {
+          "name": "html",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "css": {
+          "name": "css",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "avisos": {
+          "name": "avisos",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "block_name": {
+          "name": "block_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "paginas_blocks_codigo_html_order_idx": {
+          "name": "paginas_blocks_codigo_html_order_idx",
+          "columns": [
+            {
+              "expression": "_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "paginas_blocks_codigo_html_parent_id_idx": {
+          "name": "paginas_blocks_codigo_html_parent_id_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "paginas_blocks_codigo_html_path_idx": {
+          "name": "paginas_blocks_codigo_html_path_idx",
+          "columns": [
+            {
+              "expression": "_path",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "paginas_blocks_codigo_html_parent_id_fk": {
+          "name": "paginas_blocks_codigo_html_parent_id_fk",
+          "tableFrom": "paginas_blocks_codigo_html",
+          "tableTo": "paginas",
+          "columnsFrom": [
+            "_parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.paginas_hero_diapositivas": {
       "name": "paginas_hero_diapositivas",
       "schema": "",
@@ -12914,6 +13007,39 @@
         },
         "titulo": {
           "name": "titulo",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "construccion": {
+          "name": "construccion",
+          "type": "enum_paginas_construccion",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'bloques'"
+        },
+        "codigo_mostrar_titulo": {
+          "name": "codigo_mostrar_titulo",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "codigo_html": {
+          "name": "codigo_html",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "codigo_css": {
+          "name": "codigo_css",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "codigo_avisos": {
+          "name": "codigo_avisos",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -16794,6 +16920,139 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public._paginas_v_blocks_codigo_html": {
+      "name": "_paginas_v_blocks_codigo_html",
+      "schema": "",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_path": {
+          "name": "_path",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "ancla": {
+          "name": "ancla",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "html": {
+          "name": "html",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "css": {
+          "name": "css",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "avisos": {
+          "name": "avisos",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "_uuid": {
+          "name": "_uuid",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "block_name": {
+          "name": "block_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "_paginas_v_blocks_codigo_html_order_idx": {
+          "name": "_paginas_v_blocks_codigo_html_order_idx",
+          "columns": [
+            {
+              "expression": "_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_paginas_v_blocks_codigo_html_parent_id_idx": {
+          "name": "_paginas_v_blocks_codigo_html_parent_id_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_paginas_v_blocks_codigo_html_path_idx": {
+          "name": "_paginas_v_blocks_codigo_html_path_idx",
+          "columns": [
+            {
+              "expression": "_path",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "_paginas_v_blocks_codigo_html_parent_id_fk": {
+          "name": "_paginas_v_blocks_codigo_html_parent_id_fk",
+          "tableFrom": "_paginas_v_blocks_codigo_html",
+          "tableTo": "_paginas_v",
+          "columnsFrom": [
+            "_parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public._paginas_hero_diap_v": {
       "name": "_paginas_hero_diap_v",
       "schema": "",
@@ -17743,6 +18002,39 @@
         },
         "version_titulo": {
           "name": "version_titulo",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_construccion": {
+          "name": "version_construccion",
+          "type": "enum__paginas_v_version_construccion",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'bloques'"
+        },
+        "version_codigo_mostrar_titulo": {
+          "name": "version_codigo_mostrar_titulo",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "version_codigo_html": {
+          "name": "version_codigo_html",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_codigo_css": {
+          "name": "version_codigo_css",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_codigo_avisos": {
+          "name": "version_codigo_avisos",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -22500,6 +22792,13 @@
         },
         "puede_editar_slugs": {
           "name": "puede_editar_slugs",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "puede_usar_codigo": {
+          "name": "puede_usar_codigo",
           "type": "boolean",
           "primaryKey": false,
           "notNull": false,
@@ -27911,6 +28210,15 @@
         "repuestos"
       ]
     },
+    "public.enum_paginas_construccion": {
+      "name": "enum_paginas_construccion",
+      "schema": "public",
+      "values": [
+        "bloques",
+        "codigo",
+        "visual"
+      ]
+    },
     "public.enum_paginas_seccion_usada_descripcion_alineacion": {
       "name": "enum_paginas_seccion_usada_descripcion_alineacion",
       "schema": "public",
@@ -28054,6 +28362,15 @@
         "nueva",
         "maquinaria-usada",
         "repuestos"
+      ]
+    },
+    "public.enum__paginas_v_version_construccion": {
+      "name": "enum__paginas_v_version_construccion",
+      "schema": "public",
+      "values": [
+        "bloques",
+        "codigo",
+        "visual"
       ]
     },
     "public.enum__paginas_v_version_seccion_usada_descripcion_alineacion": {
@@ -28359,6 +28676,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "b52a995f-052a-4620-9786-d2379d6bef6a",
+  "id": "7f8bc7f8-b5db-43d9-bfb0-64dea6e3ced9",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

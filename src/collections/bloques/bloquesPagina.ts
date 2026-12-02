@@ -5,6 +5,7 @@ import { validarAncla } from "../../lib/fields/ancla";
 import { validarColor } from "../../lib/fields/tipografiaTitulo";
 import { validarEnlace } from "../../lib/fields/reglasPortada";
 import { validarYouTube } from "../../lib/fields/youtube";
+import { camposDeCodigo } from "../../lib/fields/codigoField";
 import { BloqueDocumentoVisor } from "./documentoVisor";
 
 /**
@@ -549,6 +550,19 @@ export const BloqueFormularioContacto: Block = {
   ],
 };
 
+/**
+ * BLOQUE «HTML» (tanda 27, tarea 4, punto 3): un trozo de HTML y CSS propios entre los demás
+ * bloques, con el mismo motor que el modo «Código» de la página (limpieza en el servidor, CSS
+ * encerrado en el bloque y etiquetas especiales). Solo lo añaden, cambian, mueven o quitan el
+ * administrador y quien tenga «Puede usar código» (`codigoDePagina`).
+ */
+export const BloqueHtml: Block = {
+  slug: "codigoHtml",
+  interfaceName: "BloqueHtml",
+  labels: { singular: "HTML", plural: "HTML" },
+  fields: [ancla, ...camposDeCodigo()],
+};
+
 export const BLOQUES_PAGINA: Block[] = [
   BloqueCabeceraVideo,
   BloquePresentacionImagen,
@@ -561,6 +575,7 @@ export const BLOQUES_PAGINA: Block[] = [
   BloqueFormularioContacto,
   BloqueProcesoPasos,
   BloqueDocumentoVisor,
+  BloqueHtml,
 ];
 
 /**
@@ -575,16 +590,20 @@ export const BLOQUES_RETIRADOS: readonly string[] = ["franjaMarquee"];
  * `filterOptions` del campo de bloques: los bloques que se pueden añadir. Si la página YA lleva un
  * bloque retirado, se permiten todos, porque Payload rechaza al guardar un bloque presente que no
  * esté permitido y la página no se podría guardar.
+ *
+ * El bloque «HTML» solo se ofrece a quien puede usar código (`conCodigo`); si la página ya lo
+ * lleva, se deja en la lista por la misma razón (el gancho `codigoDePagina` impide igualmente que
+ * quien no tiene el permiso lo añada, lo cambie o lo quite).
  */
-export function bloquesElegibles(bloques: unknown): true | string[] {
-  const lleva = Array.isArray(bloques)
-    ? bloques.some(
-        (b) =>
-          typeof b === "object" &&
-          b !== null &&
-          BLOQUES_RETIRADOS.includes((b as { blockType?: string }).blockType ?? ""),
+export function bloquesElegibles(bloques: unknown, conCodigo = true): true | string[] {
+  const tipos = Array.isArray(bloques)
+    ? bloques.map((b) =>
+        typeof b === "object" && b !== null ? ((b as { blockType?: string }).blockType ?? "") : "",
       )
-    : false;
-  if (lleva) return true;
-  return BLOQUES_PAGINA.map((b) => b.slug).filter((slug) => !BLOQUES_RETIRADOS.includes(slug));
+    : [];
+  if (tipos.some((t) => BLOQUES_RETIRADOS.includes(t))) return true;
+  const sinHtml = !conCodigo && !tipos.includes(BloqueHtml.slug);
+  return BLOQUES_PAGINA.map((b) => b.slug).filter(
+    (slug) => !BLOQUES_RETIRADOS.includes(slug) && !(sinHtml && slug === BloqueHtml.slug),
+  );
 }

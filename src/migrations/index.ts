@@ -135,7 +135,7 @@ import * as migration_20261127_062610_busqueda_tienda from './20261127_062610_bu
 import * as migration_20261127_064529_autorizacion_datos from './20261127_064529_autorizacion_datos';
 import * as migration_20261128_213857_publicacion_programada from './20261128_213857_publicacion_programada';
 import * as migration_20261128_220800_registro_actividad from './20261128_220800_registro_actividad';
-import * as migration_20261201_200053_categorias_video_tarjeta from './20261201_200053_categorias_video_tarjeta';
+import * as migration_20261201_193235_paginas_codigo from './20261201_193235_paginas_codigo';
 
 export const migrations = [
   {
@@ -824,8 +824,8 @@ export const migrations = [
     name: '20261128_220800_registro_actividad',
   },
   {
-    up: migration_20261201_200053_categorias_video_tarjeta.up,
-    down: migration_20261201_200053_categorias_video_tarjeta.down,
-    name: '20261201_200053_categorias_video_tarjeta'
+    up: migration_20261201_193235_paginas_codigo.up,
+    down: migration_20261201_193235_paginas_codigo.down,
+    name: '20261201_193235_paginas_codigo'
   },
 ];

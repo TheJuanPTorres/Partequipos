@@ -51,6 +51,7 @@ import { default as default_6e0a7f95b752e38279b0c95732beef83 } from '../../../co
 import { default as default_62f5c571abea184f2a2009cb72fbc5c0 } from '../../../components/admin/CampoSoloAditamentos'
 import { default as default_f4712ba04226872691305c226599165d } from '../../../components/admin/celdas/CeldaVisible'
 import { default as default_5d7e611db279a1e64d6ebeff0181e8da } from '../../../components/admin/EtiquetaProducto'
+import { default as default_27eec6c362634d1ab1b26274918e6e96 } from '../../../components/admin/codigo/ComprobarDesborde'
 import { default as default_7afa784110d90c3c093bacc977ecd19b } from '../../../components/admin/AvisoBloques'
 import { default as default_c109ce541d2210185cddcb9e5d98a2d1 } from '../../../components/admin/aviso/AvisoContrasteTitulo'
 import { default as default_6b3563e09f348391483892d49429a65e } from '../../../components/admin/aviso/AvisoRecorteMovil'
@@ -59,8 +60,10 @@ import { default as default_38155e6ccfa1f9d03d1b91a6c770c6b5 } from '../../../co
 import { default as default_7a6e305d8e2e86840bb8274b902265b1 } from '../../../components/admin/aviso/AvisoAutorizacion'
 import { default as default_378e28b57cd32b82d600ec46d2fb7572 } from '../../../components/admin/buscador/CeldaCrearSinonimo'
 import { default as default_1a70dedfeee3eb7327b1e7632a2faf12 } from '../../../components/admin/buscador/CampoCrearSinonimo'
+import { default as default_ea24e9bd7ed565ad359d6f967854c5e5 } from '../../../components/admin/archivos/CeldaAcciones'
 import { default as default_0fd5939e7377923b57680e833dbb83a0 } from '../../../components/admin/AltFlojos'
 import { default as default_930a67e39ecaac12b5ba85a9d056a63d } from '../../../components/admin/listados/FiltroFotosPequenas'
+import { default as default_45271d355687d4c6a68f537ff0e14a98 } from '../../../components/admin/archivos/ColumnaAccionesSiempre'
 import { default as default_5e454bdf69bfb354952f5c8e3b0d94e6 } from '../../../components/admin/aviso/AvisoRedirecciones'
 import { default as default_26ab6d6832a1a0f01610473a5c49ccf3 } from '../../../components/admin/celdas/CeldaDestino'
 import { default as default_9af1848d5dcab59a1614e613a8bc44fd } from '../../../components/admin/celdas/CeldaColeccionRegistro'
@@ -136,6 +139,7 @@ export const importMap = {
   "/components/admin/CampoSoloAditamentos#default": default_62f5c571abea184f2a2009cb72fbc5c0,
   "/components/admin/celdas/CeldaVisible#default": default_f4712ba04226872691305c226599165d,
   "/components/admin/EtiquetaProducto#default": default_5d7e611db279a1e64d6ebeff0181e8da,
+  "/components/admin/codigo/ComprobarDesborde#default": default_27eec6c362634d1ab1b26274918e6e96,
   "/components/admin/AvisoBloques#default": default_7afa784110d90c3c093bacc977ecd19b,
   "/components/admin/aviso/AvisoContrasteTitulo#default": default_c109ce541d2210185cddcb9e5d98a2d1,
   "/components/admin/aviso/AvisoRecorteMovil#default": default_6b3563e09f348391483892d49429a65e,
@@ -144,8 +148,10 @@ export const importMap = {
   "/components/admin/aviso/AvisoAutorizacion#default": default_7a6e305d8e2e86840bb8274b902265b1,
   "/components/admin/buscador/CeldaCrearSinonimo#default": default_378e28b57cd32b82d600ec46d2fb7572,
   "/components/admin/buscador/CampoCrearSinonimo#default": default_1a70dedfeee3eb7327b1e7632a2faf12,
+  "/components/admin/archivos/CeldaAcciones#default": default_ea24e9bd7ed565ad359d6f967854c5e5,
   "/components/admin/AltFlojos#default": default_0fd5939e7377923b57680e833dbb83a0,
   "/components/admin/listados/FiltroFotosPequenas#default": default_930a67e39ecaac12b5ba85a9d056a63d,
+  "/components/admin/archivos/ColumnaAccionesSiempre#default": default_45271d355687d4c6a68f537ff0e14a98,
   "/components/admin/aviso/AvisoRedirecciones#default": default_5e454bdf69bfb354952f5c8e3b0d94e6,
   "/components/admin/celdas/CeldaDestino#default": default_26ab6d6832a1a0f01610473a5c49ccf3,
   "/components/admin/celdas/CeldaColeccionRegistro#default": default_9af1848d5dcab59a1614e613a8bc44fd,

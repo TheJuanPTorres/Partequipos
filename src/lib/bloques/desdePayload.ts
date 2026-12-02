@@ -231,6 +231,11 @@ function vistaSinAncla(b: BloqueDoc, videos: ReadonlyMap<number, Video>): VistaB
         ? { blockType: b.blockType, id: b.id, documento, titulo: b.titulo?.trim() || null }
         : null;
     }
+    case "codigoHtml":
+      // Sin HTML no hay nada que pintar (un CSS solo no tiene a qué aplicarse).
+      return b.html?.trim()
+        ? { blockType: b.blockType, id: b.id, html: b.html, css: b.css ?? "" }
+        : null;
   }
 }
 

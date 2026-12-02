@@ -4,6 +4,7 @@ import { getPayload } from "payload";
 import type { ReactNode } from "react";
 
 import { PaginaFichaNueva } from "@/components/ficha/PaginaFichaNueva";
+import { paginaEnVivo } from "@/lib/vistaPrevia/pagina";
 import { PaginaModeloRepuesto } from "@/components/repuestos/PaginaModeloRepuesto";
 import { esPersonal } from "@/lib/seguridad/acceso";
 import type {
@@ -11,6 +12,7 @@ import type {
   Marca,
   MarcasMaquinaria,
   ModelosRepuesto,
+  Pagina,
   TiposEquipo,
   TiposMaquinaria,
 } from "@/payload-types";
@@ -25,16 +27,17 @@ import type {
  */
 
 /** Las colecciones que se pintan aquí (la usada se pinta en el navegador, #579). */
-export type ColeccionServidor = "equipos-nuevos" | "modelos-repuesto";
+export type ColeccionServidor = "equipos-nuevos" | "modelos-repuesto" | "paginas";
 
 export function esColeccionServidor(v: unknown): v is ColeccionServidor {
-  return v === "equipos-nuevos" || v === "modelos-repuesto";
+  return v === "equipos-nuevos" || v === "modelos-repuesto" || v === "paginas";
 }
 
 /** Profundidad de cada una: la misma que su página publicada (el modelo necesita la del tipo). */
 export const PROFUNDIDAD: Record<ColeccionServidor, number> = {
   "equipos-nuevos": 1,
   "modelos-repuesto": 2,
+  paginas: 1,
 };
 
 /** ¿La petición trae sesión del personal (editor o administrador)? */
@@ -48,11 +51,18 @@ export async function sesionDelPersonal(): Promise<boolean> {
 export async function documentoGuardado(
   coleccion: ColeccionServidor,
   id: number,
-): Promise<EquiposNuevo | ModelosRepuesto | null> {
+): Promise<EquiposNuevo | ModelosRepuesto | Pagina | null> {
   const payload = await getPayload({ config });
   // producto-oculto-ok: vista previa del panel, solo con sesión.
   return payload
-    .findByID({ collection: coleccion, id, depth: PROFUNDIDAD[coleccion], disableErrors: true })
+    .findByID({
+      collection: coleccion,
+      id,
+      depth: PROFUNDIDAD[coleccion],
+      disableErrors: true,
+      // Las páginas tienen borradores: se ve el último guardado, publicado o no.
+      ...(coleccion === "paginas" ? { draft: true } : {}),
+    })
     .catch(() => null);
 }
 
@@ -89,10 +99,11 @@ function objeto(v: unknown): Record<string, unknown> {
  */
 export async function fichaVistaPrevia(
   coleccion: ColeccionServidor,
-  guardado: EquiposNuevo | ModelosRepuesto,
+  guardado: EquiposNuevo | ModelosRepuesto | Pagina,
   datos: unknown,
 ): Promise<ReactNode> {
   const vivo = { ...guardado, ...objeto(datos), id: guardado.id };
+  if (coleccion === "paginas") return paginaEnVivo(vivo as Pagina);
   if (coleccion === "equipos-nuevos") {
     const equipo = vivo as EquiposNuevo;
     const marca = await relacion<MarcasMaquinaria>(

@@ -296,6 +296,10 @@ export interface User {
    * Permite cambiar la dirección web de lo que ya está publicado. Úsalo solo para corregir erratas: la dirección antigua seguirá llevando a la nueva, pero Google tarda en enterarse.
    */
   puedeEditarSlugs?: boolean | null;
+  /**
+   * Permite crear y editar páginas en modo «Código» (HTML y CSS) y el bloque «HTML». La web limpia el código al guardar, pero un error de diseño se ve en todo el sitio: dalo solo a quien sepa HTML.
+   */
+  puedeUsarCodigo?: boolean | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -1577,6 +1581,28 @@ export interface Pagina {
   id: number;
   titulo: string;
   /**
+   * «Código» sirve para páginas que no encajan en los bloques, como las de una campaña. Solo lo cambian un administrador o quien tenga el permiso «Puede usar código».
+   */
+  construccion?: ('bloques' | 'codigo' | 'visual') | null;
+  codigo?: {
+    /**
+     * Desmarcado, el título sigue en la página para Google y los lectores de pantalla, pero no se ve: tu HTML pone la portada. En el HTML no se puede usar h1 (solo h2 a h6).
+     */
+    mostrarTitulo?: boolean | null;
+    /**
+     * HTML de la página, sin <html>, <head> ni <body>. Se permiten las etiquetas de texto y estructura (section, div, h2–h6, p, listas, tablas, enlaces e imágenes de «Fotos y archivos»: usa su botón «Copiar dirección»). No se permiten scripts, iframes, formularios propios, <style> ni eventos (onclick…): se quitan al guardar y abajo se dice qué y por qué. Componentes de la web: <pt-formulario tipo="contacto" titulo="…" boton="…"></pt-formulario> (formulario de solicitud), <pt-youtube id="ID-DEL-VÍDEO" titulo="…"></pt-youtube> (vídeo sin cookies que carga al pulsar) y <pt-boton-whatsapp texto="…" mensaje="…"></pt-boton-whatsapp> (botón con el WhatsApp de la empresa). Guía: docs/guia-editor.md, «Crear una página con código».
+     */
+    html?: string | null;
+    /**
+     * CSS de la página. Cada regla se encierra en este contenido: no afecta a la cabecera, al pie ni a otras páginas. Se permiten @media, @supports y @keyframes, y las variables del sitio (var(--color-marca), var(--espacio-seccion), var(--espacio-interno)…). Se quitan @import, @font-face, url() que no sean de «Fotos y archivos», position: fixed, z-index desde 50 y los selectores html, body y :root. Diseña en px como siempre: desde 1600 px de pantalla todo crece en proporción, como el resto de la web.
+     */
+    css?: string | null;
+    /**
+     * Lo que la web quitó del HTML o del CSS en el último guardado, y por qué. Lo que se guarda y se pinta es lo de arriba, ya limpio.
+     */
+    avisos?: string | null;
+  };
+  /**
    * Párrafo introductorio bajo el título.
    */
   entradilla?: string | null;
@@ -1636,6 +1662,7 @@ export interface Pagina {
         | BloqueFormularioContacto
         | BloqueProcesoPasos
         | BloqueDocumentoVisor
+        | BloqueHtml
       )[]
     | null;
   /**
@@ -2502,6 +2529,31 @@ export interface BloqueDocumentoVisor {
   id?: string | null;
   blockName?: string | null;
   blockType: 'documentoVisor';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BloqueHtml".
+ */
+export interface BloqueHtml {
+  /**
+   * Opcional. Identificador para enlazar a este bloque, sin «#» (p. ej. «taller» para /servicio-tecnico/#taller). Cópialo exacto del sitio actual: distingue mayúsculas.
+   */
+  ancla?: string | null;
+  /**
+   * HTML de la página, sin <html>, <head> ni <body>. Se permiten las etiquetas de texto y estructura (section, div, h2–h6, p, listas, tablas, enlaces e imágenes de «Fotos y archivos»: usa su botón «Copiar dirección»). No se permiten scripts, iframes, formularios propios, <style> ni eventos (onclick…): se quitan al guardar y abajo se dice qué y por qué. Componentes de la web: <pt-formulario tipo="contacto" titulo="…" boton="…"></pt-formulario> (formulario de solicitud), <pt-youtube id="ID-DEL-VÍDEO" titulo="…"></pt-youtube> (vídeo sin cookies que carga al pulsar) y <pt-boton-whatsapp texto="…" mensaje="…"></pt-boton-whatsapp> (botón con el WhatsApp de la empresa). Guía: docs/guia-editor.md, «Crear una página con código».
+   */
+  html?: string | null;
+  /**
+   * CSS de la página. Cada regla se encierra en este contenido: no afecta a la cabecera, al pie ni a otras páginas. Se permiten @media, @supports y @keyframes, y las variables del sitio (var(--color-marca), var(--espacio-seccion), var(--espacio-interno)…). Se quitan @import, @font-face, url() que no sean de «Fotos y archivos», position: fixed, z-index desde 50 y los selectores html, body y :root. Diseña en px como siempre: desde 1600 px de pantalla todo crece en proporción, como el resto de la web.
+   */
+  css?: string | null;
+  /**
+   * Lo que la web quitó del HTML o del CSS en el último guardado, y por qué. Lo que se guarda y se pinta es lo de arriba, ya limpio.
+   */
+  avisos?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'codigoHtml';
 }
 /**
  * Tipos de letra propios para el título del hero (WOFF2, o WOFF/TTF/OTF; máximo 4 MB). Después se eligen en «Tipografía del título» de cada diapositiva. Comprueba que la licencia permite usarla en una web.
@@ -3683,6 +3735,15 @@ export interface CategoriasLubricanteSelect<T extends boolean = true> {
  */
 export interface PaginasSelect<T extends boolean = true> {
   titulo?: T;
+  construccion?: T;
+  codigo?:
+    | T
+    | {
+        mostrarTitulo?: T;
+        html?: T;
+        css?: T;
+        avisos?: T;
+      };
   entradilla?: T;
   contenido?: T;
   secciones?:
@@ -3707,6 +3768,7 @@ export interface PaginasSelect<T extends boolean = true> {
         formularioContacto?: T | BloqueFormularioContactoSelect<T>;
         procesoPasos?: T | BloqueProcesoPasosSelect<T>;
         documentoVisor?: T | BloqueDocumentoVisorSelect<T>;
+        codigoHtml?: T | BloqueHtmlSelect<T>;
       };
   hero?:
     | T
@@ -4103,6 +4165,18 @@ export interface BloqueDocumentoVisorSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BloqueHtml_select".
+ */
+export interface BloqueHtmlSelect<T extends boolean = true> {
+  ancla?: T;
+  html?: T;
+  css?: T;
+  avisos?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "articulos_select".
  */
 export interface ArticulosSelect<T extends boolean = true> {
@@ -4341,6 +4415,7 @@ export interface RedirectsSelect<T extends boolean = true> {
 export interface UsersSelect<T extends boolean = true> {
   rol?: T;
   puedeEditarSlugs?: T;
+  puedeUsarCodigo?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;

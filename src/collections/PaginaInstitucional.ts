@@ -30,6 +30,14 @@ import {
 } from "../lib/seguridad/acceso";
 import { nacePublicado, PUBLICADO, VERSIONES_CON_BORRADORES } from "../lib/borradores";
 import { conPestanas } from "../lib/fields/pestanasFicha";
+import { camposDeCodigo } from "../lib/fields/codigoField";
+import { campoCodigo, puedeUsarCodigo } from "../lib/seguridad/acceso";
+import { codigoDePagina } from "./hooks/codigoPagina";
+import { VISTA_PREVIA_PAGINA } from "../lib/vistaPrevia/enVivo";
+
+/** ¿La página se construye con código? (oculta lo que en ese modo no se pinta). */
+const enModoCodigo = (data: unknown) =>
+  (data as { construccion?: string } | undefined)?.construccion === "codigo";
 
 /**
  * Páginas institucionales y legales (nosotros, contacto, servicio técnico,
@@ -73,6 +81,8 @@ export const PaginaInstitucional: CollectionConfig = {
     group: "Páginas",
     description:
       "Páginas del sitio: institucionales, legales y páginas nuevas (campañas, avisos…).",
+    // Vista previa en vivo a 390, 768 y 1440 (tanda 27, tarea 4): la página con lo que se escribe.
+    livePreview: VISTA_PREVIA_PAGINA,
   },
   access: {
     // Con el token de lectura (runbooks), solo lo publicado: nunca un borrador.
@@ -96,6 +106,8 @@ export const PaginaInstitucional: CollectionConfig = {
       direccionDePaginaValida,
       enlacesDeTextoSeguros,
     ],
+    // Modo «Código» y bloques «HTML»: permiso y limpieza en el servidor (tanda 27, tarea 4).
+    beforeChange: [codigoDePagina],
     afterChange: [revalidarPagina],
     afterDelete: [revalidarPaginaBorrada],
   },
@@ -146,6 +158,55 @@ export const PaginaInstitucional: CollectionConfig = {
             "«Legal / cumplimiento» para tratamiento de datos, términos y similares: tienen que estar siempre en el sitio, así que no se borran.",
         },
       }),
+      /*
+       * CÓMO SE CONSTRUYE LA PÁGINA (tanda 27, tarea 4, punto 1). «Bloques» es lo de siempre (y el
+       * valor de todas las páginas que ya existen); «Código», HTML y CSS propios. «Editor visual»
+       * (Puck) ya está en el esquema para no necesitar otra migración, pero no se ofrece todavía.
+       */
+      {
+        name: "construccion",
+        type: "select",
+        label: "Cómo se construye esta página",
+        defaultValue: "bloques",
+        options: [
+          { label: "Bloques (el editor de siempre)", value: "bloques" },
+          { label: "Código (HTML y CSS)", value: "codigo" },
+          { label: "Editor visual", value: "visual" },
+        ],
+        filterOptions: ({ options }) =>
+          options.filter((o) => (typeof o === "string" ? o : o.value) !== "visual"),
+        access: { create: campoCodigo, update: campoCodigo },
+        admin: {
+          condition: (data) => data?.slug !== "inicio",
+          description:
+            "«Código» sirve para páginas que no encajan en los bloques, como las de una campaña. Solo lo cambian un administrador o quien tenga el permiso «Puede usar código».",
+        },
+      },
+      {
+        name: "codigo",
+        type: "group",
+        label: "Código de la página",
+        admin: { condition: (data) => enModoCodigo(data) && data?.slug !== "inicio" },
+        fields: [
+          {
+            name: "mostrarTitulo",
+            type: "checkbox",
+            label: "Mostrar el título (h1) de la plantilla",
+            defaultValue: true,
+            access: { create: campoCodigo, update: campoCodigo },
+            admin: {
+              description:
+                "Desmarcado, el título sigue en la página para Google y los lectores de pantalla, pero no se ve: tu HTML pone la portada. En el HTML no se puede usar h1 (solo h2 a h6).",
+            },
+          },
+          ...camposDeCodigo(),
+          {
+            name: "comprobacion",
+            type: "ui",
+            admin: { components: { Field: "/components/admin/codigo/ComprobarDesborde" } },
+          },
+        ],
+      },
       {
         name: "entradilla",
         type: "textarea",
@@ -173,7 +234,10 @@ export const PaginaInstitucional: CollectionConfig = {
         name: "contenido",
         type: "richText",
         label: "Contenido",
-        admin: { components: { Description: AVISO_BLOQUES() } },
+        admin: {
+          condition: (data) => !enModoCodigo(data),
+          components: { Description: AVISO_BLOQUES() },
+        },
       },
       /*
        * Secciones con ancla. Las anclas (#taller, #GARANTIA…) NO son páginas:
@@ -186,6 +250,7 @@ export const PaginaInstitucional: CollectionConfig = {
         label: "Secciones con ancla",
         labels: { singular: "Sección", plural: "Secciones" },
         admin: {
+          condition: (data) => !enModoCodigo(data),
           components: {
             Description: AVISO_BLOQUES(
               "Bloques enlazables dentro de la página, p. ej. /servicio-tecnico/#taller. No generan URLs nuevas.",
@@ -239,7 +304,7 @@ export const PaginaInstitucional: CollectionConfig = {
           { label: "Servicio técnico", value: "servicioTecnico" },
         ],
         admin: {
-          condition: (data) => data?.slug !== "inicio",
+          condition: (data) => data?.slug !== "inicio" && !enModoCodigo(data),
           description:
             "«Servicio técnico» compone los bloques con su diseño propio, por su ancla: taller, alistamiento, posventa, Siniestros y contacto.",
         },
@@ -250,10 +315,13 @@ export const PaginaInstitucional: CollectionConfig = {
         label: "Bloques de la página",
         labels: { singular: "Bloque", plural: "Bloques" },
         blocks: BLOQUES_PAGINA,
-        filterOptions: ({ siblingData }) =>
-          bloquesElegibles((siblingData as { bloques?: unknown } | undefined)?.bloques),
+        filterOptions: ({ siblingData, user }) =>
+          bloquesElegibles(
+            (siblingData as { bloques?: unknown } | undefined)?.bloques,
+            puedeUsarCodigo(user),
+          ),
         admin: {
-          condition: (data) => data?.slug !== "inicio",
+          condition: (data) => data?.slug !== "inicio" && !enModoCodigo(data),
           description:
             "Opcional. Si añades bloques, la página se compone con ellos y dejan de mostrarse «Contenido» y «Secciones con ancla».",
         },

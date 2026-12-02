@@ -324,6 +324,10 @@ oficial, no lo pongas.
   importante. Cuando el sitio tiene que recortarla para encajarla (por ejemplo,
   en la portada), conserva esa zona.
 - Fotos grandes, sí; enormes, no: con 2.000–2.500 px de ancho sobra.
+- **Vista previa (el ojo):** en la lista de Imágenes y al «Elegir existente»
+  desde una ficha, el ojo de cada fila abre la imagen en grande, con sus
+  medidas y su peso, y **«Dónde se usa»**: las fichas que la tienen puesta.
+  Mira ahí antes de borrar una. Esc o la X la cierran, sin perder lo elegido.
 
 ### 5.6 Subir vídeos
 
@@ -335,6 +339,10 @@ oficial, no lo pongas.
 
 ### 5.6 bis Un PDF para leer como libro («Documento en visor»)
 
+- **Vista previa (el ojo)** en **Fotos y archivos → Documentos** (y en Vídeos
+  y Fuentes): abre el PDF como libro si ya tiene sus «Páginas como imágenes»
+  (si no, el enlace para abrirlo en otra pestaña), con el número de páginas,
+  el peso y **«Dónde se usa»**.
 - En una página, el bloque **«Documento en visor»** muestra un PDF de
   **Fotos y archivos → Documentos** como un libro: se pasan las páginas, hay
   miniaturas, zoom, pantalla completa y el botón **«Descargar PDF»**. Se puede
@@ -545,6 +553,244 @@ texto legal nuevo…
    menú: en **Configuración → Cabecera y menú → Enlaces del menú** (o en el
    **Pie de página**) añade un enlace con su dirección, por ejemplo
    `/campana-filtros-2027/`, y guarda (§5.9).
+
+### 5.11 bis Crear una página con código (HTML y CSS)
+
+Para una página que no encaja en los bloques (una campaña, una jornada de puertas abiertas, una
+landing), la página se puede escribir en **HTML y CSS**. Solo pueden hacerlo un **administrador** o
+quien tenga el permiso **«Puede usar código»** (Configuración → Usuarios, lo da un administrador). El
+resto lo ve de solo lectura.
+
+1. **Crear la página** como en §5.11 (título y dirección web).
+2. **Cómo se construye esta página → Código (HTML y CSS).** Aparece «Código de la página» con dos
+   editores, **HTML** y **CSS**. Los bloques, el «Contenido» y las «Secciones» se ocultan (siguen
+   guardados, pero no se pintan).
+3. **Mostrar el título (h1) de la plantilla.** Marcado, la web pinta el título de la página arriba.
+   Desmárcalo si tu HTML trae su propia portada: el título sigue en la página para Google y para
+   los lectores de pantalla, pero no se ve. En el HTML **no se usa h1** (solo h2 a h6).
+4. **Escribe el HTML y el CSS** y pulsa **Guardar borrador.**
+   - **Al guardar, la web limpia el código en el servidor**: lo que no está permitido se quita, y
+     en **«Lo que se quitó al guardar»** se dice qué y por qué. Lo que se guarda y se publica es lo
+     ya limpio.
+   - **El CSS solo afecta a esta página**: cada regla se encierra en su contenido; no puede tocar
+     la cabecera, el pie ni otra página.
+   - Un **CSS con un error de sintaxis** (una llave sin cerrar) no se guarda: el panel dice en qué
+     línea está.
+5. **Vista previa en vivo** (botón del ojo, arriba): la página con lo que escribes, en **Móvil
+   (390)**, **Tablet (768)** y **Escritorio (1440)**. Se actualiza sola mientras escribes.
+6. **Comprobación a 390 px.** Debajo de los editores, tras cada guardado, el panel mide la página
+   en un teléfono. Si algo se sale por la derecha (barra horizontal), lo dice **antes de
+   publicar**, con los elementos culpables. Arréglalo antes de publicar.
+7. **Publicar**, como cualquier página. Borradores, versiones, «Programar publicación» y
+   «Duplicar» funcionan igual.
+
+**Qué se puede usar**
+
+- **Etiquetas:** `section`, `div`, `article`, `header`, `footer`, `main`, `aside`, `nav`,
+  `span`, `p`, `h2`–`h6`, listas (`ul`, `ol`, `li`, `dl`, `dt`, `dd`), `strong`, `em`,
+  `b`, `i`, `small`, `br`, `hr`, `blockquote`, `details` y `summary`, enlaces, imágenes
+  (`img`, `figure`, `figcaption`, `picture` y `source`) y tablas.
+- **Atributos:** `class`, `id`, `alt`, `title`, `href`, `src`, `srcset`, `sizes`, `width`,
+  `height`, `loading`, `role`, `aria-*`, y `style` con propiedades de texto, color, márgenes,
+  tamaños y rejilla.
+- **Enlaces:** `https://`, `mailto:`, `tel:`, una ruta de la web (`/contactanos/`) o un ancla
+  (`#horario`). Los externos se abren en la misma pestaña.
+- **Imágenes:** solo de **Fotos y archivos**: súbela allí y usa su botón **«Copiar dirección»**.
+  Siempre con `alt` (si es decorativa, `alt=""`); una imagen sin `alt` se avisa.
+- **CSS:** reglas normales, `@media`, `@supports` y `@keyframes`, y las variables del sitio:
+  `var(--color-marca)` (el rojo), `var(--color-texto)`, `var(--color-texto-suave)`,
+  `var(--color-fondo-seccion)`, `var(--espacio-seccion)` (hueco entre secciones) y
+  `var(--espacio-interno)` (hueco dentro de una sección). Diseña en `px`: desde 1600 px de
+  pantalla todo crece en proporción, como el resto de la web. Las animaciones se paran solas con
+  «reducir movimiento».
+
+**Qué se quita al guardar:** `script`, `iframe`, `object`, `embed`, formularios propios
+(`form`, `input`, `button`), `link`, `meta`, `base`, `<style>` dentro del HTML, `svg`, los
+eventos (`onclick`, `onerror`…), los enlaces `javascript:` o `data:`, las imágenes de otras webs;
+y en el CSS, `@import`, `@font-face`, los `url()` que no sean de Fotos y archivos,
+`position: fixed`, un `z-index` desde 50 (taparía la cabecera) y los selectores `html`, `body` y
+`:root`.
+
+**Componentes de la web (etiquetas especiales).** Se escriben en el HTML y la web los cambia por
+el componente real:
+
+| Etiqueta                                                     | Qué pinta                                                         | Atributos                                                                                                                                                              |
+| ------------------------------------------------------------ | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<pt-formulario tipo="contacto"></pt-formulario>`            | El formulario de solicitud de siempre (llega a «Solicitudes»)     | `tipo="contacto"` o `id="…"` (para los formularios propios, cuando existan; mientras, el de contacto), `titulo` (para lectores de pantalla), `boton` (texto del botón) |
+| `<pt-youtube id="dQw4w9WgXcQ"></pt-youtube>`                 | Un vídeo de YouTube sin cookies, que no carga nada hasta pulsarlo | `id`: los 11 caracteres del vídeo o su enlace; `titulo`                                                                                                                |
+| `<pt-boton-whatsapp texto="Escríbenos"></pt-boton-whatsapp>` | El botón de WhatsApp con el número de la empresa                  | `texto` (obligatorio), `mensaje` (el texto con el que se abre el chat)                                                                                                 |
+
+Una etiqueta especial mal escrita o con un atributo que no vale **se quita** y el panel lo avisa.
+
+**El bloque «HTML».** En una página de **bloques**, el bloque **«HTML»** mete un trozo de HTML y CSS
+entre los demás, con las mismas reglas y las mismas etiquetas especiales. Su CSS solo afecta a ese
+bloque.
+
+**Tres plantillas para copiar** (responsive: probadas a 390, 768, 1440 y 1920 px):
+
+_Texto a dos columnas_ — HTML:
+
+<!-- prettier-ignore -->
+```html
+<section class="dos-columnas">
+  <div>
+    <h2>Quiénes somos</h2>
+    <p>Más de 25 años acompañando proyectos de construcción, minería e infraestructura en Colombia.</p>
+  </div>
+  <div>
+    <h2>Qué ofrecemos</h2>
+    <p>Maquinaria, repuestos, lubricantes y servicio técnico, con asesores en todo el país.</p>
+  </div>
+</section>
+```
+
+CSS:
+
+<!-- prettier-ignore -->
+```css
+.dos-columnas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-interno);
+}
+@media (max-width: 767px) {
+  .dos-columnas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+```
+
+_Rejilla de tres tarjetas_ (cambia la dirección de la imagen por una de Fotos y archivos) — HTML:
+
+<!-- prettier-ignore -->
+```html
+<section class="tarjetas">
+  <h2>Nuestros servicios</h2>
+  <div class="rejilla">
+    <article class="tarjeta">
+      <img src="https://sr2s4ngkjzfzpxhi.public.blob.vercel-storage.com/ejemplo-maquina.webp" alt="Excavadora trabajando en obra" width="640" height="400">
+      <h3>Venta de maquinaria</h3>
+      <p>Equipos nuevos y usados de las mejores marcas.</p>
+      <a href="/maquinaria-pesada/">Ver maquinaria</a>
+    </article>
+    <article class="tarjeta">
+      <h3>Repuestos</h3>
+      <p>Más de 350 modelos con repuestos disponibles.</p>
+      <a href="/repuestos-maquinaria-pesada-colombia/">Ver repuestos</a>
+    </article>
+    <article class="tarjeta">
+      <h3>Servicio técnico</h3>
+      <p>Taller y técnicos en campo en todo el país.</p>
+      <a href="https://wa.me/573000000000">Escríbenos</a>
+    </article>
+  </div>
+</section>
+```
+
+CSS:
+
+<!-- prettier-ignore -->
+```css
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espacio-interno);
+}
+.tarjeta {
+  min-width: 0;
+  padding: var(--espacio-interno);
+  border: 1px solid #e3e3e3;
+  border-radius: 12px;
+}
+.tarjeta img {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+@media (max-width: 767px) {
+  .rejilla {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+```
+
+_Landing de campaña con formulario, vídeo y WhatsApp_ (desmarca «Mostrar el título» si quieres que
+la portada sea la del HTML) — HTML:
+
+<!-- prettier-ignore -->
+```html
+<section class="portada-campana">
+  <p class="antetitulo">Jornada de puertas abiertas</p>
+  <h2>Conoce la nueva excavadora en nuestra sede</h2>
+  <p>Ven el sábado y prueba el equipo con nuestros técnicos. Cupos limitados.</p>
+  <pt-boton-whatsapp texto="Reservar por WhatsApp" mensaje="Hola, quiero reservar un cupo para la jornada."></pt-boton-whatsapp>
+</section>
+<section class="detalle-campana">
+  <div class="columna">
+    <h2>Qué vas a ver</h2>
+    <ul>
+      <li>Demostración en campo</li>
+      <li>Asesoría de financiación</li>
+      <li>Repuestos y servicio técnico</li>
+    </ul>
+    <pt-youtube id="dQw4w9WgXcQ" titulo="Vídeo de la jornada"></pt-youtube>
+  </div>
+  <div class="columna">
+    <pt-formulario tipo="contacto" titulo="Inscríbete a la jornada" boton="Quiero mi cupo"></pt-formulario>
+  </div>
+</section>
+```
+
+CSS:
+
+<!-- prettier-ignore -->
+```css
+.portada-campana {
+  padding: var(--espacio-seccion) var(--espacio-interno);
+  border-radius: 16px;
+  background: #100f0f;
+  color: #ffffff;
+  text-align: center;
+}
+.portada-campana h2 {
+  color: #ffffff;
+}
+.antetitulo {
+  color: #ff8a8f;
+  font-weight: 700;
+}
+.detalle-campana {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-interno);
+  margin-top: var(--espacio-seccion);
+}
+.columna {
+  min-width: 0;
+}
+@media (max-width: 1023px) {
+  .detalle-campana {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+```
+
+Y una **tabla** (sin CSS: la web ya le pone bordes y, si no cabe en el teléfono, se desplaza dentro
+de su caja):
+
+<!-- prettier-ignore -->
+```html
+<table>
+  <caption>Horario de atención</caption>
+  <thead>
+    <tr><th scope="col">Día</th><th scope="col">Horario</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Lunes a viernes</td><td>7:00 a 17:00</td></tr>
+    <tr><td>Sábado</td><td>8:00 a 12:00</td></tr>
+  </tbody>
+</table>
+```
 
 ### 5.12 El buscador del sitio: lo que nadie encontró
 

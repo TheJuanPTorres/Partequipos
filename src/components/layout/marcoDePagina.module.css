@@ -1,0 +1,33 @@
+/* Línea mínima cuando la página oculta el pie del sitio (tanda 28, tarea 2, `MarcoDePagina`). */
+.pieMinimo {
+  min-width: 0;
+  margin-top: var(--espacio-seccion);
+  padding: var(--espacio-interno);
+  /* El WhatsApp flotante va abajo a la derecha: la línea no se mete debajo. */
+  padding-inline-end: calc(var(--espacio-interno) + 72px);
+  border-top: 1px solid var(--color-fondo-seccion);
+  background: var(--color-fondo);
+  color: var(--color-texto-suave);
+}
+
+.linea {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.enlace {
+  color: var(--color-texto);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.enlace:hover {
+  color: var(--color-marca);
+}
+
+.enlace:focus-visible {
+  outline: 2px solid var(--color-marca);
+  outline-offset: 2px;
+}

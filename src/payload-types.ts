@@ -2116,6 +2116,14 @@ export interface Pagina {
    * «Legal / cumplimiento» para tratamiento de datos, términos y similares: tienen que estar siempre en el sitio, así que no se borran.
    */
   tipoPagina?: ('institucional' | 'legal' | 'portada') | null;
+  /**
+   * Desmarcada, la página se ve sin la cabecera (logo y menú), por ejemplo en una landing de campaña. Siguen «Saltar al contenido» y el botón de WhatsApp.
+   */
+  mostrarCabecera?: boolean | null;
+  /**
+   * Desmarcada, en lugar del pie queda una línea con © y el enlace a la política de tratamiento de datos.
+   */
+  mostrarPie?: boolean | null;
   actualizadoPor?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
@@ -4029,6 +4037,8 @@ export interface PaginasSelect<T extends boolean = true> {
   diseno?: T;
   slug?: T;
   tipoPagina?: T;
+  mostrarCabecera?: T;
+  mostrarPie?: T;
   actualizadoPor?: T;
   updatedAt?: T;
   createdAt?: T;

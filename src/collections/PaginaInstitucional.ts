@@ -165,6 +165,35 @@ export const PaginaInstitucional: CollectionConfig = {
        * valor de todas las páginas que ya existen); «Código», HTML y CSS propios. «Editor visual»
        * (Puck) ya está en el esquema para no necesitar otra migración, pero no se ofrece todavía.
        */
+      /*
+       * CABECERA Y PIE DEL SITIO (tanda 28, tarea 2): una landing en modo Código o en modo Bloques
+       * puede ocultarlos. Sin cabecera siguen «Saltar al contenido» y el WhatsApp; sin pie, una
+       * línea con © y la política de datos (`MarcoDePagina.tsx`). La portada no los tiene.
+       */
+      {
+        name: "mostrarCabecera",
+        type: "checkbox",
+        label: "Mostrar la cabecera del sitio",
+        defaultValue: true,
+        admin: {
+          position: "sidebar",
+          condition: (data) => data?.slug !== "inicio",
+          description:
+            "Desmarcada, la página se ve sin la cabecera (logo y menú), por ejemplo en una landing de campaña. Siguen «Saltar al contenido» y el botón de WhatsApp.",
+        },
+      },
+      {
+        name: "mostrarPie",
+        type: "checkbox",
+        label: "Mostrar el pie del sitio",
+        defaultValue: true,
+        admin: {
+          position: "sidebar",
+          condition: (data) => data?.slug !== "inicio",
+          description:
+            "Desmarcada, en lugar del pie queda una línea con © y el enlace a la política de tratamiento de datos.",
+        },
+      },
       {
         name: "construccion",
         type: "select",

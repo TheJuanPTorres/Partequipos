@@ -9,6 +9,7 @@ import { ContactoPagina } from "@/components/indices/ContactoPagina";
 import { FormularioSolicitud } from "@/components/forms/FormularioSolicitud";
 import { PaginaCodigo } from "@/components/html/PaginaCodigo";
 import { widgetsDePagina } from "@/lib/widgets/enPagina";
+import { MarcoDePagina } from "@/components/layout/MarcoDePagina";
 import { PieSinTarjeta } from "@/components/layout/PieSinTarjeta";
 import { RichText } from "@/components/layout/RichText";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -131,7 +132,29 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   });
 }
 
+/**
+ * La página con su marco: si es una página (no un artículo) que oculta la cabecera o el pie del
+ * sitio, sus marcadores y la línea mínima del pie (`MarcoDePagina`, tanda 28, tarea 2). Las
+ * consultas van memoizadas por petición: resolver dos veces no repite nada.
+ */
 export default async function PaginaRaizPage({ params }: { params: Promise<Params> }) {
+  const cuerpo = await cuerpoDePagina({ params });
+  const clave = aSlug((await params).slug);
+  const resuelto = await resolver(clave);
+  const pagina = resuelto?.tipo === "pagina" && clave !== SLUG_PORTADA ? resuelto.pagina : null;
+  if (!pagina || (pagina.mostrarCabecera !== false && pagina.mostrarPie !== false)) return cuerpo;
+  return (
+    <>
+      {cuerpo}
+      <MarcoDePagina
+        mostrarCabecera={pagina.mostrarCabecera !== false}
+        mostrarPie={pagina.mostrarPie !== false}
+      />
+    </>
+  );
+}
+
+async function cuerpoDePagina({ params }: { params: Promise<Params> }) {
   const { slug } = await params;
   const clave = aSlug(slug);
 

@@ -66,6 +66,26 @@ describe("el DOM de los importadores no sale a la red ni ejecuta nada", () => {
     assert.equal(dom.window.document.querySelectorAll("iframe").length, 1);
   });
 
+  it("el árbol que ve el conversor es EL MISMO que con los valores por defecto", () => {
+    // HTML inventado, con la forma del de WordPress y Elementor: contenedores, estilos en línea,
+    // listas, tabla, imágenes, un vídeo incrustado y entidades.
+    const muestra = `
+      <div class="elementor-widget-container"><h2 style="text-align:center"><strong>Título de prueba</strong></h2>
+      <p>Texto con <b>negrita</b>, <em>cursiva</em>, <span style="font-weight:700">peso en línea</span>
+      y un <a href="/contactanos/" target="_blank" rel="noopener">enlace</a> &amp; una entidad.</p>
+      <ul><li>Uno</li><li>Dos <ol><li>Dos a</li></ol></li></ul>
+      <table><tbody><tr><td>Celda 1</td><td>Celda 2</td></tr></tbody></table>
+      <figure><img src="https://ejemplo.invalid/foto.jpg" alt="Foto de prueba" width="800" height="600"></figure>
+      <iframe src="https://ejemplo.invalid/video" width="560" height="315"></iframe>
+      <blockquote><p>Una cita</p></blockquote></div>`;
+    const porDefecto = new Window({ settings: { disableIframePageLoading: true } });
+    porDefecto.document.write(`<!doctype html><html><body>${muestra}</body></html>`);
+    const seguro = new DomSinRed(muestra);
+    assert.equal(seguro.window.document.body.innerHTML, porDefecto.document.body.innerHTML);
+    assert.equal(seguro.window.document.body.textContent, porDefecto.document.body.textContent);
+    assert.equal(seguro.window.document.querySelectorAll("*").length > 15, true);
+  });
+
   it("los tres importadores usan `DomSinRed` y ninguno crea una ventana por su cuenta", () => {
     const raiz = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
     for (const script of [

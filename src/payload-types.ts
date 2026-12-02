@@ -1675,7 +1675,7 @@ export interface Pagina {
       )[]
     | null;
   /**
-   * Piezas con JavaScript que corren AISLADAS en su propio recuadro: contadores, cuentas atrás, carruseles, calculadoras o animaciones. Se colocan con <pt-widget nombre="…"></pt-widget> en el HTML de la página (modo Código o bloque «HTML») o con el bloque «Widget». Lo que NO pueden hacer: cambiar el resto de la página, leer la sesión ni las cookies, llamar a la web, abrir ventanas, enviar formularios ni cargar scripts, fuentes o imágenes de otros sitios (solo imágenes y vídeos de «Fotos y archivos»: usa «Copiar dirección»). El recuadro ajusta su alto solo. Dentro se usan los colores del sitio (var(--color-marca), var(--color-texto)…) y la letra del sistema. Guía: docs/guia-editor.md, «Widgets interactivos».
+   * Piezas con JavaScript que corren AISLADAS en su propio recuadro: contadores, cuentas atrás, carruseles, calculadoras o animaciones. Se colocan con <pt-widget nombre="…"></pt-widget> en el HTML de la página (modo Código o bloque «HTML») o con el bloque «Widget». Lo que NO pueden hacer: cambiar el resto de la página, leer la sesión ni las cookies, llamar a la web, abrir ventanas, enviar formularios ni cargar scripts, fuentes o imágenes de otros sitios (solo imágenes y vídeos de «Fotos y archivos»: usa «Copiar dirección»). El recuadro ajusta su alto solo. Dentro se usan los colores del sitio (var(--color-marca), var(--color-texto)…) y la letra del sistema. Ojo: no enlaces a otras webs desde un widget (se abrirían dentro del recuadro), y por encima de 1600 px su contenido no crece como el resto de la web. Guía: docs/guia-editor.md, «Widgets interactivos».
    */
   widgets?:
     | {

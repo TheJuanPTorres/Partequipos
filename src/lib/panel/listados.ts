@@ -1,6 +1,7 @@
 import type { CollectionConfig, Field } from "payload";
 
 import { conAccionesDeArchivo } from "./archivos/acciones";
+import { conVistaRapida } from "./vistaRapida/endpoint";
 
 /**
  * LISTADOS DEL PANEL (organización del panel, fase 2, PR 5, 2026-11-19; plan
@@ -182,7 +183,7 @@ const ENCIMA_DE_LA_TABLA: Record<string, string | ReturnType<typeof enBloque>> =
  * `archivos/acciones.ts`): va detrás de las columnas de esta tabla.
  */
 export function conListados(colecciones: CollectionConfig[]): CollectionConfig[] {
-  return conAccionesDeArchivo(colecciones.map(conListado));
+  return conAccionesDeArchivo(conVistaRapida(colecciones.map(conListado)));
 }
 
 function conListado(c: CollectionConfig): CollectionConfig {

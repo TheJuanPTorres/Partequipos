@@ -3,9 +3,12 @@ import type { DefaultServerCellComponentProps } from "payload";
 import CeldaMiniatura from "./CeldaMiniatura";
 
 /**
- * Celda de lista con la MINIATURA y el NOMBRE juntos, y los dos abren la ficha (tanda 21, tarea 3,
- * punto 1). En la lista de Payload solo la primera columna enlaza; aquí el enlace es toda la celda,
- * con el nombre como texto del enlace (la miniatura es decorativa, `alt=""`).
+ * Celda de lista con la MINIATURA y el NOMBRE juntos (tanda 21, tarea 3, punto 1). En la lista de
+ * Payload solo la primera columna enlaza; aquí lo hace esta celda.
+ *
+ * Desde la tanda 28 t1 son DOS controles, uno al lado del otro: la miniatura es el botón de la
+ * «Vista rápida» (`CeldaMiniatura`) y el NOMBRE es el enlace que abre la ficha. No van uno dentro
+ * del otro: un botón dentro de un enlace no es válido ni se puede usar con el teclado.
  */
 export default async function CeldaNombreFicha(props: DefaultServerCellComponentProps) {
   const { cellData, rowData, collectionConfig, payload } = props;
@@ -18,9 +21,11 @@ export default async function CeldaNombreFicha(props: DefaultServerCellComponent
       : undefined;
   const imagenes = (rowData as { imagenes?: unknown } | undefined)?.imagenes;
   return (
-    <a className="pq-celda-nombre" href={href}>
-      <CeldaMiniatura {...props} cellData={imagenes} />
-      <span className="pq-celda-nombre__texto">{nombre}</span>
-    </a>
+    <span className="pq-celda-nombre">
+      <CeldaMiniatura {...props} cellData={imagenes} link={false} />
+      <a className="pq-celda-nombre__texto" href={href}>
+        {nombre}
+      </a>
+    </span>
   );
 }

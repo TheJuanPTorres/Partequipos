@@ -28,7 +28,7 @@ Cuando un cliente busca repuestos para su máquina, entra por la marca, elige el
 
 3. Escribe el **Nombre**: como quieres que salga en la página, por ejemplo «Excavadora Caterpillar 320D». El campo **Dirección web** (a la derecha) se rellena solo al guardar, a partir del nombre. No hace falta escribirlo.
 
-4. Elige la **Marca** en el desplegable. Espera un momento y elige el **Tipo de equipo**: solo aparecen los tipos de esa marca. Si cambias la marca, vuelve a elegir el tipo.
+4. Elige la **Marca** en el desplegable. Después elige el **Tipo de equipo**: cada tipo se muestra con su marca («Miniexcavadora · Bobcat»), así que no los confundes. Solo aparecen los tipos de esa marca. Si cambias la marca, vuelve a elegir el tipo.
 
 5. Si lo tienes, escribe el **Código** («320D») y, solo si el tipo tiene series, la **Serie**.
 

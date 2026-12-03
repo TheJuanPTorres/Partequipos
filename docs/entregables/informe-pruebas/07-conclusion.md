@@ -26,7 +26,8 @@
   página de Dynapac que da 404, defecto abierto), y los recuentos de artículos, modelos y unidades
   usadas cuadran en la vista previa; pero no se ha comparado el contenido de cada página con su
   original ni se ha contado en la base del sitio publicado.
-- El resultado de 13 de los 35 puntos del QA externo, sin su informe original.
+- El resultado de 14 de los 35 puntos del QA externo: el PDF recibido no los trae. De los 21 que
+  sí trae, quedan 2 abiertos (son datos del panel) y 4 por comprobar con navegador.
 
 ## 7.3 Recomendación
 

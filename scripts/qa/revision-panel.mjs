@@ -3023,15 +3023,27 @@ try {
      */
     if (MODO === "redes") {
       await pagina.goto(`${base}/admin/globals/seo`, { waitUntil: "networkidle" });
-      await pagina.waitForSelector('input[name^="redes."]', { timeout: 30_000 });
+      await pagina.waitForSelector('input[name^="empresa.redes."]', { timeout: 30_000 });
       await pagina.waitForTimeout(1500);
       const leer = () =>
         pagina.evaluate(() =>
-          [...document.querySelectorAll('input[name^="redes."][name$=".url"]')].map((i) => i.value),
+          [...document.querySelectorAll('input[name^="empresa.redes."][name$=".url"]')].map(
+            (i) => i.value,
+          ),
         );
       const antes = await leer();
+      // Las dos primeras filas a la vista antes de medir: fuera de pantalla no hay asa que coger.
+      await pagina.evaluate(() =>
+        document
+          .querySelector('input[name="empresa.redes.0.url"]')
+          ?.closest(".array-field")
+          ?.scrollIntoView({ block: "start" }),
+      );
+      await pagina.waitForTimeout(500);
       const asas = await pagina.evaluate(() => {
-        const campo = document.querySelector('input[name="redes.0.url"]')?.closest(".array-field");
+        const campo = document
+          .querySelector('input[name="empresa.redes.0.url"]')
+          ?.closest(".array-field");
         const filas = campo ? [...campo.querySelectorAll(".array-field__draggable-rows > *")] : [];
         return {
           campo: !!campo,
@@ -3062,6 +3074,8 @@ try {
         const b = await asa.nth(0).boundingBox();
         await pagina.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
         await pagina.mouse.down();
+        // dnd-kit se activa tras 5 px de movimiento: primero un paso corto, luego el recorrido.
+        await pagina.mouse.move(a.x + a.width / 2, a.y + a.height / 2 - 8, { steps: 4 });
         for (let i = 1; i <= 20; i++)
           await pagina.mouse.move(
             a.x + a.width / 2,

@@ -136,18 +136,45 @@ function activar(): () => void {
           m.abrir(li, teclado, {
             entrar: () => despachar({ tipo: "entrarPanel" }),
             salir: () => despachar({ tipo: "salirPanel" }),
-            abierto: () =>
+            abierto: () => {
+              const dentro = teclado || m.dentroDelPanel(cursor.x, cursor.y);
+              const bajo = dentro ? null : tarjetaBajoElCursor();
               despachar({
                 tipo: "abierta",
-                dentro: teclado || m.dentroDelPanel(cursor.x, cursor.y),
-              }),
+                dentro,
+                bajo: bajo && permitido() ? claveDe(bajo) : null,
+              });
+            },
             cancelado: () => cerrarYa(),
           });
         });
       else if (ef.tipo === "cerrar")
         void cargar().then((m) =>
-          m.cerrar(li, () => despachar({ tipo: "cerrada", ahora: performance.now() })),
+          m.cerrar(li, ef.rapido ?? false, () => {
+            despachar({ tipo: "cerrada", ahora: performance.now() });
+            abrirLaDeDebajo(li);
+          }),
         );
+    };
+    /**
+     * Cerrado el panel, si el cursor quieto ha quedado sobre OTRA tarjeta, esa se abre (tanda 28,
+     * t3): sin moverse no llega ningún `pointerover`. Se mira por POSICIÓN, ya sin el panel.
+     */
+    /** La tarjeta bajo el cursor, por POSICIÓN (sin contar el panel, que va por encima). */
+    const tarjetaBajoElCursor = () => {
+      if (cursor.x < 0) return null;
+      for (const n of document.elementsFromPoint(cursor.x, cursor.y)) {
+        if (n.closest("[data-panel-video]")) continue;
+        return tarjetaDe(n);
+      }
+      return null;
+    };
+    const abrirLaDeDebajo = (cerrada: HTMLElement) => {
+      if (estado.fase !== "reposo" || teclado) return;
+      const li = tarjetaBajoElCursor();
+      if (!li || li === cerrada || !permitido()) return;
+      diag("panel cerrado con el cursor sobre otra tarjeta: se abre", li.dataset.tarjetaNombre);
+      despachar({ tipo: "entrarTarjeta", tarjeta: claveDe(li), ahora: performance.now() });
     };
     const cerrarYa = () => {
       if (estado.fase !== "reposo") despachar({ tipo: "cerrarYa" });

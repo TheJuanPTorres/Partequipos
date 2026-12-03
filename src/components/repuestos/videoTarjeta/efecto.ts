@@ -45,6 +45,8 @@ const CURVA = "cubic-bezier(0.33, 0, 0.2, 1)";
 const CURVA_PANEL = "cubic-bezier(0.22, 1, 0.36, 1)";
 const CRECER_MS = 320;
 const ENCOGER_MS = 220;
+/** Encoger en un cambio directo a otra tarjeta (tanda 28, t3). */
+const ENCOGER_CAMBIO_MS = 160;
 /** La capa del vídeo, si llega tarde, y vídeo → foto al cerrar. */
 const FUNDIDO_MS = 200;
 const FUNDIDO_CERRAR_MS = 120;
@@ -283,7 +285,7 @@ export type Avisos = {
 };
 
 export function abrir(li: HTMLElement, teclado: boolean, avisos: Avisos) {
-  if (panel) cerrar(panel.li, () => {});
+  if (panel) cerrar(panel.li, true, () => {});
   espera?.cancelar();
   const video = precargar(li);
   if (!video || videoListo(video.readyState)) {
@@ -508,7 +510,8 @@ export function dentroDelPanel(x: number, y: number): boolean {
 export const esDelPanel = (n: EventTarget | null) =>
   !!panel && n instanceof Node && panel.nodo.contains(n);
 
-export function cerrar(li: HTMLElement, cerrado: () => void) {
+/** Cerrar el panel. `rapido`: cambio directo a otra tarjeta (sin esperar al fundido, más deprisa). */
+export function cerrar(li: HTMLElement, rapido: boolean, cerrado: () => void) {
   if (espera?.li === li) espera.cancelar();
   if (!panel || panel.li !== li) {
     cerrado();
@@ -526,10 +529,11 @@ export function cerrar(li: HTMLElement, cerrado: () => void) {
     capa.style.transition = `opacity ${FUNDIDO_CERRAR_MS}ms ${CURVA}`;
     capa.style.opacity = "0";
   }
+  const encoger = rapido ? ENCOGER_CAMBIO_MS : ENCOGER_MS;
   // 2) Encoge por el mismo camino hasta la caja de la tarjeta (medida ahora).
   window.setTimeout(
     () => {
-      nodo.style.transition = `transform ${ENCOGER_MS}ms ${CURVA_PANEL}, box-shadow ${ENCOGER_MS}ms ${CURVA_PANEL}`;
+      nodo.style.transition = `transform ${encoger}ms ${CURVA_PANEL}, box-shadow ${encoger}ms ${CURVA_PANEL}`;
       nodo.style.transform = flipDesde(final, cajaDe(enlace.getBoundingClientRect()));
       nodo.style.boxShadow = SOMBRA_TARJETA;
       window.setTimeout(() => {
@@ -541,9 +545,10 @@ export function cerrar(li: HTMLElement, cerrado: () => void) {
         if (video && panel?.video !== video) guardar(video);
         nodo.remove();
         cerrado();
-      }, ENCOGER_MS + 10);
+      }, encoger + 10);
     },
-    conVideo ? FUNDIDO_CERRAR_MS : 0,
+    // En un cambio, encoge a la vez que se va la capa (sin esperar al fundido).
+    conVideo && !rapido ? FUNDIDO_CERRAR_MS : 0,
   );
 }
 
@@ -588,7 +593,7 @@ export function pararEnHueco(li: HTMLElement) {
 /** Pestaña oculta: todo en pausa (lo precargado se conserva). */
 export function pararTodo() {
   espera?.cancelar();
-  if (panel) cerrar(panel.li, () => {});
+  if (panel) cerrar(panel.li, true, () => {});
   for (const v of videos.values()) v.pause();
 }
 

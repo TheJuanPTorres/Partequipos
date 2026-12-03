@@ -29,7 +29,7 @@ import estilos from "./panelVideo.module.css";
  *   vídeo entra al estar listo, desde el segundo 0 (tanda 28, t3);
  * - crece con FLIP (traslación y escala a la vez, en línea recta) hasta `transform: none`, con el
  *   texto nítido, y la sombra crece a la par;
- * - mientras crece, sobre el hueco de la foto aparece una capa blanca con el vídeo parado en su
+ * - al empezar a crecer, sobre el hueco de la foto se pone una capa blanca con el vídeo parado en su
  *   primer fotograma, con `contain` (nunca se recorta); con el tamaño ≥ 90 % y el vídeo listo,
  *   empieza a sonar desde el 0, así que no se nota el cambio;
  * - al cerrar, la capa se va (vuelve la foto) y encoge por el mismo camino; al terminar vuelve la
@@ -487,8 +487,9 @@ function construir(
     nodo.style.transition = `transform ${CRECER_MS}ms ${CURVA_PANEL}, box-shadow ${CRECER_MS}ms ${CURVA_PANEL}`;
     nodo.style.transform = "none";
     nodo.style.boxShadow = SOMBRA_PANEL;
-    // La capa con el primer fotograma entra a la vez que crece.
-    mostrar(CRECER_MS);
+    // La capa con el primer fotograma, ya puesta en el primer fotograma del crecimiento (un fundido
+    // con la foto dejaba ver las dos imágenes a la vez).
+    mostrar(0);
     requestAnimationFrame(vigilar);
     window.setTimeout(() => {
       if (panel?.nodo === nodo) avisos.abierto();

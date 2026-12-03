@@ -254,6 +254,13 @@ try {
     await contexto.addCookies([
       { name: "payload-theme", value: OSCURO ? "dark" : "light", url: origin },
     ]);
+    // Desde la tanda 29 t5 el tema lo decide la elección del usuario (`TemaPanel`, por defecto
+    // «Según la hora»), que pisaría la cookie: se le dice al navegador la misma que la cookie, en
+    // cada carga (el modo `acceso` cambia la cookie entre pasadas).
+    await contexto.addInitScript(() => {
+      const tema = /(?:^|; )payload-theme=(light|dark)/.exec(document.cookie)?.[1];
+      if (tema) window.localStorage.setItem("pq-tema", tema === "dark" ? "oscuro" : "claro");
+    });
     let pagina = await contexto.newPage();
     const errores = [];
     // Rutas que el propio script pide A PROPÓSITO para ver que el servidor las niega (sin

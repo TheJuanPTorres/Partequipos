@@ -30,8 +30,8 @@ import estilos from "./panelVideo.module.css";
  * - crece con FLIP (traslación y escala a la vez, en línea recta) hasta `transform: none`, con el
  *   texto nítido, y la sombra crece a la par;
  * - al empezar a crecer, sobre el hueco de la foto se pone una capa blanca con el vídeo parado en su
- *   primer fotograma, con `contain` (nunca se recorta); con el tamaño ≥ 90 % y el vídeo listo,
- *   empieza a sonar desde el 0, así que no se nota el cambio;
+ *   primer fotograma, con `contain` (nunca se recorta); con el vídeo listo empieza a sonar desde
+ *   el 0, ya mientras crece, así que no se nota el cambio;
  * - al cerrar, la capa se va (vuelve la foto) y encoge por el mismo camino; al terminar vuelve la
  *   tarjeta.
  * Mientras está abierto, las demás tarjetas de la cuadrícula se atenúan (`ATENUAR`).
@@ -50,8 +50,6 @@ const ENCOGER_CAMBIO_MS = 160;
 /** La capa del vídeo, si llega tarde, y vídeo → foto al cerrar. */
 const FUNDIDO_MS = 200;
 const FUNDIDO_CERRAR_MS = 120;
-/** El vídeo empieza a sonar con el panel a este tamaño (del final) o más. */
-const TAMANO_FUNDIDO = 0.9;
 /** Opacidad de las demás tarjetas mientras hay un panel (un solo valor, para poder quitarlo). */
 const ATENUAR = 0.65;
 const ATENUAR_MS = 200;
@@ -267,13 +265,6 @@ function copiaDe(enlace: HTMLElement): HTMLElement {
   return copia;
 }
 
-/** El tamaño actual del panel respecto al final (la escala de su `transform`). */
-function tamanoActual(nodo: HTMLElement): number {
-  const t = getComputedStyle(nodo).transform;
-  if (!t || t === "none") return 1;
-  return new DOMMatrixReadOnly(t).a;
-}
-
 export type Avisos = {
   /** El cursor entra o sale del panel. */
   entrar: () => void;
@@ -442,8 +433,9 @@ function construir(
   panel = { li, nodo, enlace, capa, video, atenuadas, final, quitarEscuchas: () => {} };
 
   // 1) La capa con el primer fotograma: en cuanto haya imagen (`readyState` ≥ 2); si ya la hay al
-  //    abrir, aparece a la vez que crece el panel. 2) Con el panel al 90 % o más y el vídeo listo
-  //    (≥ 3), se reproduce DESDE EL SEGUNDO 0.
+  //    abrir, aparece a la vez que empieza a crecer el panel. 2) Con la capa puesta y el vídeo listo
+  //    (≥ 3), se reproduce DESDE EL SEGUNDO 0, ya mientras crece (antes esperaba al 90 % del
+  //    tamaño y, recorriendo una fila deprisa, el panel se cerraba antes de sonar).
   let mostrada = false;
   let arrancado = false;
   const mostrar = (ms: number) => {
@@ -454,7 +446,7 @@ function construir(
   };
   const arrancar = () => {
     if (arrancado || panel?.nodo !== nodo || !video) return;
-    if (!mostrada || !videoListo(video.readyState) || tamanoActual(nodo) < TAMANO_FUNDIDO) return;
+    if (!mostrada || !videoListo(video.readyState)) return;
     arrancado = true;
     // Si aún sonaba (se reabrió antes de terminar el cierre anterior), vuelve al 0.
     if (!video.paused) video.pause();

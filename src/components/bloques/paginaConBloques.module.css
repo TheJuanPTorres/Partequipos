@@ -28,6 +28,16 @@
 }
 
 /* «Documento en visor» como bloque de página: centrado, al ancho del texto ancho. */
+/* Bloque «Widget» (tanda 28, tarea 2): como el visor de documentos, centrado con su aire. */
+.widget {
+  box-sizing: content-box;
+  max-width: 1200px;
+  min-width: 0;
+  margin: var(--espacio-seccion) auto;
+  padding-inline: var(--espacio-interno);
+  scroll-margin-top: 6rem;
+}
+
 .documento {
   box-sizing: content-box;
   max-width: 960px;

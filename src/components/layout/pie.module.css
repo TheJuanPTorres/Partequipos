@@ -839,3 +839,11 @@
     margin-top: 16px;
   }
 }
+
+/*
+ * PÁGINA SIN EL PIE DEL SITIO (tanda 28, tarea 2): queda la línea mínima de `MarcoDePagina.tsx`
+ * (© y política de tratamiento de datos), que es la que lleva el marcador.
+ */
+:global(body:has([data-sin-pie])) .pie {
+  display: none;
+}

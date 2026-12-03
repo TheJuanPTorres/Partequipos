@@ -31,7 +31,9 @@ import {
 import { nacePublicado, PUBLICADO, VERSIONES_CON_BORRADORES } from "../lib/borradores";
 import { conPestanas } from "../lib/fields/pestanasFicha";
 import { camposDeCodigo } from "../lib/fields/codigoField";
-import { campoCodigo, puedeUsarCodigo } from "../lib/seguridad/acceso";
+import { campoCodigo, puedeUsarCodigo, puedeUsarJavascript } from "../lib/seguridad/acceso";
+import { campoWidgets } from "../lib/fields/widgetsField";
+import { widgetsDePagina } from "./hooks/widgetsPagina";
 import { codigoDePagina } from "./hooks/codigoPagina";
 import { VISTA_PREVIA_PAGINA } from "../lib/vistaPrevia/enVivo";
 
@@ -107,7 +109,7 @@ export const PaginaInstitucional: CollectionConfig = {
       enlacesDeTextoSeguros,
     ],
     // Modo «Código» y bloques «HTML»: permiso y limpieza en el servidor (tanda 27, tarea 4).
-    beforeChange: [codigoDePagina],
+    beforeChange: [codigoDePagina, widgetsDePagina],
     afterChange: [revalidarPagina],
     afterDelete: [revalidarPaginaBorrada],
   },
@@ -163,6 +165,35 @@ export const PaginaInstitucional: CollectionConfig = {
        * valor de todas las páginas que ya existen); «Código», HTML y CSS propios. «Editor visual»
        * (Puck) ya está en el esquema para no necesitar otra migración, pero no se ofrece todavía.
        */
+      /*
+       * CABECERA Y PIE DEL SITIO (tanda 28, tarea 2): una landing en modo Código o en modo Bloques
+       * puede ocultarlos. Sin cabecera siguen «Saltar al contenido» y el WhatsApp; sin pie, una
+       * línea con © y la política de datos (`MarcoDePagina.tsx`). La portada no los tiene.
+       */
+      {
+        name: "mostrarCabecera",
+        type: "checkbox",
+        label: "Mostrar la cabecera del sitio",
+        defaultValue: true,
+        admin: {
+          position: "sidebar",
+          condition: (data) => data?.slug !== "inicio",
+          description:
+            "Desmarcada, la página se ve sin la cabecera (logo y menú), por ejemplo en una landing de campaña. Siguen «Saltar al contenido» y el botón de WhatsApp.",
+        },
+      },
+      {
+        name: "mostrarPie",
+        type: "checkbox",
+        label: "Mostrar el pie del sitio",
+        defaultValue: true,
+        admin: {
+          position: "sidebar",
+          condition: (data) => data?.slug !== "inicio",
+          description:
+            "Desmarcada, en lugar del pie queda una línea con © y el enlace a la política de tratamiento de datos.",
+        },
+      },
       {
         name: "construccion",
         type: "select",
@@ -319,6 +350,7 @@ export const PaginaInstitucional: CollectionConfig = {
           bloquesElegibles(
             (siblingData as { bloques?: unknown } | undefined)?.bloques,
             puedeUsarCodigo(user),
+            puedeUsarJavascript(user),
           ),
         admin: {
           condition: (data) => data?.slug !== "inicio" && !enModoCodigo(data),
@@ -326,6 +358,11 @@ export const PaginaInstitucional: CollectionConfig = {
             "Opcional. Si añades bloques, la página se compone con ellos y dejan de mostrarse «Contenido» y «Secciones con ancla».",
         },
       },
+      /*
+       * WIDGETS INTERACTIVOS (tanda 28, tarea 2): JavaScript aislado, en modo Código y en modo
+       * Bloques. La portada no los tiene.
+       */
+      campoWidgets(),
       /*
        * HERO DE LA PORTADA (ADR 0009, revisado el 2026-09-23): N diapositivas.
        * Solo aparece en la página con slug `inicio`; en las institucionales sería

@@ -10,6 +10,9 @@ import type { Especial } from "@/lib/html/especiales";
 import { limpiarCss } from "@/lib/html/limpiarCss";
 import { declaracionesEnLinea, limpiarHtml } from "@/lib/html/limpiarHtml";
 import { enlaceWhatsApp } from "@/lib/whatsapp";
+import type { WidgetEnPagina } from "@/lib/widgets/enPagina";
+
+import { WidgetAislado } from "./WidgetAislado";
 
 import estilos from "./contenidoHtml.module.css";
 
@@ -22,7 +25,7 @@ import estilos from "./contenidoHtml.module.css";
  *   donde estén. Sin `dangerouslySetInnerHTML` para el HTML.
  * - El CSS va en un `<style>` dentro del contenedor, con todas sus reglas prefijadas por su id.
  * - Sin JavaScript nuevo en la web: lo único de cliente son el formulario y el vídeo, los mismos
- *   componentes de siempre.
+ *   componentes de siempre, y el iframe de `<pt-widget>` (su JavaScript corre AISLADO).
  */
 
 /** Lo que las etiquetas especiales necesitan de la página. */
@@ -32,6 +35,8 @@ export type ContextoHtml = {
   siteKey: string | null;
   /** El número de WhatsApp de la empresa (global `seo`); sin él, no hay botón de WhatsApp. */
   whatsapp: string | null;
+  /** Los «Widgets interactivos» de la página, para `<pt-widget>` (tanda 28, tarea 2). */
+  widgets?: readonly WidgetEnPagina[];
 };
 
 type Props = {
@@ -113,6 +118,14 @@ function PtEspecial({ especial, contexto }: { especial: Especial; contexto: Cont
           ) : null}
         </DialogoYouTube>
       );
+    }
+    case "pt-widget": {
+      const w = contexto.widgets?.find((x) => x.nombre === especial.nombre);
+      return w ? (
+        <div className={estilos.widget}>
+          <WidgetAislado src={w.src} titulo={w.titulo} altoInicial={w.altoInicial} />
+        </div>
+      ) : null;
     }
     case "pt-boton-whatsapp": {
       const enlace = contexto.whatsapp

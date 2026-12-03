@@ -63,7 +63,12 @@ export const ETIQUETAS_PERMITIDAS = [
 ] as const;
 
 /** Las etiquetas especiales que la web sustituye por sus componentes (`especiales.ts`). */
-export const ETIQUETAS_ESPECIALES = ["pt-formulario", "pt-youtube", "pt-boton-whatsapp"] as const;
+export const ETIQUETAS_ESPECIALES = [
+  "pt-formulario",
+  "pt-youtube",
+  "pt-boton-whatsapp",
+  "pt-widget",
+] as const;
 export type EtiquetaEspecial = (typeof ETIQUETAS_ESPECIALES)[number];
 
 /** Atributos que puede llevar cualquier etiqueta permitida (`aria-*` aparte). */
@@ -83,6 +88,7 @@ export const ATRIBUTOS_POR_ETIQUETA: Record<string, readonly string[]> = {
   "pt-formulario": ["tipo", "id", "titulo", "boton"],
   "pt-youtube": ["id", "titulo"],
   "pt-boton-whatsapp": ["texto", "mensaje"],
+  "pt-widget": ["nombre"],
 };
 
 /** Las etiquetas que se quitan CON todo lo que llevan dentro (su texto no es contenido). */
@@ -152,7 +158,7 @@ export function motivoEtiqueta(etiqueta: string): string {
       return "los vídeos van con <pt-youtube> o con los bloques de la página";
     default:
       return etiqueta.startsWith("pt-")
-        ? "etiqueta especial desconocida: las válidas son <pt-formulario>, <pt-youtube> y <pt-boton-whatsapp>"
+        ? "etiqueta especial desconocida: las válidas son <pt-formulario>, <pt-youtube>, <pt-boton-whatsapp> y <pt-widget>"
         : "etiqueta no permitida";
   }
 }

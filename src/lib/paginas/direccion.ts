@@ -32,6 +32,8 @@ export const TRAMOS_RESERVADOS: readonly string[] = [
   "noticias",
   "repuestos-maquinaria-pesada-colombia",
   "vista-previa",
+  // Documento aislado de los widgets (tanda 28, tarea 2).
+  "widget",
   // src/app/(payload)
   "admin",
   // Metadatos de la raíz (src/app y src/app/(site))

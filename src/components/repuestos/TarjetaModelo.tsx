@@ -1,6 +1,7 @@
 import { LogoOpticoServidor } from "@/components/marca/LogoOpticoServidor";
 import type { LogoMarca as DatosLogo } from "@/lib/marca/logoMarca";
 import type { CajaRelativa } from "@/lib/marca/tamanoOptico";
+import { nombreConTextoVisible } from "@/lib/accesibilidad/nombreAccesible";
 
 import estilos from "./tarjetaModelo.module.css";
 
@@ -39,6 +40,8 @@ export function TarjetaModelo({
   href: string | null;
   logo: DatosLogo | null;
 }) {
+  // El guion del modelo no se corta («ZX270LC-3»). El mismo texto va en el nombre accesible.
+  const modeloVisible = modelo.replaceAll("-", "\u2011");
   const contenido = (
     <span className={estilos.panel}>
       {href ? <span aria-hidden="true" className={estilos.barrida} /> : null}
@@ -53,10 +56,14 @@ export function TarjetaModelo({
         />
       ) : null}
       <span className={estilos.texto}>
+        {/* Los espacios entre las líneas no se pintan (es una columna flexible), pero separan las
+            palabras para los lectores de pantalla y para quien copia el texto. */}
         {tipo ? <span className={estilos.tipo}>{tipo}</span> : null}
+        {tipo ? " " : null}
         <span className={`${estilos.modelo} ${nombreLargo ? estilos.modeloNombre : ""}`}>
-          {modelo.replaceAll("-", "\u2011")}
+          {modeloVisible}
         </span>
+        {detalle ? " " : null}
         {detalle ? <span className={estilos.detalle}>{detalle}</span> : null}
       </span>
       {href ? (
@@ -79,7 +86,14 @@ export function TarjetaModelo({
     </span>
   );
   return href ? (
-    <a href={href} aria-label={nombreCompleto} className={`${estilos.capa} ${estilos.enlace}`}>
+    <a
+      href={href}
+      aria-label={nombreConTextoVisible(
+        [tipo, modeloVisible, detalle].filter(Boolean).join(" "),
+        nombreCompleto,
+      )}
+      className={`${estilos.capa} ${estilos.enlace}`}
+    >
       {contenido}
     </a>
   ) : (

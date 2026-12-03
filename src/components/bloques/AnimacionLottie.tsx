@@ -174,13 +174,19 @@ export function AnimacionLottie({
       ref={caja}
       className={estilos.caja}
       style={{ aspectRatio: proporcion }}
-      role={estado === "fallo" ? undefined : "img"}
-      aria-label={estado === "fallo" ? undefined : etiqueta}
       onFocus={() => setConFoco(true)}
       onBlur={() => setConFoco(false)}
     >
       {estado === "fallo" ? children : null}
-      <div ref={capa} className={estilos.capaAnimacion} aria-hidden="true" />
+      {/* La imagen con nombre es esta capa, no la caja: la caja contiene además el botón de
+          pausa, y un control dentro de una imagen no llega a los lectores de pantalla. */}
+      <div
+        ref={capa}
+        className={estilos.capaAnimacion}
+        role={estado === "fallo" ? undefined : "img"}
+        aria-label={estado === "fallo" ? undefined : etiqueta}
+        aria-hidden={estado === "fallo" ? "true" : undefined}
+      />
       {conBoton ? (
         <BotonPausa
           pausado={estado !== "reproduciendo"}

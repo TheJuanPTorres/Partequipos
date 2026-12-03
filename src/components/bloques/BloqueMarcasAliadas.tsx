@@ -148,11 +148,12 @@ function Tarjeta({ aliada: a }: { aliada: TarjetaAliada }) {
       href={a.href}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`${a.nombre}${a.texto ? `: ${a.texto}` : ""} (abre su sitio en una pestaña nueva)`}
       className={estilos.tarjeta}
       style={estilo}
     >
       {contenido}
+      {/* El nombre del enlace es su texto visible (WCAG 2.5.3); esto lo oyen solo los lectores. */}
+      <span className="sr-only"> (abre su sitio en una pestaña nueva)</span>
     </a>
   ) : (
     <div className={estilos.tarjeta} style={estilo}>

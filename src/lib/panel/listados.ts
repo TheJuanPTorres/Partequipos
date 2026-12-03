@@ -55,7 +55,8 @@ export const LISTADOS: Record<string, Listado> = {
   "marcas-maquinaria": { columnas: ["logo", "nombre", "mostrarEnWeb"], busqueda: ["nombre"] },
   "marcas-usada": { columnas: ["logo", "nombre"], busqueda: ["nombre"] },
   "marcas-lubricante": { columnas: ["logo", "nombre"], busqueda: ["nombre"] },
-  "tipos-equipo": { columnas: ["nombre", "marca", "tipoPadre"], busqueda: ["nombre"] },
+  // «Nombre · Marca» (`etiqueta`): hay un tipo con el mismo nombre por marca, y así también se busca por marca.
+  "tipos-equipo": { columnas: ["etiqueta", "marca", "tipoPadre"], busqueda: ["etiqueta"] },
   "tipos-maquinaria": { columnas: ["imagen", "nombre", "marca"], busqueda: ["nombre"] },
   "categorias-maquinaria": { columnas: ["imagen", "nombre"], busqueda: ["nombre"] },
   "categorias-usada": {

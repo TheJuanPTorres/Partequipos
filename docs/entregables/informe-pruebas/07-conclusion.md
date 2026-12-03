@@ -39,5 +39,5 @@ Condiciones para pasar a «apto»:
 1. Medir sobre la versión congelada lo que aquí dice «No probado».
 2. Configurar y probar el correo y el reto contra robots.
 3. Cerrar o aceptar por escrito los puntos del QA externo que queden abiertos.
-4. Decidir la actualización pendiente de Next.js y Payload.
+4. Resolver o aceptar por escrito las infracciones de accesibilidad que encontró axe.
 5. Hacer la prueba con usuarios del capítulo 6 y resolver lo que salga con gravedad alta.

@@ -24,11 +24,14 @@ había; los tres tienen ahora su prueba.
 
 ## 4.2 Defectos abiertos
 
-| N.º | Gravedad | Defecto                                                                                                                                                     | Qué falta                                                                             |
-| --- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| 1   | Media    | Avisos de seguridad de dependencias que cierra la siguiente actualización de Next.js y Payload (detalle en la nota de auditoría, fuera de este repositorio) | Hacer esa actualización. Pendiente de decisión                                        |
-| 2   | Baja     | Las imágenes WebP subidas antes del 2026-12-02 pueden tener en su registro un peso distinto del fichero que se sirve                                        | Un script que lo corrija, si se quiere. No afecta a lo que ve el visitante            |
-| 3   | Media    | En el sitio publicado da 404 la página de compactadores de la marca Dynapac de maquinaria nueva, que existe en el sitio actual y en la vista previa         | Revisar los datos de ese tipo en el panel del sitio publicado, o crear su redirección |
+| N.º | Gravedad | Defecto                                                                                                                                                                                                | Qué falta                                                                             |
+| --- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| 1   | Media    | Avisos de seguridad que quedan tras la segunda actualización (#657, 2026-12-02): 3 altos y 7 moderados, todos de dependencias de terceros (detalle en la nota de auditoría, fuera de este repositorio) | Esperar a que esas dependencias publiquen su arreglo y repetir la auditoría           |
+| 2   | Baja     | Las imágenes WebP subidas antes del 2026-12-02 pueden tener en su registro un peso distinto del fichero que se sirve                                                                                   | Un script que lo corrija, si se quiere. No afecta a lo que ve el visitante            |
+| 3   | Media    | En el sitio publicado da 404 la página de compactadores de la marca Dynapac de maquinaria nueva, que existe en el sitio actual y en la vista previa                                                    | Revisar los datos de ese tipo en el panel del sitio publicado, o crear su redirección |
+| 4   | Media    | Accesibilidad: en 4 páginas, botones y enlaces cuyo nombre para lectores de pantalla no incluye el texto visible (WCAG 2.5.3)                                                                          | Corregir los nombres accesibles                                                       |
+| 5   | Media    | Accesibilidad: el rojo de la marca sobre gris claro (3,98:1) en enlaces y títulos de 5 páginas, por debajo del 4,5:1 del nivel AA (WCAG 1.4.3)                                                         | Decidir: oscurecer el rojo en esos textos o aceptarlo por escrito, como en la portada |
+| 6   | Baja     | Accesibilidad: controles anidados en Nosotros (WCAG 4.1.2) y una lista mal formada en el carrusel de Servicio técnico (WCAG 1.3.1)                                                                     | Corregir el marcado                                                                   |
 
 ## 4.3 Riesgos residuales
 

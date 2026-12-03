@@ -102,15 +102,41 @@ WCAG-EM del W3C, con este esquema:
 
 Lo medido hoy, que es solo una parte del punto 4:
 
-| Comprobación                                                                            | Resultado       |
-| --------------------------------------------------------------------------------------- | --------------- |
-| El megamenú se abre con el teclado, el foco entra en él, Esc lo cierra y el foco vuelve | Pasa (W02)      |
-| El menú móvil anuncia si está abierto y se cierra con Esc                               | Pasa (W03)      |
-| Las ventanas de «Cotizar» y de productos se cierran con Esc                             | Pasa (W12, W13) |
-| La confirmación del formulario recibe el foco                                           | Pasa (W15)      |
-| Los errores del formulario se marcan en el campo y se anuncian                          | Pasa (W14)      |
-| Comprobación automática (axe) por página                                                | **No probado**  |
-| Lector de pantalla                                                                      | **No probado**  |
+| Comprobación                                                                            | Resultado                                     |
+| --------------------------------------------------------------------------------------- | --------------------------------------------- |
+| El megamenú se abre con el teclado, el foco entra en él, Esc lo cierra y el foco vuelve | Pasa (W02)                                    |
+| El menú móvil anuncia si está abierto y se cierra con Esc                               | Pasa (W03)                                    |
+| Las ventanas de «Cotizar» y de productos se cierran con Esc                             | Pasa (W12, W13)                               |
+| La confirmación del formulario recibe el foco                                           | Pasa (W15)                                    |
+| Los errores del formulario se marcan en el campo y se anuncian                          | Pasa (W14)                                    |
+| Comprobación automática (axe) por página                                                | **14 de 28 medidas con infracciones** (abajo) |
+| Lector de pantalla                                                                      | **No probado**                                |
+
+**Comprobación automática con axe** (2026-12-02, sitio publicado, despliegue de `fc6c2f13`;
+axe-core 4.14.1 con las reglas de WCAG 2.1 A y AA; `scripts/qa/axe.mjs`). Las 14 páginas de la
+muestra, cada una a 1440 y a 390 px, sin sesión: 28 medidas. **14 sin infracciones y 14 con
+alguna**, de 4 reglas:
+
+| Regla de axe                                     | Criterio | Elementos | Páginas | Qué pasa                                                                                                                                                                                                                                          |
+| ------------------------------------------------ | -------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| El nombre accesible no contiene el texto visible | 2.5.3    | 22        | 4       | Un botón o un enlace tiene un nombre para lectores de pantalla que no incluye el texto que se ve: el botón del vídeo del testimonio (portada y ficha nueva), las tarjetas de empresas de Nosotros y las tarjetas de tipo de la marca de repuestos |
+| Contraste insuficiente                           | 1.4.3    | 19        | 5       | El rojo de la marca sobre gris claro da 3,98:1 y el nivel AA pide 4,5:1: el enlace a la política de datos de los formularios, los enlaces y el antetítulo de Nosotros y los títulos de los pasos de Servicio técnico (en el móvil)                |
+| Controles interactivos anidados                  | 4.1.2    | 2         | 1       | En Nosotros, un elemento interactivo contiene otros que también reciben el foco                                                                                                                                                                   |
+| Lista con hijos que no son elementos de lista    | 1.3.1    | 2         | 1       | En Servicio técnico, la pista del carrusel de vídeos es una lista cuyos hijos directos no son elementos de lista                                                                                                                                  |
+
+Páginas sin ninguna infracción en los dos anchos: el índice de tipos de maquinaria nueva, el índice
+y el listado de usada, el índice de repuestos, lubricantes y su marca, y el blog.
+
+Cómo leerlo:
+
+- **Son infracciones abiertas**, las cuatro graves para axe («serious»). Están en el capítulo 4.
+- El contraste de 3,98:1 del rojo sobre gris es el mismo caso que dirección aceptó para el
+  antetítulo de la portada. Aquí aparece en más sitios que ese antetítulo, que no estaban en
+  aquella decisión.
+- axe solo comprueba lo que se puede comprobar con reglas. Que una página no tenga infracciones
+  **no** quiere decir que cumpla WCAG 2.1 AA: faltan el recorrido completo con teclado, el lector
+  de pantalla y los estados que solo aparecen al usar la página (ventanas, errores, menús).
+- Se midió la página recién cargada y recorrida de arriba abajo, sin abrir ventanas ni menús.
 
 Excepción ya aceptada por dirección: el antetítulo rojo de la portada sobre gris tiene un
 contraste de 3,98:1, por debajo del 4,5:1 que pide el nivel AA.

@@ -184,7 +184,9 @@
     "qa:huecos": "npx -y -p playwright-core@1.63.0 node scripts/qa/huecos-secciones.mjs",
     "qa:desbordes": "npx -y -p playwright-core@1.63.0 node scripts/qa/desbordes.mjs",
     "qa:hero-pausa": "npx -y -p playwright-core@1.63.0 node scripts/qa/hero-pausa.mjs",
+    "qa:widgets": "npx -y -p playwright-core@1.63.0 node --import tsx scripts/qa/widgets-aislamiento.ts",
     "qa:monaco-sin-sesion": "tsx scripts/preview/con-entorno.ts npx -y -p playwright-core@1.63.0 node scripts/qa/monaco-sin-sesion.mjs",
+    "qa:landing-widgets": "tsx scripts/preview/con-entorno.ts npx -y -p playwright-core@1.63.0 node scripts/qa/landing-widgets.mjs",
     "qa:menu-animacion": "npx -y -p playwright-core@1.63.0 node scripts/qa/menu-animacion.mjs"
   },
   "dependencies": {

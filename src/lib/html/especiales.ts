@@ -1,3 +1,4 @@
+import { nombreWidgetValido } from "../widgets/aislado";
 import type { EtiquetaEspecial } from "./reglas";
 
 /**
@@ -13,6 +14,10 @@ import type { EtiquetaEspecial } from "./reglas";
  * - `<pt-boton-whatsapp texto="…">`: el botón de WhatsApp con el número de la empresa.
  *   Opcional: `mensaje` (el texto con el que se abre la conversación).
  *
+ * - `<pt-widget nombre="…">` (tanda 28, tarea 2): uno de los «Widgets interactivos» de la página,
+ *   en su iframe aislado (`src/lib/widgets/aislado.ts`). Si la página no tiene un widget con ese
+ *   nombre, no se pinta nada.
+ *
  * Los atributos se VALIDAN: si uno falta o no vale, la etiqueta entera se quita y el panel lo dice.
  */
 
@@ -25,7 +30,8 @@ export type Especial =
       boton: string | null;
     }
   | { etiqueta: "pt-youtube"; video: string; titulo: string | null }
-  | { etiqueta: "pt-boton-whatsapp"; texto: string; mensaje: string | null };
+  | { etiqueta: "pt-boton-whatsapp"; texto: string; mensaje: string | null }
+  | { etiqueta: "pt-widget"; nombre: string };
 
 export type ResultadoEspecial = { ok: true; especial: Especial } | { ok: false; motivo: string };
 
@@ -102,6 +108,14 @@ export function validarEspecial(
       const mensaje = textoCorto(atributos.mensaje, 200);
       if (mensaje === false) return { ok: false, motivo: "el mensaje pasa de 200 caracteres" };
       return { ok: true, especial: { etiqueta, texto, mensaje } };
+    }
+    case "pt-widget": {
+      const sobran = SOBRAN(atributos, ["nombre"]);
+      if (sobran.length) return { ok: false, motivo: `atributo no válido: ${sobran.join(", ")}` };
+      const nombre = atributos.nombre?.trim();
+      if (!nombreWidgetValido(nombre))
+        return { ok: false, motivo: 'falta nombre="…" (minúsculas, números y guiones)' };
+      return { ok: true, especial: { etiqueta, nombre } };
     }
   }
 }

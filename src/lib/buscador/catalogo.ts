@@ -97,7 +97,7 @@ export async function cargarDocumentos(): Promise<DocBusqueda[]> {
     payload.find({
       collection: "media",
       ...todo,
-      select: { url: true, filename: true, width: true, height: true },
+      select: { url: true, filename: true, _objectKey: true, width: true, height: true },
     }),
   ]);
 

@@ -874,3 +874,12 @@
   outline: 2px solid var(--color-marca);
   outline-offset: -2px;
 }
+
+/*
+ * PÁGINA SIN LA CABECERA DEL SITIO (tanda 28, tarea 2): el marcador lo pinta la página desde el
+ * servidor (`MarcoDePagina.tsx`). «Saltar al contenido» y el WhatsApp flotante siguen: no están
+ * dentro de la cabecera.
+ */
+:global(body:has([data-sin-cabecera])) .cabecera {
+  display: none;
+}

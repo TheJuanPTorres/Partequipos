@@ -65,6 +65,13 @@ jobs:
       - name: Tests
         run: npm test
 
+      - name: Aislamiento de los widgets (navegador real)
+        # Tanda 28, tarea 2: un widget con JavaScript no lee la cookie del sitio, no llama a /api
+        # con sesión, no navega la ventana principal, no abre ventanas ni carga nada de terceros;
+        # y uno legítimo (cuenta atrás) funciona y ajusta su alto. Chrome del runner.
+        timeout-minutes: 5
+        run: timeout -k 10 180 npm run qa:widgets < /dev/null
+
       - name: Deriva de esquema
         # Falla si una colección cambia el esquema sin su migración (CLAUDE.md
         # §10.33 p.5). NO conecta a ninguna base (`disableDBConnect`): las dos

@@ -26,7 +26,9 @@ const logosEnCache = unstable_cache(
       sort: ordenDe("marcas"),
       select: { nombre: true, logo: true, logoOscuroEnMenu: true },
       // `filename` hace falta: la `url` la calcula un gancho de lectura a partir de él.
-      populate: { media: { url: true, filename: true, width: true, height: true } },
+      populate: {
+        media: { url: true, filename: true, _objectKey: true, width: true, height: true },
+      },
     });
     return docs.flatMap((m) => {
       const logo = logoPropio(m);
@@ -56,7 +58,9 @@ const marcasEnCache = unstable_cache(
       pagination: false,
       sort: ordenDe("marcas"),
       select: { nombre: true, slug: true, logo: true, logoOscuroEnMenu: true },
-      populate: { media: { url: true, filename: true, width: true, height: true } },
+      populate: {
+        media: { url: true, filename: true, _objectKey: true, width: true, height: true },
+      },
     });
     return docs.flatMap((m) => {
       const logo = logoPropio(m);

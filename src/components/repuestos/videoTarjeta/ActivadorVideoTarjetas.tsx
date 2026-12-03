@@ -9,13 +9,16 @@ import {
   type EventoPanel,
   type Temporizador,
 } from "@/lib/repuestos/panelVideo";
-import { masCentrada, puedeReproducir } from "@/lib/repuestos/videoTarjeta";
+import { masCentrada, porQueNoReproduce } from "@/lib/repuestos/videoTarjeta";
+
+import { diag } from "./diagnostico";
 
 /**
  * EFECTO CON VÍDEO DE LAS TARJETAS DE CATEGORÍAS (tanda 27, t6, versión 2). Esta pieza es lo
  * ÚNICO que viaja con la página, y solo si alguna tarjeta tiene vídeo: escucha y lleva la MÁQUINA
  * DE ESTADOS (`lib/repuestos/panelVideo.ts`, pura y con pruebas). El efecto (`efecto.ts`) y el
- * vídeo se descargan a los 150 ms de la intención.
+ * vídeo se descargan, con ratón, tras el evento `load` (de uno en uno, primero las tarjetas que se
+ * ven; tanda 28, t3) o, si aún no, a los 150 ms de la intención.
  *
  * - Ratón (`hover: hover` y `pointer: fine`) y teclado (`:focus-visible`): 400 ms en la tarjeta
  *   abren el PANEL; se mantiene mientras el cursor esté en él; salir lo cierra con 150 ms de gracia;
@@ -38,12 +41,34 @@ function permitido(): boolean {
   const conexion = (
     navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
   ).connection;
-  return puedeReproducir({
+  const motivo = porQueNoReproduce({
     reducirMovimiento: matchMedia("(prefers-reduced-motion: reduce)").matches,
     ahorroDatos: conexion?.saveData,
     tipoConexion: conexion?.effectiveType,
     oculta: document.hidden,
   });
+  if (motivo) diag("sin efecto:", motivo);
+  return motivo === null;
+}
+
+/** Tras el evento `load` y en un momento libre (nunca durante la carga inicial). */
+function trasCarga(fn: () => void): () => void {
+  let cancelado = false;
+  let idle = 0;
+  const enLibre = () => {
+    if (cancelado) return;
+    if (typeof window.requestIdleCallback === "function")
+      idle = window.requestIdleCallback(fn, { timeout: 3000 });
+    else idle = window.setTimeout(fn, 200);
+  };
+  if (document.readyState === "complete") enLibre();
+  else window.addEventListener("load", enLibre, { once: true });
+  return () => {
+    cancelado = true;
+    window.removeEventListener("load", enLibre);
+    if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idle);
+    window.clearTimeout(idle);
+  };
 }
 
 function activar(): () => void {
@@ -103,7 +128,7 @@ function activar(): () => void {
       }
       const li = tarjetas.get(ef.tarjeta);
       if (!li) return;
-      if (ef.tipo === "precargar") void cargar().then((m) => m.precargar(li));
+      if (ef.tipo === "precargar") void cargar().then((m) => m.preparar(li));
       else if (ef.tipo === "descartar") void modulo?.then((m) => m.descartar(li));
       else if (ef.tipo === "abrir")
         void cargar().then((m) => {
@@ -111,17 +136,45 @@ function activar(): () => void {
           m.abrir(li, teclado, {
             entrar: () => despachar({ tipo: "entrarPanel" }),
             salir: () => despachar({ tipo: "salirPanel" }),
-            abierto: () =>
+            abierto: () => {
+              const dentro = teclado || m.dentroDelPanel(cursor.x, cursor.y);
+              const bajo = dentro ? null : tarjetaBajoElCursor();
               despachar({
                 tipo: "abierta",
-                dentro: teclado || m.dentroDelPanel(cursor.x, cursor.y),
-              }),
+                dentro,
+                bajo: bajo && permitido() ? claveDe(bajo) : null,
+              });
+            },
+            cancelado: () => cerrarYa(),
           });
         });
       else if (ef.tipo === "cerrar")
         void cargar().then((m) =>
-          m.cerrar(li, () => despachar({ tipo: "cerrada", ahora: performance.now() })),
+          m.cerrar(li, ef.rapido ?? false, () => {
+            despachar({ tipo: "cerrada", ahora: performance.now() });
+            abrirLaDeDebajo(li);
+          }),
         );
+    };
+    /**
+     * Cerrado el panel, si el cursor quieto ha quedado sobre OTRA tarjeta, esa se abre (tanda 28,
+     * t3): sin moverse no llega ningún `pointerover`. Se mira por POSICIÓN, ya sin el panel.
+     */
+    /** La tarjeta bajo el cursor, por POSICIÓN (sin contar el panel, que va por encima). */
+    const tarjetaBajoElCursor = () => {
+      if (cursor.x < 0) return null;
+      for (const n of document.elementsFromPoint(cursor.x, cursor.y)) {
+        if (n.closest("[data-panel-video]")) continue;
+        return tarjetaDe(n);
+      }
+      return null;
+    };
+    const abrirLaDeDebajo = (cerrada: HTMLElement) => {
+      if (estado.fase !== "reposo" || teclado) return;
+      const li = tarjetaBajoElCursor();
+      if (!li || li === cerrada || !permitido()) return;
+      diag("panel cerrado con el cursor sobre otra tarjeta: se abre", li.dataset.tarjetaNombre);
+      despachar({ tipo: "entrarTarjeta", tarjeta: claveDe(li), ahora: performance.now() });
     };
     const cerrarYa = () => {
       if (estado.fase !== "reposo") despachar({ tipo: "cerrarYa" });
@@ -129,6 +182,34 @@ function activar(): () => void {
 
     escuchar(document, "pointermove", (e) => {
       if (e.pointerType === "mouse") cursor = { x: e.clientX, y: e.clientY };
+    });
+
+    // PRECARGA tras el `load` (y nunca antes: la carga inicial no cambia).
+    let cargada = false;
+    limpiezas.push(
+      trasCarga(() => {
+        cargada = true;
+        if (!permitido()) return;
+        void cargar().then((m) =>
+          m.iniciarPrecarga([...document.querySelectorAll<HTMLElement>(SELECTOR)]),
+        );
+      }),
+    );
+    // Al entrar el cursor en una cuadrícula, sus vídeos pasan delante.
+    const cuadriculas = new WeakSet<Element>();
+    escuchar(document, "pointerover", (e) => {
+      if (!cargada || e.pointerType !== "mouse") return;
+      const li = tarjetaDe(e.target);
+      const rejilla = li?.parentElement;
+      if (!rejilla || cuadriculas.has(rejilla) || !permitido()) return;
+      cuadriculas.add(rejilla);
+      void cargar().then((m) =>
+        m.adelantar(
+          [...rejilla.children].filter(
+            (n): n is HTMLElement => n instanceof HTMLElement && n.matches(SELECTOR),
+          ),
+        ),
+      );
     });
     escuchar(document, "pointerover", (e) => {
       if (e.pointerType !== "mouse") return;
@@ -226,7 +307,7 @@ function activar(): () => void {
   }
   return () => {
     limpiezas.forEach((f) => f());
-    void modulo?.then((m) => m.pararTodo());
+    void modulo?.then((m) => m.liberarTodo());
   };
 }
 

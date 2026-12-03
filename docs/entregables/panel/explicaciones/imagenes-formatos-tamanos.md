@@ -20,7 +20,7 @@ El panel mira el **contenido** del archivo, no solo su nombre. Un GIF al que le 
 | Vídeos (MP4 o WebM) | 10 MB         |
 | Animaciones         | 4 MB          |
 
-Para un vídeo más pesado (o una animación Lottie, tope 4 MB), publícalo en YouTube y usa el bloque «Vídeo de YouTube».
+Para un vídeo más pesado, publícalo en YouTube y usa el bloque «Vídeo de YouTube».
 
 ## Por qué hay tope
 

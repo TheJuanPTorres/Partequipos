@@ -8,6 +8,8 @@ import { Revelado } from "@/components/movimiento/Revelado";
 import { ADELANTOS } from "@/components/movimiento/ritmos";
 import { tarjetaInicial, type TarjetaTestimonio } from "@/lib/portada/seccionesH";
 
+import { nombreConTextoVisible } from "@/lib/accesibilidad/nombreAccesible";
+
 import { DialogoYouTube } from "./DialogoYouTube";
 import estilos from "./testimonios.module.css";
 
@@ -131,7 +133,11 @@ export function SeccionTestimonios({ tarjetas, textos }: Props) {
               {t.youtube ? (
                 <DialogoYouTube
                   video={t.youtube}
-                  etiqueta={`Ver el vídeo de ${t.titulo}`}
+                  // El nombre accesible contiene el texto visible del botón (WCAG 2.5.3).
+                  etiqueta={nombreConTextoVisible(
+                    textos.verVideoTexto,
+                    `Ver el vídeo de ${t.titulo}`,
+                  )}
                   titulo={`Testimonio de ${t.titulo}`}
                   miniatura={t.foto}
                   className={estilos.ver}

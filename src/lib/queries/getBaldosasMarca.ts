@@ -24,7 +24,9 @@ const baldosasEnCache = unstable_cache(
       pagination: false,
       sort: ordenDe("marcas"),
       select: { nombre: true, colorBaldosa: true, logoBaldosa: true },
-      populate: { media: { url: true, filename: true, width: true, height: true } },
+      populate: {
+        media: { url: true, filename: true, _objectKey: true, width: true, height: true },
+      },
     });
     return docs.flatMap((m) => {
       const logo = logoPropio({ logo: m.logoBaldosa });

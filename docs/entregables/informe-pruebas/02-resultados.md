@@ -19,6 +19,19 @@ Medido el 2026-12-02 en `main`, commit `c61c573b`.
 No probado: los tres flujos del panel de la suite, y el recorrido completo del sitio publicado
 enlace a enlace sobre esta versión.
 
+**Prueba manual del panel publicado** (2026-12-03, con sesión, por el responsable del proyecto;
+después de la segunda actualización de seguridad, #657, y del #659). Es una comprobación a mano,
+sin script ni capturas en este informe.
+
+| Comprobación                                 | Resultado |
+| -------------------------------------------- | --------- |
+| Abrir y guardar la ficha de una unidad usada | Funciona  |
+| «Nombre · Marca» en el desplegable de tipos  | Funciona  |
+| Subir una foto                               | Funciona  |
+| Editor de texto en modo «Código»             | Funciona  |
+| Subir un PDF                                 | Pendiente |
+| Campo «Vídeo de la tarjeta»                  | Pendiente |
+
 ## 2.2 Formularios y correo
 
 Medido el 2026-12-02 en la vista previa de `c61c573b`, con el formulario de contacto.

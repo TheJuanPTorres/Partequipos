@@ -32,6 +32,7 @@ había; los tres tienen ahora su prueba.
 | 4   | Media    | Accesibilidad: en 4 páginas, botones y enlaces cuyo nombre para lectores de pantalla no incluye el texto visible (WCAG 2.5.3)                                                                          | Corregir los nombres accesibles                                                       |
 | 5   | Media    | Accesibilidad: el rojo de la marca sobre gris claro (3,98:1) en enlaces y títulos de 5 páginas, por debajo del 4,5:1 del nivel AA (WCAG 1.4.3)                                                         | Decidir: oscurecer el rojo en esos textos o aceptarlo por escrito, como en la portada |
 | 6   | Baja     | Accesibilidad: controles anidados en Nosotros (WCAG 4.1.2) y una lista mal formada en el carrusel de Servicio técnico (WCAG 1.3.1)                                                                     | Corregir el marcado                                                                   |
+| 7   | Media    | Rendimiento en el móvil: el LCP de las cuatro páginas medidas pasa de 2,5 s; en la portada, 4,57 s de mediana (la foto del hero)                                                                       | Analizar la portada en el móvil y repetir la medición con más corridas                |
 
 ## 4.3 Riesgos residuales
 

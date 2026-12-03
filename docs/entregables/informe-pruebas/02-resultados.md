@@ -143,9 +143,42 @@ contraste de 3,98:1, por debajo del 4,5:1 que pide el nivel AA.
 
 ## 2.5 Rendimiento
 
-**No probado sobre esta versión.** El método acordado es Lighthouse 13.4.1 en móvil y en
-escritorio, con tres corridas válidas por plantilla y la mediana y el rango de cada una. Las
-cifras de mediciones anteriores no se citan aquí: son de otras versiones.
+**Medido el 2026-12-02 en el sitio publicado** (despliegue de `fc6c2f13`), con Lighthouse 13.4.1
+por línea de comandos, solo la categoría de rendimiento, con la red y el procesador simulados que
+trae cada perfil. Cuatro páginas, tres corridas válidas por página y perfil (24 en total, ninguna
+con error), alternando móvil y escritorio. Cada cifra es la **mediana** y, entre paréntesis, el
+rango.
+
+**Móvil**
+
+| Página                        | Rendimiento | LCP                | FCP    | Bloqueo (TBT)    | CLS   | Qué es el LCP                 |
+| ----------------------------- | ----------- | ------------------ | ------ | ---------------- | ----- | ----------------------------- |
+| Portada                       | 80 (74–84)  | 4,57 s (3,73–4,57) | 1,75 s | 195 ms (187–350) | 0,000 | La foto de fondo del hero     |
+| Listado de excavadoras usadas | 87 (80–92)  | 2,77 s (2,43–2,89) | 1,46 s | 348 ms (249–572) | 0,000 | La foto de la primera tarjeta |
+| Ficha de equipo nuevo         | 93 (91–93)  | 3,01 s (3,00–3,01) | 1,43 s | 146 ms (136–186) | 0,000 | La foto de la cabecera        |
+| Contáctanos                   | 92 (90–93)  | 2,89 s (2,86–2,91) | 1,47 s | 213 ms (134–259) | 0,000 | El título de la página        |
+
+**Escritorio**
+
+| Página                        | Rendimiento   | LCP                | FCP    | Bloqueo (TBT) | CLS   | Qué es el LCP                 |
+| ----------------------------- | ------------- | ------------------ | ------ | ------------- | ----- | ----------------------------- |
+| Portada                       | 96 (96–97)    | 1,23 s (1,18–1,24) | 0,49 s | 2 ms          | 0,000 | La foto de fondo del hero     |
+| Listado de excavadoras usadas | 100 (100–100) | 0,64 s (0,63–0,64) | 0,41 s | 2 ms          | 0,003 | La foto de la primera tarjeta |
+| Ficha de equipo nuevo         | 99 (99–99)    | 0,78 s (0,75–0,79) | 0,40 s | 6 ms          | 0,001 | La foto de la cabecera        |
+| Contáctanos                   | 100 (100–100) | 0,68 s (0,68–0,73) | 0,41 s | 0 ms          | 0,002 | La foto de la página          |
+
+Cómo leerlo:
+
+- **Escritorio:** las cuatro páginas, por encima de 95.
+- **Móvil:** el LCP de las cuatro pasa de 2,5 s, el límite que Google da por «bueno». La portada es
+  la más lenta (4,57 s de mediana) y la que más varía; su LCP es la foto del hero. Está en los
+  defectos abiertos.
+- **Nada se mueve al cargar:** el CLS es prácticamente cero en todo.
+- **Límites.** Tres corridas dan una mediana poco estable: en la portada móvil hubo 10 puntos
+  entre la mejor y la peor. Se midió desde un solo equipo, con poca memoria libre. Son 4 páginas
+  de 14 plantillas. Y es una medición de laboratorio: no hay datos de visitantes reales, porque el
+  sitio está cerrado al público.
+- **No se compara con mediciones anteriores:** eran de otras versiones y, varias, con otro método.
 
 ## 2.6 SEO técnico
 

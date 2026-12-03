@@ -17,8 +17,10 @@
 
 ## 7.2 Qué no se puede afirmar todavía
 
-- Que cumple WCAG 2.1 AA: falta la evaluación completa.
-- Su rendimiento: no se ha medido sobre esta versión.
+- Que cumple WCAG 2.1 AA: la comprobación automática encontró infracciones de 4 reglas en 7 de las
+  14 páginas, y falta la evaluación completa (teclado, lector de pantalla).
+- Que el rendimiento en el móvil es bueno: en las 4 páginas medidas el LCP pasa de 2,5 s (4,57 s en
+  la portada). En escritorio sí: las 4, por encima de 95.
 - Que funciona en Safari y en Firefox.
 - Que los avisos por correo llegan.
 - Que el contenido migrado está completo: 648 de las 650 direcciones del sitio actual responden en

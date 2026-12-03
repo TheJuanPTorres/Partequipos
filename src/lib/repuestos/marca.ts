@@ -8,6 +8,7 @@ import { imagenDeMedia, type ImagenLista } from "../utils/relations";
 import { segmentoDeTipo } from "./anidado";
 import { agruparPorSerie, claveSerie, seriesDeTipo } from "./series";
 import type { ModeloEnlace } from "./tipo";
+import type { VideoTarjeta } from "./videoTarjeta";
 
 /**
  * Lógica pura de la página de marca de repuestos (ux-9,
@@ -120,6 +121,8 @@ export type TarjetaMarca = {
   panel?: PanelTarjeta;
   /** «Enlace en la tienda» propio de la tarjeta (categoría técnica), sin resolver (2026-11-26). */
   enlaceTienda?: string | null;
+  /** «Vídeo de la tarjeta» de una categoría técnica (efecto con vídeo, tanda 27 t6). */
+  video?: VideoTarjeta | null;
 };
 
 /**

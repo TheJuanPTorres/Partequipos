@@ -56,3 +56,6 @@ respaldos/
 
 # Python (los extractores de WordPress)
 __pycache__/
+
+# Monaco del panel, copiado en cada build (scripts/monaco/copiar.mjs)
+/public/panel-monaco/

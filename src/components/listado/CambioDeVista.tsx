@@ -73,7 +73,13 @@ export function CambioDeVista({
     });
   };
   return (
-    <div className={estilos.vista} role="group" aria-label="Vista del listado">
+    <div
+      className={estilos.vista}
+      role="group"
+      aria-label="Vista del listado"
+      /* El WhatsApp flotante, al subir para no tapar la primera tarjeta, caía aquí. */
+      data-evita-flotante=""
+    >
       <button
         type="button"
         aria-pressed={vista === "lista"}

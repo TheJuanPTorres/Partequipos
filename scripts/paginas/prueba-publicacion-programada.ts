@@ -110,7 +110,12 @@ if (modo === "retirar") {
   const programar = (coleccion: Coleccion, id: number, type: "publish" | "unpublish", ms: number) =>
     payload.jobs.queue({
       task: "schedulePublish",
-      input: { type, doc: { relationTo: coleccion, value: id }, user: usuario },
+      // Payload 3.90: el usuario del trabajo es una relación polimórfica.
+      input: {
+        type,
+        doc: { relationTo: coleccion, value: id },
+        user: { relationTo: "users", value: usuario },
+      },
       waitUntil: new Date(Date.now() + ms),
     });
   const estado = async (coleccion: Coleccion, id: number) =>

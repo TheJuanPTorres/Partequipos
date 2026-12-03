@@ -13,6 +13,7 @@ import {
   conListados,
   LISTADOS,
 } from "./listados";
+import { VISTAS_RAPIDAS } from "./vistaRapida/definicion";
 
 /*
  * GUARDARRAÍL: TODA LISTA DEL PANEL ABRE SUS FICHAS (2026-11-24, urgente; Juan Pablo no podía abrir
@@ -73,6 +74,21 @@ export function fallosDeEnlace(c: CollectionConfig, columnas: string[]): string[
       );
   }
   const titulo = c.admin?.useAsTitle;
+  /*
+   * Tanda 28 t1: en las colecciones con «vista rápida», la miniatura es un BOTÓN que abre la
+   * ventana, no un enlace. Si es la primera columna, la ficha la tiene que abrir el título, así
+   * que el título tiene que estar en la lista (abajo se comprueba que enlaza).
+   */
+  if (
+    primera &&
+    celdaDe(c.fields, primera) === CELDA_MINIATURA &&
+    VISTAS_RAPIDAS[c.slug] &&
+    !(titulo && columnas.includes(titulo) && titulo !== primera)
+  ) {
+    fallos.push(
+      `${c.slug}: la primera columna («${primera}») es la miniatura de la vista rápida y el título no está en la lista: nada abre la ficha`,
+    );
+  }
   if (titulo && columnas.includes(titulo) && titulo !== primera) {
     const celda = celdaDe(c.fields, titulo);
     if (!celda || !CELDAS_QUE_ENLAZAN.has(celda))
@@ -120,5 +136,47 @@ describe("toda lista del panel abre sus fichas (2026-11-24)", () => {
       "x: el título («nombre») no es la primera columna y no abre la ficha",
     ]);
     assert.deepEqual(fallosDeEnlace(c, ["nombre", "logo"]), []);
+  });
+});
+
+describe("la miniatura de la vista rápida no deja una lista sin enlace a la ficha (tanda 28 t1)", () => {
+  const coleccion = (slug: string) =>
+    ({
+      slug,
+      admin: { useAsTitle: "nombre" },
+      fields: [
+        {
+          name: "logo",
+          type: "upload",
+          relationTo: "media",
+          admin: { components: { Cell: CELDA_MINIATURA } },
+        },
+        {
+          name: "nombre",
+          type: "text",
+          admin: { components: { Cell: CELDA_TITULO_ENLACE } },
+        },
+      ],
+    }) as unknown as CollectionConfig;
+
+  it("con el título en la lista, bien; sin él, falla", () => {
+    assert.deepEqual(fallosDeEnlace(coleccion("marcas"), ["logo", "nombre"]), []);
+    assert.deepEqual(fallosDeEnlace(coleccion("marcas"), ["logo"]), [
+      "marcas: la primera columna («logo») es la miniatura de la vista rápida y el título no está en la lista: nada abre la ficha",
+    ]);
+  });
+
+  it("en una colección sin vista rápida la miniatura sigue enlazando ella", () => {
+    assert.deepEqual(fallosDeEnlace(coleccion("otra"), ["logo"]), []);
+  });
+
+  it("las dos celdas pintan lo suyo: el botón de la vista rápida y el enlace del nombre", () => {
+    const leer = (celda: string) =>
+      readFileSync(path.join(raiz, `${celda.replace(/^\//, "")}.tsx`), "utf8");
+    assert.match(leer(CELDA_MINIATURA), /<BotonVistaRapida/);
+    const nombre = leer("/components/admin/celdas/CeldaNombreFicha");
+    // El enlace es el nombre, y no envuelve a la miniatura (un botón dentro de un enlace no vale).
+    assert.match(nombre, /<a className="pq-celda-nombre__texto" href=\{href\}>/);
+    assert.doesNotMatch(nombre, /<a[^>]*>\s*<CeldaMiniatura/);
   });
 });

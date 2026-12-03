@@ -42,6 +42,9 @@
  * - Modo `archivo-viejo` (subida a Payload 3.90): `archivo-viejo crear` sube una imagen «QA- archivo
  *   viejo» contra un preview con el código anterior; `archivo-viejo`, contra el preview nuevo,
  *   comprueba que se sirve, le cambia el alt y la borra. Solo toca esa imagen.
+ * - Modo `vista-rapida` (tanda 28 t1): la miniatura de una fila abre la ventana con sus fotos y
+ *   datos (usadas, nuevas, modelos, marcas y artículos); teclado, «Siguiente», foco y 403 sin
+ *   sesión; solo lee.
  * - Modo `sinonimo` (#631): «Crear sinónimo» desde «Búsquedas sin resultado», por efecto; crea una
  *   búsqueda de prueba y devuelve «Sinónimos propios» a como estaba.
  * - No escribe nada en el panel, salvo el modo `arrastrar`, que cambia el orden y lo devuelve: solo navega y lee. En modo `ficha` pulsa
@@ -54,6 +57,8 @@ import os from "node:os";
 import path from "node:path";
 
 import { instalarDerivacion } from "../../src/lib/preview/derivacion.mjs";
+import { contraste } from "../../src/lib/qa/contraste.mjs";
+import { hallazgoDeCorte, navegadorSinCortePorRed } from "../../src/lib/qa/esperasPanel.mjs";
 
 /*
  * `playwright-core` NO está en node_modules: lo trae `npx -p`, igual que
@@ -205,7 +210,34 @@ const navegador = await chromium.launch({
     process.env.CHROME_PATH || "C:/Program Files/Google/Chrome/Application/chrome.exe",
   headless: true,
 });
+// «networkidle» no puede vencer: espera a «load» y a la red en reposo solo un rato
+// (src/lib/qa/esperasPanel.mjs). Antes, una pantalla que no dejaba de pedir cortaba la pasada.
+navegadorSinCortePorRed(navegador);
 const hallazgos = [];
+
+/** Espera a que la foto de la vista rápida cargue (o falle) y devuelve si se ve y su tamaño. */
+const esperarFoto = (ventana) =>
+  ventana
+    .locator("img.pq-vp__imagen")
+    .first()
+    .evaluate(
+      (img) =>
+        new Promise((listo) => {
+          const medir = () => {
+            const r = img.getBoundingClientRect();
+            listo({
+              cargada: img.complete && img.naturalWidth > 0,
+              ancho: Math.round(r.width),
+              alto: Math.round(r.height),
+            });
+          };
+          if (img.complete) return medir();
+          img.addEventListener("load", medir, { once: true });
+          img.addEventListener("error", medir, { once: true });
+          setTimeout(medir, 15_000);
+        }),
+    )
+    .catch(() => ({ cargada: false, ancho: 0, alto: 0 }));
 
 try {
   for (const ancho of ANCHOS) {
@@ -224,7 +256,21 @@ try {
     ]);
     let pagina = await contexto.newPage();
     const errores = [];
-    pagina.on("console", (m) => m.type() === "error" && errores.push(m.text().slice(0, 200)));
+    // Rutas que el propio script pide A PROPÓSITO para ver que el servidor las niega (sin
+    // sesión, por ejemplo): su 4xx es lo esperado y no cuenta como error ni como petición fallida.
+    const sondas = new Set();
+    const esSonda = (u) => {
+      try {
+        return sondas.has(new URL(u).pathname);
+      } catch {
+        return false;
+      }
+    };
+    pagina.on(
+      "console",
+      (m) =>
+        m.type() === "error" && !esSonda(m.location().url) && errores.push(m.text().slice(0, 200)),
+    );
     // Peticiones que fallan (p. ej. una miniatura que no carga y sale como icono).
     // Solo host y ruta: sin query, que podría llevar algo que no debe salir.
     const fallidas = [];
@@ -240,7 +286,10 @@ try {
     );
     pagina.on(
       "response",
-      (r) => r.status() >= 400 && fallidas.push(`${sinQuery(r.url())} — HTTP ${r.status()}`),
+      (r) =>
+        r.status() >= 400 &&
+        !esSonda(r.url()) &&
+        fallidas.push(`${sinQuery(r.url())} — HTTP ${r.status()}`),
     );
 
     /*
@@ -1659,6 +1708,183 @@ try {
     }
 
     /*
+     * Modo `codigo` (`… codigo <id o slug de una página de prueba en modo Código> [id o slug con
+     * bloque «HTML»]`, p. ej. `codigo prueba-t4-codigo prueba-t4-bloque-html`,
+     * 2026-12-02): el EDITOR DE CÓDIGO (Monaco) por efecto, con la CSP aplicada. El #643 se
+     * publicó con los editores vacíos: Monaco se pedía a un CDN que la CSP bloquea. Comprueba:
+     * - que los editores HTML y CSS se montan (`.monaco-editor`) y COLOREAN (más de un color);
+     * - que se puede escribir: añade una línea `<p>QA-monaco-…</p>` al HTML, guarda el borrador y
+     *   la lee en la API; después devuelve el HTML como estaba (por la API);
+     * - que Monaco se sirve desde el mismo origen y que no hay NINGUNA infracción de la CSP.
+     * Falla (código 1) si algo de eso no se cumple. Solo páginas de prueba (QA- o PRUEBA) del preview.
+     */
+    if (MODO === "codigo") {
+      if (!process.argv[4])
+        fallar(
+          "Uso: … codigo <id o slug de una página de prueba en modo Código> [id o slug con bloque «HTML»]",
+        );
+      const consolaCsp = [];
+      pagina.on("console", (m) => {
+        const t = m.text();
+        if (/Content[- ]Security[- ]Policy|Refused to/i.test(t)) consolaCsp.push(t.slice(0, 300));
+      });
+      const monacoDe = [];
+      pagina.on("request", (r) => {
+        if (/monaco|\/vs\/loader\.js|editor\.main/i.test(r.url())) {
+          const u = new URL(r.url());
+          monacoDe.push(u.origin === origin ? "mismo-origen" : u.origin);
+        }
+      });
+      await contexto.addInitScript(() => {
+        window.__violaciones = [];
+        document.addEventListener("securitypolicyviolation", (e) =>
+          window.__violaciones.push(`${e.effectiveDirective} ← ${e.blockedURI} (${e.disposition})`),
+        );
+      });
+      const api = (ruta, init) =>
+        pagina.evaluate(
+          async ([r, i]) => {
+            const res = await fetch(r, { credentials: "include", ...i });
+            return { estado: res.status, cuerpo: await res.json().catch(() => null) };
+          },
+          [`${base}${ruta}`, init ?? {}],
+        );
+      // La API pide una página abierta del mismo origen.
+      await pagina.goto(`${base}/admin`, { waitUntil: "networkidle" });
+      /** Un id tal cual; un slug, buscado en la API (borradores incluidos). */
+      const resolver = async (valor) => {
+        if (!valor || /^\d+$/.test(valor)) return valor ?? null;
+        const r = await api(
+          `/api/paginas?where[slug][equals]=${encodeURIComponent(valor)}&depth=0&draft=true&limit=1`,
+        );
+        const encontrado = r.cuerpo?.docs?.[0]?.id;
+        if (!encontrado) fallar(`No hay ninguna página con la dirección «${valor}».`);
+        return String(encontrado);
+      };
+      const id = await resolver(process.argv[4]);
+      const idBloque = await resolver(process.argv[5]);
+      const antes = await api(`/api/paginas/${id}?depth=0&draft=true`);
+      const doc = antes.cuerpo;
+      if (antes.estado !== 200 || !doc)
+        fallar(`No se pudo leer la página ${id} (${antes.estado}).`);
+      // Solo páginas de prueba: título o dirección con «QA-» o «PRUEBA».
+      if (!/^(QA-|PRUEBA)/i.test(doc.titulo ?? "") && !/^(qa-|prueba-)/i.test(doc.slug ?? ""))
+        fallar(`La página ${id} no es de prueba (QA- o PRUEBA): no se toca.`);
+      if (doc.construccion !== "codigo") fallar(`La página ${id} no está en modo Código.`);
+      const htmlOriginal = doc.codigo?.html ?? "";
+
+      /** Abre la ficha, espera los editores y mide su lenguaje y cuántos colores pintan. */
+      const medirEditores = async (ruta, nombre) => {
+        await pagina.goto(`${base}${ruta}`, { waitUntil: "networkidle" });
+        const campos = pagina.locator(".field-type.code");
+        await campos
+          .first()
+          .scrollIntoViewIfNeeded()
+          .catch(() => {});
+        const hay = await pagina
+          .waitForSelector(".monaco-editor .view-lines", { timeout: 30_000 })
+          .then(() => true)
+          .catch(() => false);
+        await pagina.waitForTimeout(1500);
+        const editores = await pagina.evaluate(() =>
+          [...document.querySelectorAll(".code-editor")].map((e) => ({
+            lenguaje: [...e.classList].find((c) => c.startsWith("language--")) ?? "",
+            colores: new Set(
+              [...e.querySelectorAll(".view-line span span")]
+                .filter((s) => s.textContent.trim())
+                .map((s) => getComputedStyle(s).color),
+            ).size,
+            montado: Boolean(e.querySelector(".monaco-editor")),
+          })),
+        );
+        const fichero = path.join(salida, `codigo-${nombre}-${ancho.nombre}.png`);
+        await ((await campos.count()) ? campos.first() : pagina)
+          .screenshot({ path: fichero })
+          .catch(() => {});
+        decir(
+          `· ${nombre} (${ancho.nombre}): Monaco ${hay ? "montado" : "NO MONTADO"} · ${editores
+            .map((e) => `${e.lenguaje || "?"}: ${e.montado ? `${e.colores} colores` : "vacío"}`)
+            .join(" · ")}`,
+        );
+        return { hay, editores };
+      };
+
+      const codigo = await medirEditores(`/admin/collections/paginas/${id}`, "pagina");
+      const fallos = [];
+      if (!codigo.hay) fallos.push("el editor no se monta");
+      for (const lenguaje of ["language--html", "language--css"]) {
+        const e = codigo.editores.find((x) => x.lenguaje === lenguaje);
+        if (!e?.montado) fallos.push(`${lenguaje}: sin editor`);
+        else if (e.colores < 2) fallos.push(`${lenguaje}: sale en un solo color`);
+      }
+
+      // Escribir y guardar: una línea al final del HTML.
+      const marca = `QA-monaco-${Date.now().toString(36)}`;
+      let guardado = false;
+      if (codigo.hay) {
+        const html = pagina.locator(".code-editor.language--html .monaco-editor").first();
+        await html.scrollIntoViewIfNeeded();
+        await html.locator(".view-lines").click();
+        await pagina.keyboard.press("Control+End");
+        await pagina.keyboard.press("End");
+        await pagina.keyboard.press("Enter");
+        await pagina.keyboard.type(`<p>${marca}</p>`);
+        await pagina.waitForTimeout(500);
+        const boton = (await pagina.locator("#action-save-draft").count())
+          ? "#action-save-draft"
+          : "#action-save";
+        await pagina.locator(boton).click();
+        await pagina.waitForTimeout(4000);
+        const despues = await api(`/api/paginas/${id}?depth=0&draft=true`);
+        guardado = (despues.cuerpo?.codigo?.html ?? "").includes(marca);
+        if (!guardado) fallos.push("lo escrito no llegó a guardarse");
+        // Devolver el HTML como estaba (solo la página QA-).
+        const vuelta = await api(`/api/paginas/${id}?draft=true`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ codigo: { ...doc.codigo, html: htmlOriginal } }),
+        });
+        decir(
+          `· escribir y guardar (${ancho.nombre}): ${guardado ? "✓" : "✗"} · HTML devuelto: ${vuelta.estado}`,
+        );
+      }
+
+      let bloque = null;
+      if (idBloque) {
+        bloque = await medirEditores(`/admin/collections/paginas/${idBloque}`, "bloque-html");
+        if (!bloque.hay) fallos.push("bloque «HTML»: el editor no se monta");
+      }
+
+      const violaciones = [...new Set(await pagina.evaluate(() => window.__violaciones ?? []))];
+      const origenes = [...new Set(monacoDe)];
+      if (violaciones.length) fallos.push(`${violaciones.length} infracciones de CSP`);
+      if (!origenes.length) fallos.push("no se pidió ningún fichero de Monaco");
+      if (origenes.some((o) => o !== "mismo-origen"))
+        fallos.push(`Monaco desde ${origenes.join(", ")}`);
+      hallazgos.push({
+        pantalla: "codigo",
+        ancho: ancho.nombre,
+        editores: codigo.editores,
+        bloque: bloque?.editores ?? null,
+        guardado,
+        monacoDesde: origenes,
+        violaciones,
+        consolaCsp,
+        fallos,
+      });
+      decir(
+        `· CSP (${ancho.nombre}): ${violaciones.length} infracciones${violaciones.length ? `: ${violaciones.join(" | ")}` : ""} · Monaco desde ${origenes.join(", ") || "(nada pedido)"}`,
+      );
+      hallazgos.push({ pantalla: "consola", ancho: ancho.nombre, errores });
+      await contexto.close();
+      if (fallos.length) {
+        fs.writeFileSync(path.join(salida, "hallazgos.json"), JSON.stringify(hallazgos, null, 2));
+        fallar(`Editor de código (${ancho.nombre}): ${fallos.join("; ")}.`);
+      }
+      continue;
+    }
+
+    /*
      * Modo `csp` (2026-11-23, para A): los avisos de la Content-Security-Policy (en modo
      * report-only) en el panel con sesión: inicio, lista de usadas, una usada y una nueva. Junta los
      * eventos `securitypolicyviolation` de la página y los mensajes de consola que nombran la CSP.
@@ -2314,6 +2540,290 @@ try {
           final === 404,
           `HTTP ${final} a los 70 s del borrado${final === 404 ? "" : " (el fichero sigue en el Blob)"}`,
         );
+      }
+      hallazgos.push({ pantalla: "consola", ancho: ancho.nombre, errores });
+      hallazgos.push({ pantalla: "peticiones-fallidas", ancho: ancho.nombre, fallidas });
+      await contexto.close();
+      continue;
+    }
+
+    /*
+     * Modo `vista-rapida` (tanda 28 t1): la miniatura de una fila abre la ventana con sus fotos y
+     * datos. Por lista: la miniatura es un botón con nombre y el nombre sigue enlazando a la ficha;
+     * la ventana carga, ←/→ pasan de foto, «Siguiente» cambia de fila sin cerrar, nada desborda,
+     * Esc cierra y el foco vuelve a la miniatura de la fila que se veía. Sin sesión, 403. Solo lee.
+     * Capturas: `vista-rapida-<lista>-<ancho>.png`.
+     */
+    if (MODO === "vista-rapida") {
+      const LISTAS = ancho.movil
+        ? ["equipos-usados", "equipos-nuevos", "modelos-repuesto"]
+        : ["equipos-usados", "equipos-nuevos", "modelos-repuesto", "marcas", "articulos"];
+      const anotar = (lista, paso, ok, detalle = "") => {
+        hallazgos.push({ pantalla: "vista-rapida", ancho: ancho.nombre, lista, paso, ok, detalle });
+        decir(
+          `${ok ? "✓" : "✗"} ${lista} (${ancho.nombre}): ${paso}${detalle ? ` — ${detalle}` : ""}`,
+        );
+      };
+      for (const lista of LISTAS) {
+        await pagina.goto(`${base}/admin/collections/${lista}?limit=10`, {
+          waitUntil: "networkidle",
+        });
+        const botones = pagina.locator("button[data-vista-rapida]");
+        const cuantos = await botones.count();
+        if (cuantos === 0) {
+          anotar(lista, "la lista tiene miniaturas con vista rápida", false, "ninguna");
+          continue;
+        }
+        const primero = botones.first();
+        const etiqueta = (await primero.getAttribute("aria-label")) ?? "";
+        const idFila = await primero.getAttribute("data-id");
+        anotar(
+          lista,
+          "la miniatura es un botón con nombre",
+          /^Vista rápida de .+/.test(etiqueta),
+          etiqueta,
+        );
+        // El nombre de la fila sigue abriendo la ficha (un enlace, fuera del botón).
+        const enlaces = await pagina
+          .locator(`table a[href$="/collections/${lista}/${idFila}"]`)
+          .count();
+        anotar(
+          lista,
+          "el nombre de la fila enlaza a la ficha",
+          enlaces > 0,
+          `${enlaces} enlace(s)`,
+        );
+
+        await primero.click();
+        const ventana = pagina.locator("dialog.pq-vp[open]");
+        await ventana.waitFor({ timeout: 15_000 });
+        await ventana
+          .locator(".pq-vp__datos, .pq-aviso")
+          .first()
+          .waitFor({ timeout: 30_000 })
+          .catch(() => {});
+        const leer = () =>
+          ventana.evaluate((d) => ({
+            titulo: d.querySelector(".pq-vp__titulo")?.textContent?.trim() ?? "",
+            datos: [...d.querySelectorAll(".pq-vp__datos dt")].map((n) => n.textContent.trim()),
+            fotos:
+              d.querySelectorAll(".pq-vr__mini").length ||
+              (d.querySelector(".pq-vp__imagen") ? 1 : 0),
+            contador: d.querySelector(".pq-vr__contador")?.textContent?.trim() ?? "",
+            estado: d.querySelector(".pq-vr__estado")?.textContent?.trim() ?? "",
+            editar: d.querySelector(".pq-vr__accion--principal")?.getAttribute("href") ?? "",
+            // El texto de los botones se tiene que LEER: contraste del texto con su fondo.
+            // Los colores de los botones, como canales: el contraste se calcula fuera,
+            // con `contraste` (src/lib/qa/contraste.mjs), que tiene sus pruebas.
+            colores: [...d.querySelectorAll(".pq-vr__accion")].map((a) => {
+              // El navegador convierte cualquier color (oklch, color-mix…) a sus cuatro
+              // canales al pintarlo en un lienzo: se leen de ahí, sin interpretar texto.
+              const canales = (color) => {
+                const c = document.createElement("canvas").getContext("2d");
+                c.clearRect(0, 0, 1, 1);
+                c.fillStyle = color;
+                c.fillRect(0, 0, 1, 1);
+                return [...c.getImageData(0, 0, 1, 1).data];
+              };
+              // El fondo es el del primer elemento, de este hacia arriba, que pinta uno
+              // opaco: un botón de fondo transparente se lee sobre el de la ventana.
+              let fondo = null;
+              for (let e = a; e && !fondo; e = e.parentElement) {
+                const c = canales(getComputedStyle(e).backgroundColor);
+                if (c[3] >= 250) fondo = c;
+              }
+              return {
+                nombre: a.textContent.trim(),
+                texto: canales(getComputedStyle(a).color),
+                fondo,
+              };
+            }),
+            verEnSitio: [...d.querySelectorAll(".pq-vr__accion")].some((a) =>
+              a.textContent.includes("Ver en el sitio"),
+            ),
+            posicion: d.querySelector(".pq-vr__posicion")?.textContent?.trim() ?? "",
+            dentro: d.contains(document.activeElement),
+            desborda:
+              d.querySelector(".pq-vp__caja").scrollWidth >
+                d.querySelector(".pq-vp__caja").clientWidth ||
+              document.documentElement.scrollWidth > window.innerWidth,
+            cabe: d.getBoundingClientRect().right <= window.innerWidth + 1,
+          }));
+        let v = await leer();
+        anotar(
+          lista,
+          "la ventana carga sus datos",
+          v.datos.length > 0 && v.editar.endsWith(`/collections/${lista}/${idFila}`),
+          `«${v.titulo.slice(0, 70)}» · ${v.fotos} foto(s) · ${v.estado || "sin estado"} · ` +
+            `datos: ${v.datos.join(", ")} · ver en el sitio: ${v.verEnSitio ? "sí" : "no"}`,
+        );
+        anotar(lista, "el foco queda dentro y nada desborda", v.dentro && !v.desborda && v.cabe);
+        anotar(
+          lista,
+          "el texto de «Editar» y «Ver en el sitio» se lee (contraste de 4,5 o más)",
+          v.colores.length > 0 && v.colores.every((c) => contraste(c.texto, c.fondo) >= 4.5),
+          v.colores
+            .map(
+              (c) =>
+                `${c.nombre}: ${contraste(c.texto, c.fondo)} (texto ${c.texto.slice(0, 3).join(",")} sobre ${c.fondo ? c.fondo.slice(0, 3).join(",") : "sin fondo opaco"})`,
+            )
+            .join(" · "),
+        );
+        if (v.fotos > 1) {
+          await pagina.keyboard.press("ArrowRight");
+          await pagina.waitForTimeout(300);
+          const tras = (await leer()).contador;
+          anotar(lista, "→ pasa a la foto siguiente", /^Foto 2 de /.test(tras), tras);
+        }
+        // La foto se tiene que VER: cargada y con tamaño. Se espera a que cargue antes de
+        // capturar (una captura anterior salió sin foto porque aún no había llegado).
+        if (v.fotos > 0) {
+          const vista = await esperarFoto(ventana);
+          anotar(
+            lista,
+            "la foto se ve en la ventana (cargada y con tamaño)",
+            vista.cargada && vista.ancho >= 80 && vista.alto >= 60,
+            `${vista.cargada ? "cargada" : "sin cargar"}, ${vista.ancho} × ${vista.alto} px`,
+          );
+        }
+        await pagina.screenshot({
+          path: path.join(salida, `vista-rapida-${lista}-${ancho.nombre}.png`),
+        });
+
+        const siguiente = ventana.locator(".pq-vr__fila", { hasText: "Siguiente" });
+        let idActual = idFila;
+        if (
+          (await siguiente.count()) > 0 &&
+          (await siguiente.getAttribute("aria-disabled")) !== "true"
+        ) {
+          await siguiente.click();
+          await ventana
+            .locator(".pq-vp__datos")
+            .first()
+            .waitFor({ timeout: 30_000 })
+            .catch(() => {});
+          const otra = await leer();
+          anotar(
+            lista,
+            "«Siguiente» cambia de fila sin cerrar",
+            otra.posicion.startsWith("2 de") && otra.editar !== v.editar,
+            `${otra.posicion} · «${otra.titulo.slice(0, 60)}»`,
+          );
+          idActual = otra.editar.split("/").pop();
+          v = otra;
+        }
+        await pagina.keyboard.press("Escape");
+        await pagina.waitForTimeout(400);
+        const cierre = await pagina.evaluate(() => ({
+          abierta: !!document.querySelector("dialog.pq-vp[open]"),
+          foco: document.activeElement?.getAttribute("data-id") ?? null,
+          esBoton: document.activeElement?.hasAttribute("data-vista-rapida") ?? false,
+        }));
+        anotar(
+          lista,
+          "Esc cierra y el foco vuelve a la miniatura de la fila vista",
+          !cierre.abierta && cierre.esBoton && cierre.foco === idActual,
+          JSON.stringify(cierre),
+        );
+        if (lista === "equipos-usados" && !ancho.movil) {
+          sondas.add(`/api/${lista}/${idFila}/vista-rapida/`);
+          const sinSesion = await pagina.evaluate(async (ruta) => {
+            const r = await fetch(ruta, { credentials: "omit" });
+            return r.status;
+          }, `/api/${lista}/${idFila}/vista-rapida/`);
+          anotar(
+            lista,
+            "sin sesión, el servidor no da los datos",
+            sinSesion === 403,
+            `HTTP ${sinSesion}`,
+          );
+        }
+      }
+
+      /*
+       * OTROS ANCHOS Y ZOOM (solo en la pasada de escritorio): la ventana abierta a 768, 1024,
+       * 1920 y 2560 en las tres listas de producto, a 3840 solo en usadas, y con zoom del 200 % a
+       * 1440 (una ventana de 720 px con el doble de densidad). Una página cada vez. Comprueba que
+       * la ventana cabe, que nada desborda y que el foco queda dentro; deja una captura por vista.
+       */
+      if (!ancho.movil) {
+        const PRODUCTOS = ["equipos-usados", "equipos-nuevos", "modelos-repuesto"];
+        const VISTAS = [
+          { nombre: "768", viewport: { width: 768, height: 1024 }, listas: PRODUCTOS },
+          { nombre: "1024", viewport: { width: 1024, height: 768 }, listas: PRODUCTOS },
+          { nombre: "1920", viewport: { width: 1920, height: 1080 }, listas: PRODUCTOS },
+          { nombre: "2560", viewport: { width: 2560, height: 1440 }, listas: PRODUCTOS },
+          { nombre: "3840", viewport: { width: 3840, height: 2160 }, listas: ["equipos-usados"] },
+          {
+            nombre: "1440-zoom200",
+            viewport: { width: 720, height: 450 },
+            densidad: 2,
+            listas: PRODUCTOS,
+          },
+        ];
+        const sesion = await contexto.storageState();
+        for (const vista of VISTAS) {
+          const otro = await navegador.newContext({
+            viewport: vista.viewport,
+            deviceScaleFactor: vista.densidad ?? 1,
+            locale: "es-CO",
+            storageState: sesion,
+          });
+          await instalarDerivacion(otro, origin, bypass);
+          const pag = await otro.newPage();
+          for (const lista of vista.listas) {
+            await pag.goto(`${base}/admin/collections/${lista}?limit=10`, {
+              waitUntil: "networkidle",
+            });
+            const boton = pag.locator("button[data-vista-rapida]").first();
+            if ((await boton.count()) === 0) {
+              anotar(lista, `a ${vista.nombre}: hay miniaturas con vista rápida`, false, "ninguna");
+              continue;
+            }
+            await boton.scrollIntoViewIfNeeded();
+            await boton.click();
+            const abierta = pag.locator("dialog.pq-vp[open]");
+            await abierta.waitFor({ timeout: 15_000 });
+            await abierta
+              .locator(".pq-vp__datos, .pq-aviso")
+              .first()
+              .waitFor({ timeout: 30_000 })
+              .catch(() => {});
+            const m = await abierta.evaluate((d) => {
+              const caja = d.querySelector(".pq-vp__caja");
+              const r = d.getBoundingClientRect();
+              return {
+                datos: d.querySelectorAll(".pq-vp__datos dt").length,
+                cabe:
+                  r.left >= -1 &&
+                  r.top >= -1 &&
+                  r.right <= window.innerWidth + 1 &&
+                  r.bottom <= window.innerHeight + 1,
+                desborda:
+                  caja.scrollWidth > caja.clientWidth ||
+                  document.documentElement.scrollWidth > window.innerWidth,
+                dentro: d.contains(document.activeElement),
+                ancho: Math.round(r.width),
+                alto: Math.round(r.height),
+              };
+            });
+            anotar(
+              lista,
+              `a ${vista.nombre}: la ventana cabe, no desborda y tiene el foco`,
+              m.datos > 0 && m.cabe && !m.desborda && m.dentro,
+              `${m.ancho}×${m.alto} px · ${m.datos} datos`,
+            );
+            // Como a 1440: la captura espera a la foto (antes salía con el hueco gris reservado).
+            if ((await abierta.locator("img.pq-vp__imagen").count()) > 0)
+              await esperarFoto(abierta);
+            await pag.screenshot({
+              path: path.join(salida, `vista-rapida-${lista}-${vista.nombre}.png`),
+            });
+            await pag.keyboard.press("Escape");
+            await pag.waitForTimeout(300);
+          }
+          await otro.close();
+        }
       }
       hallazgos.push({ pantalla: "consola", ancho: ancho.nombre, errores });
       hallazgos.push({ pantalla: "peticiones-fallidas", ancho: ancho.nombre, fallidas });
@@ -3014,6 +3524,13 @@ try {
     hallazgos.push({ pantalla: "peticiones-fallidas", ancho: ancho.nombre, fallidas });
     await contexto.close();
   }
+} catch (error) {
+  // Un error (una espera que vence, un elemento que no está) ya no pierde la pasada: queda
+  // anotado como hallazgo, se escribe el fichero con lo comprobado hasta aquí y se sale con 1.
+  const corte = hallazgoDeCorte(error);
+  hallazgos.push(corte);
+  console.error(`✗ La pasada se cortó: ${corte.detalle}`);
+  process.exitCode = 1;
 } finally {
   await navegador.close();
 }

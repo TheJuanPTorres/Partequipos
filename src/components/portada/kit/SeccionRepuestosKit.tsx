@@ -4,6 +4,8 @@ import Link from "next/link";
 import type { AlineacionTexto, AlineacionTitulo, AnchoTexto } from "@/lib/fields/alineacionTexto";
 import { partirTitulo, type CategoriaDePortada } from "@/lib/portada/kitCliente";
 
+import { ActivadorVideoTarjetas } from "@/components/repuestos/videoTarjeta/ActivadorVideoTarjetas";
+
 import { Flecha } from "./Flecha";
 import { TextoEditable } from "./TextoEditable";
 import estilos from "./repuestosKit.module.css";
@@ -94,10 +96,15 @@ export function SeccionRepuestosKit({
 
         <ul className={estilos.tarjetas}>
           {categorias.map((c) => (
-            <li key={c.id}>
+            // Con «Vídeo de la tarjeta», el efecto con vídeo (tanda 27 t6, `ActivadorVideoTarjetas`).
+            <li
+              key={c.id}
+              data-tarjeta-video={c.video?.url}
+              data-tarjeta-nombre={c.video ? c.nombre : undefined}
+            >
               <Link href={c.href} className={estilos.tarjeta}>
                 <span className={estilos.esquina} aria-hidden="true" />
-                <span className={estilos.foto}>
+                <span className={estilos.foto} data-video-hueco="">
                   {c.imagen && c.colocacion ? (
                     <span
                       className={estilos.fotoColocada}
@@ -136,6 +143,7 @@ export function SeccionRepuestosKit({
             </li>
           ))}
         </ul>
+        {categorias.some((c) => c.video) ? <ActivadorVideoTarjetas /> : null}
       </div>
     </section>
   );

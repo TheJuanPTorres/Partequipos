@@ -3302,3 +3302,47 @@ html[data-theme="dark"] :is(.auth-fields, .where-builder, .group-by-builder, .up
 .pq-vp a.pq-vr__accion--principal {
   color: var(--pq-background);
 }
+
+/* -------------------------------------------------------------------------
+ * TEMA DEL PANEL EN LA CUENTA (tanda 29 t5, `components/admin/tema/`).
+ *
+ * El selector de Payload («Tema del panel» en «Ajustes de Payload») no tiene «Según la hora» y
+ * pisaría la elección: se oculta y lo sustituye `SelectorTema`, en la ficha de la propia cuenta.
+ * ----------------------------------------------------------------------- */
+.payload-settings .radio-group:has(#field-theme) {
+  display: none;
+}
+
+.pq-selector-tema {
+  border: 0;
+  margin: 0 0 var(--spacing-field, 24px);
+  min-width: 0;
+  padding: 0;
+}
+
+.pq-selector-tema__opciones {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pq-selector-tema__opcion {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  gap: 8px;
+  min-height: 24px;
+}
+
+.pq-selector-tema__opcion input {
+  accent-color: var(--pq-primary);
+  flex-shrink: 0;
+  height: 16px;
+  margin: 0;
+  width: 16px;
+}
+
+.pq-selector-tema__opcion input:focus-visible {
+  outline: var(--accessibility-outline);
+  outline-offset: 2px;
+}

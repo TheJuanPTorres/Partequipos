@@ -940,6 +940,7 @@ export interface TiposEquipo {
   id: number;
   '_tipos-equipo_tipos_order'?: string | null;
   nombre: string;
+  etiqueta?: string | null;
   marca: number | Marca;
   /**
    * Texto bajo el título de la página del tipo. También sirve de descripción en Google si no hay otra.
@@ -1001,7 +1002,6 @@ export interface TiposEquipo {
     metaDescription?: string | null;
     ogImage?: (number | null) | Media;
   };
-  etiqueta?: string | null;
   /**
    * Casi siempre vacío. Solo para conservar una dirección web antigua en la que este tipo colgaba de otro tipo de la misma marca: la página del tipo quedará bajo la de ese tipo. Cambiarlo cambia la dirección web (se crea la redirección).
    */
@@ -3340,6 +3340,7 @@ export interface MarcasSelect<T extends boolean = true> {
 export interface TiposEquipoSelect<T extends boolean = true> {
   '_tipos-equipo_tipos_order'?: T;
   nombre?: T;
+  etiqueta?: T;
   marca?: T;
   descripcion?: T;
   series?:
@@ -3366,7 +3367,6 @@ export interface TiposEquipoSelect<T extends boolean = true> {
         metaDescription?: T;
         ogImage?: T;
       };
-  etiqueta?: T;
   tipoPadre?: T;
   slugPadre?: T;
   slug?: T;

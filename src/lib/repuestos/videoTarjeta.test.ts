@@ -8,6 +8,7 @@ import {
   flipDesde,
   masCentrada,
   porQueNoReproduce,
+  precargaPermitida,
   siguientePrecarga,
   videoListo,
   posicionPanel,
@@ -43,14 +44,25 @@ describe("avisosVideoTarjeta", () => {
 
 describe("puedeReproducir", () => {
   const base = { reducirMovimiento: false, oculta: false };
-  it("no con reducir movimiento, ahorro de datos, 2g/3g ni la pestaña oculta", () => {
+  it("no con reducir movimiento, ahorro de datos, 2g ni la pestaña oculta; con 3g, sí", () => {
     assert.equal(puedeReproducir(base), true);
     assert.equal(puedeReproducir({ ...base, tipoConexion: "4g" }), true);
     assert.equal(puedeReproducir({ ...base, reducirMovimiento: true }), false);
     assert.equal(puedeReproducir({ ...base, ahorroDatos: true }), false);
     assert.equal(puedeReproducir({ ...base, oculta: true }), false);
-    for (const t of ["slow-2g", "2g", "3g"])
+    for (const t of ["slow-2g", "2g"])
       assert.equal(puedeReproducir({ ...base, tipoConexion: t }), false);
+    // «3g» es una estimación que oscila (Chrome la da en conexiones normales): hay efecto.
+    assert.equal(puedeReproducir({ ...base, tipoConexion: "3g" }), true);
+  });
+
+  it("precarga: con 4g o sin dato, sí; con 3g, no (se pide con la intención); sin efecto, no", () => {
+    assert.equal(precargaPermitida(base), true);
+    assert.equal(precargaPermitida({ ...base, tipoConexion: "4g" }), true);
+    assert.equal(precargaPermitida({ ...base, tipoConexion: "3g" }), false);
+    assert.equal(precargaPermitida({ ...base, tipoConexion: "2g" }), false);
+    assert.equal(precargaPermitida({ ...base, ahorroDatos: true }), false);
+    assert.equal(precargaPermitida({ ...base, reducirMovimiento: true }), false);
   });
 });
 
@@ -166,9 +178,10 @@ describe("porQueNoReproduce", () => {
   it("da el motivo, o null si se reproduce", () => {
     const base = { reducirMovimiento: false, oculta: false };
     assert.equal(porQueNoReproduce({ ...base, tipoConexion: "4g" }), null);
+    assert.equal(porQueNoReproduce({ ...base, tipoConexion: "3g" }), null);
     assert.equal(
-      porQueNoReproduce({ ...base, tipoConexion: "3g" }),
-      "conexión 3g según el navegador",
+      porQueNoReproduce({ ...base, tipoConexion: "2g" }),
+      "conexión 2g según el navegador",
     );
     assert.equal(porQueNoReproduce({ ...base, ahorroDatos: true }), "ahorro de datos");
   });

@@ -609,6 +609,16 @@ export function pararTodo() {
 }
 
 /** Desmontaje (otra página): todo fuera, también lo precargado. */
+/**
+ * Deja de precargar (la conexión ha pasado a «3g» o peor): se vacía la cola; lo ya descargado se
+ * queda. `iniciarPrecarga` puede volver a empezar después.
+ */
+export function pararPrecarga() {
+  observador?.disconnect();
+  observador = null;
+  pendientes.clear();
+}
+
 export function liberarTodo() {
   pararTodo();
   observador?.disconnect();

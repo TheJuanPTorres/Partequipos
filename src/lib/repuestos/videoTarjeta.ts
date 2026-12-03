@@ -49,9 +49,13 @@ export function avisosVideoTarjeta(v: {
 }
 
 /**
- * ¿Se reproduce? Nunca con «reducir movimiento», ahorro de datos, una conexión 2g o 3g (si el
- * navegador lo dice) o la pestaña oculta. Entonces la tarjeta se queda como hoy: ni crece ni
+ * ¿Se reproduce? Nunca con «reducir movimiento», ahorro de datos, una conexión «slow-2g» o «2g» (si
+ * el navegador lo dice) o la pestaña oculta. Entonces la tarjeta se queda como hoy: ni crece ni
  * reproduce (sin panel ni vídeo).
+ *
+ * Con «3g» SÍ hay efecto (tanda 28, JP): `effectiveType` es una ESTIMACIÓN que oscila, y Chrome
+ * da «3g» en conexiones normales (rtt 450 ms, 1,45 Mbit/s en el equipo de JP, en Colombia). Con
+ * «3g» solo se quita la PRECARGA: el vídeo se pide con la intención (`precargaPermitida`).
  */
 export function puedeReproducir(e: CondicionesVideo): boolean {
   return porQueNoReproduce(e) === null;
@@ -69,9 +73,17 @@ export function porQueNoReproduce(e: CondicionesVideo): string | null {
   if (e.reducirMovimiento) return "reducir movimiento";
   if (e.oculta) return "pestaña oculta";
   if (e.ahorroDatos) return "ahorro de datos";
-  if (["slow-2g", "2g", "3g"].includes(e.tipoConexion ?? ""))
+  if (["slow-2g", "2g"].includes(e.tipoConexion ?? ""))
     return `conexión ${e.tipoConexion} según el navegador`;
   return null;
+}
+
+/**
+ * ¿Se precargan los vídeos tras el `load`? No con «3g» (ni, por supuesto, donde no hay efecto): con
+ * «3g», cada vídeo se pide con la intención sobre su tarjeta, con la foto visible mientras carga.
+ */
+export function precargaPermitida(e: CondicionesVideo): boolean {
+  return porQueNoReproduce(e) === null && e.tipoConexion !== "3g";
 }
 
 /**

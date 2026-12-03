@@ -56,10 +56,14 @@ export function TarjetaModelo({
         />
       ) : null}
       <span className={estilos.texto}>
+        {/* Los espacios entre las líneas no se pintan (es una columna flexible), pero separan las
+            palabras para los lectores de pantalla y para quien copia el texto. */}
         {tipo ? <span className={estilos.tipo}>{tipo}</span> : null}
+        {tipo ? " " : null}
         <span className={`${estilos.modelo} ${nombreLargo ? estilos.modeloNombre : ""}`}>
           {modeloVisible}
         </span>
+        {detalle ? " " : null}
         {detalle ? <span className={estilos.detalle}>{detalle}</span> : null}
       </span>
       {href ? (

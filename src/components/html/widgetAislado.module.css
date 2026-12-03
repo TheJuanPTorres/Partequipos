@@ -1,0 +1,10 @@
+/* Un widget aislado (tanda 28, tarea 2): a todo el ancho de su contenedor, sin borde. El alto
+   lo pone el propio widget por mensaje (acotado). */
+.widget {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+}

@@ -133,3 +133,19 @@ export function puedeUsarCodigo(user: unknown): boolean {
 
 /** Acceso de campo de lo que es código (el campo se ve igual, de solo lectura). */
 export const campoCodigo: FieldAccess = ({ req }) => puedeUsarCodigo(usuario(req));
+
+/**
+ * LOS WIDGETS CON JAVASCRIPT AISLADO (tanda 28, tarea 2): permiso NUEVO Y SEPARADO de «Puede usar
+ * código». El administrador lo tiene siempre; a un editor se le da con «Puede usar JavaScript»
+ * (campo `puedeUsarJavascript` de Usuarios, que solo da un administrador).
+ */
+export function puedeUsarJavascript(user: unknown): boolean {
+  if (esAdministrador(user)) return true;
+  return (
+    esPersonal(user) &&
+    (user as { puedeUsarJavascript?: boolean | null }).puedeUsarJavascript === true
+  );
+}
+
+/** Acceso de campo de los widgets (se ven igual, de solo lectura). */
+export const campoJavascript: FieldAccess = ({ req }) => puedeUsarJavascript(usuario(req));

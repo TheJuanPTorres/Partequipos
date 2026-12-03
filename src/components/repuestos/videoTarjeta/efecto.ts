@@ -2,8 +2,11 @@ import {
   ESPERA_VIDEO_MS,
   MARGEN_PRECARGA,
   PRECARGA_MAX_MS,
+  RECORTE_VIDEO,
   escalaPanel,
+  esquivarCaja,
   flipDesde,
+  marcoVideo,
   posicionPanel,
   siguientePrecarga,
   videoListo,
@@ -115,6 +118,7 @@ function reproducirDesdeCero(v: HTMLVideoElement) {
 function guardar(v: HTMLVideoElement) {
   v.pause();
   v.remove();
+  quitarMarco(v);
   v.removeAttribute("style");
   try {
     v.currentTime = 0;
@@ -128,7 +132,80 @@ function soltar(v: HTMLVideoElement) {
   v.removeAttribute("src");
   v.load();
   v.remove();
+  quitarMarco(v);
 }
+
+/** El marco de cada vídeo y, en táctil, la capa blanca que lo lleva (lo que se quita con él). */
+const marcos = new WeakMap<HTMLVideoElement, HTMLElement>();
+const envoltorios = new WeakMap<HTMLVideoElement, HTMLElement>();
+function quitarMarco(v: HTMLVideoElement) {
+  (envoltorios.get(v) ?? marcos.get(v))?.remove();
+  marcos.delete(v);
+  envoltorios.delete(v);
+}
+
+/**
+ * Pone el vídeo en su MARCO dentro de `contenedor` (una capa blanca del tamaño del hueco): la caja
+ * que ocupa con `contain` (`marcoVideo`), blanca y con `overflow: hidden`, y el vídeo `RECORTE_VIDEO`
+ * px más grande por cada lado. Así el borde del fotograma —que Chrome oscurece al escalar con
+ * `zoom`, `transform` o la escala de Windows— nunca se ve: era la línea negra de abajo y de los
+ * lados (tanda 29, T2). `hueco`: lo que mide el hueco en la tarjeta (px de CSS, sin transformar).
+ */
+function enMarco(
+  contenedor: HTMLElement,
+  hueco: { ancho: number; alto: number },
+  v: HTMLVideoElement,
+): HTMLElement {
+  const marco = document.createElement("span");
+  const colocar = () => {
+    const c = marcoVideo(hueco, { ancho: v.videoWidth, alto: v.videoHeight });
+    Object.assign(marco.style, {
+      left: `${c.izquierda}px`,
+      top: `${c.arriba}px`,
+      width: `${c.ancho}px`,
+      height: `${c.alto}px`,
+    });
+  };
+  Object.assign(marco.style, {
+    position: "absolute",
+    display: "block",
+    overflow: "hidden",
+    background: "#fff",
+    pointerEvents: "none",
+  });
+  Object.assign(v.style, {
+    position: "absolute",
+    display: "block",
+    left: `${-RECORTE_VIDEO}px`,
+    top: `${-RECORTE_VIDEO}px`,
+    width: `calc(100% + ${2 * RECORTE_VIDEO}px)`,
+    height: `calc(100% + ${2 * RECORTE_VIDEO}px)`,
+    maxWidth: "none",
+    objectFit: "cover",
+    background: "#fff",
+    pointerEvents: "none",
+  });
+  colocar();
+  if (!(v.videoWidth > 0))
+    v.addEventListener(
+      "loadedmetadata",
+      () => {
+        if (marcos.get(v) === marco) colocar();
+      },
+      { once: true },
+    );
+  quitarMarco(v);
+  marco.appendChild(v);
+  contenedor.appendChild(marco);
+  marcos.set(v, marco);
+  return marco;
+}
+
+/** Lo que mide un hueco en la tarjeta, en px de CSS (sin las transformaciones). */
+const medidas = (el: HTMLElement | null | undefined) => ({
+  ancho: el?.offsetWidth ?? 0,
+  alto: el?.offsetHeight ?? 0,
+});
 
 /** El vídeo empieza a descargarse (sin reproducirse). Lo devuelve, nuevo o el que ya había. */
 export function precargar(li: HTMLElement): HTMLVideoElement | null {
@@ -361,16 +438,25 @@ function construir(
   const ancho = tarjeta.ancho * s;
   const alto = tarjeta.alto * s;
   const m = MARGEN * escala();
-  const pos = posicionPanel({
-    tarjeta,
+  const limites = {
+    izquierda: m,
+    arriba: arriba + m,
+    derecha: anchoVentana - m,
+    abajo: innerHeight - m,
+  };
+  // Sin tapar el WhatsApp flotante (tanda 29): si lo pisaría, se aparta lo justo.
+  const whatsapp = document.querySelector<HTMLElement>('[data-analitica="whatsapp-flotante"]');
+  const cajaWhatsapp = whatsapp?.getClientRects().length
+    ? cajaDe(whatsapp.getBoundingClientRect())
+    : null;
+  const pos = esquivarCaja({
+    pos: posicionPanel({ tarjeta, ancho, alto, limites }),
     ancho,
     alto,
-    limites: {
-      izquierda: m,
-      arriba: arriba + m,
-      derecha: anchoVentana - m,
-      abajo: innerHeight - m,
-    },
+    tarjeta,
+    limites,
+    caja: cajaWhatsapp,
+    aire: 8 * escala(),
   });
   const final: Caja = { izquierda: pos.izquierda, arriba: pos.arriba, ancho, alto };
 
@@ -410,16 +496,7 @@ function construir(
         opacity: "0",
         pointerEvents: "none",
       });
-      Object.assign(video.style, {
-        position: "absolute",
-        inset: "0",
-        width: "100%",
-        height: "100%",
-        objectFit: "contain",
-        background: "#fff",
-        pointerEvents: "none",
-      });
-      capa.appendChild(video);
+      enMarco(capa, medidas(hueco ?? fotoOriginal?.parentElement), video);
       huecoCopia.appendChild(capa);
     }
   }
@@ -571,24 +648,25 @@ export function reproducirEnHueco(li: HTMLElement) {
   const hueco = li.querySelector<HTMLElement>("[data-video-hueco]");
   if (!url || !hueco) return;
   const v = crearVideo(url);
-  // Sin z-index: por encima de la foto (va después) y por debajo de lo que la tarjeta pinta sobre
-  // ella después (la flecha de la tarjeta de la portada en el móvil).
-  Object.assign(v.style, {
+  // Una capa blanca del tamaño del hueco, con el vídeo en su marco (como en el panel; tanda 29, T2:
+  // entero, sin recortes ni líneas en el borde). Sin z-index: por encima de la foto (va después) y
+  // por debajo de lo que la tarjeta pinta sobre ella después (la esquina roja y la flecha).
+  const capa = document.createElement("span");
+  Object.assign(capa.style, {
     position: "absolute",
     inset: "0",
-    width: "100%",
-    height: "100%",
-    // Entero y sobre blanco, como en el panel (tanda 28, t3): nunca se recorta.
-    objectFit: "contain",
+    display: "block",
     background: "#fff",
     opacity: "0",
     transition: `opacity 260ms ${CURVA}`,
     pointerEvents: "none",
   });
-  v.addEventListener("playing", () => (v.style.opacity = "1"));
-  videos.set(li, v);
   if (getComputedStyle(hueco).position === "static") hueco.style.position = "relative";
-  hueco.appendChild(v);
+  hueco.appendChild(capa);
+  enMarco(capa, medidas(hueco), v);
+  envoltorios.set(v, capa);
+  v.addEventListener("playing", () => (capa.style.opacity = "1"));
+  videos.set(li, v);
   void v.play().catch(() => {});
 }
 
@@ -596,7 +674,8 @@ export function pararEnHueco(li: HTMLElement) {
   const v = videos.get(li);
   if (!v) return;
   videos.delete(li);
-  v.style.opacity = "0";
+  const capa = envoltorios.get(v);
+  if (capa) capa.style.opacity = "0";
   v.pause();
   window.setTimeout(() => soltar(v), 280);
 }

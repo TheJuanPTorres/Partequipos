@@ -5,6 +5,8 @@ import {
   anchoVideo,
   avisosVideoTarjeta,
   escalaPanel,
+  esquivarCaja,
+  marcoVideo,
   flipDesde,
   masCentrada,
   porQueNoReproduce,
@@ -67,11 +69,11 @@ describe("puedeReproducir", () => {
 });
 
 describe("anchoVideo", () => {
-  it("clamp(280, 24vw, 360), con la escala desde 1600 y sin pasarse de la ventana", () => {
-    assert.equal(anchoVideo(1440), 345);
-    assert.equal(anchoVideo(1024), 280);
-    assert.equal(anchoVideo(1920), 432);
-    assert.equal(anchoVideo(3840), 864);
+  it("clamp(308, 26,4vw, 396) —un 10 % más que la v3—, escalado desde 1600 y dentro de la ventana", () => {
+    assert.equal(anchoVideo(1440), 380);
+    assert.equal(anchoVideo(1024), 308);
+    assert.equal(anchoVideo(1920), 475);
+    assert.equal(anchoVideo(3840), 950);
     assert.equal(anchoVideo(300), 268);
   });
 });
@@ -81,7 +83,7 @@ describe("escalaPanel", () => {
   const tarjeta = { ancho: 200, alto: 260 };
   it("el hueco de la foto pasa a medir el ancho del vídeo: el mismo en todas las tarjetas", () => {
     const s = escalaPanel({ tarjeta, medio: 172, ventana: 1440, alto: 900, arriba: 80 });
-    assert.equal(Math.round(172 * s), 345);
+    assert.equal(Math.round(172 * s), 380);
     // Otra tarjeta con otro hueco: el vídeo mide lo mismo.
     const s2 = escalaPanel({
       tarjeta: { ancho: 250, alto: 300 },
@@ -90,7 +92,7 @@ describe("escalaPanel", () => {
       alto: 900,
       arriba: 80,
     });
-    assert.equal(Math.round(222 * s2), 345);
+    assert.equal(Math.round(222 * s2), 380);
   });
   it("si no cabe en alto (zoom al 200 %), se queda en lo que cabe, y nunca encoge", () => {
     const s = escalaPanel({ tarjeta, medio: 172, ventana: 720, alto: 450, arriba: 70 });
@@ -220,5 +222,50 @@ describe("siguientePrecarga", () => {
       ),
       1,
     );
+  });
+});
+
+describe("marcoVideo", () => {
+  it("la caja del vídeo con contain: centrada y con sus proporciones (cuadrada si no se saben)", () => {
+    assert.deepEqual(marcoVideo({ ancho: 400, alto: 300 }, { ancho: 720, alto: 720 }), {
+      izquierda: 50,
+      arriba: 0,
+      ancho: 300,
+      alto: 300,
+    });
+    assert.deepEqual(marcoVideo({ ancho: 300, alto: 400 }, { ancho: 0, alto: 0 }), {
+      izquierda: 0,
+      arriba: 50,
+      ancho: 300,
+      alto: 300,
+    });
+    const ancho = marcoVideo({ ancho: 400, alto: 300 }, { ancho: 1600, alto: 900 });
+    assert.equal(ancho.ancho, 400);
+    assert.equal(ancho.alto, 225);
+    assert.equal(ancho.arriba, 37.5);
+  });
+});
+
+describe("esquivarCaja", () => {
+  const limites = { izquierda: 16, arriba: 96, derecha: 1424, abajo: 884 };
+  const whatsapp = { izquierda: 1360, arriba: 820, ancho: 56, alto: 56 };
+  const base = { ancho: 300, alto: 360, limites, caja: whatsapp, aire: 8 };
+  it("si no lo pisa, no se mueve", () => {
+    const pos = { izquierda: 200, arriba: 300 };
+    const tarjeta = { izquierda: 250, arriba: 350, ancho: 200, alto: 260 };
+    assert.deepEqual(esquivarCaja({ ...base, pos, tarjeta }), pos);
+  });
+  it("si lo pisa, se aparta lo justo (a la izquierda o arriba) sin destapar la tarjeta", () => {
+    const tarjeta = { izquierda: 1100, arriba: 600, ancho: 200, alto: 260 };
+    const pos = { izquierda: 1080, arriba: 520 };
+    const r = esquivarCaja({ ...base, pos, tarjeta });
+    assert.ok(r.izquierda + 300 <= 1360 - 8 || r.arriba + 360 <= 820 - 8);
+    assert.ok(r.izquierda <= 1100 && r.izquierda + 300 >= 1300);
+    assert.ok(r.arriba <= 600 && r.arriba + 360 >= 860);
+  });
+  it("si apartarse destaparía la tarjeta, se queda (el panel va por encima)", () => {
+    const tarjeta = { izquierda: 1180, arriba: 640, ancho: 230, alto: 240 };
+    const pos = { izquierda: 1120, arriba: 520 };
+    assert.deepEqual(esquivarCaja({ ...base, pos, tarjeta }), pos);
   });
 });

@@ -162,13 +162,18 @@ export function posicionPanel(e: {
 }
 
 /**
- * Ancho del VÍDEO en el panel (versión 3, Juan Pablo, 2026-12-02): `clamp(280px, 24vw, 360px)`
- * —unos 345 px a 1440— con la escala del #499 desde 1600 px, y nunca más ancho que la ventana
- * menos 32 px. Un solo valor para todas las tarjetas y los tres sitios.
+ * Ancho del VÍDEO en el panel: `clamp(308px, 26,4vw, 396px)` —unos 380 px a 1440— con la escala del
+ * #499 desde 1600 px, y nunca más ancho que la ventana menos 32 px. Un solo valor para todas las
+ * tarjetas y los tres sitios. Es el de la versión 3 (Juan Pablo, 2026-12-02: `clamp(280, 24vw,
+ * 360)`) un 10 % más grande, a petición del cliente (tanda 29, T2).
  */
+export const CRECE_PANEL = 1.1;
 export function anchoVideo(ventana: number): number {
   const px = Math.max(1, ventana / 1600);
-  const deseado = Math.min(Math.max(280 * px, 0.24 * ventana), 360 * px);
+  const deseado = Math.min(
+    Math.max(280 * CRECE_PANEL * px, 0.24 * CRECE_PANEL * ventana),
+    360 * CRECE_PANEL * px,
+  );
   return Math.floor(Math.max(0, Math.min(deseado, ventana - 32 * px)));
 }
 
@@ -195,6 +200,65 @@ export function escalaPanel(e: {
     (e.alto - e.arriba - 32 * px) / e.tarjeta.alto,
   );
   return Math.max(1, s);
+}
+
+/**
+ * El panel ESQUIVA una caja fija de la pantalla (el WhatsApp flotante; tanda 29): si la pisaría
+ * (con `aire`), se desplaza lo justo a la izquierda o hacia arriba (lo que menos lo mueva), sin
+ * salirse de los límites y sin dejar de cubrir la huella de la tarjeta (el invariante de
+ * `posicionPanel`). Si no hay forma, se queda donde estaba (el panel va por encima del botón).
+ */
+export function esquivarCaja(e: {
+  pos: { izquierda: number; arriba: number };
+  ancho: number;
+  alto: number;
+  tarjeta: Caja;
+  limites: Limites;
+  caja: Caja | null;
+  aire: number;
+}): { izquierda: number; arriba: number } {
+  const c = e.caja;
+  if (!c || c.ancho <= 0 || c.alto <= 0) return e.pos;
+  const pisa = (p: { izquierda: number; arriba: number }) =>
+    p.izquierda < c.izquierda + c.ancho + e.aire &&
+    p.izquierda + e.ancho > c.izquierda - e.aire &&
+    p.arriba < c.arriba + c.alto + e.aire &&
+    p.arriba + e.alto > c.arriba - e.aire;
+  if (!pisa(e.pos)) return e.pos;
+  const valida = (p: { izquierda: number; arriba: number }) =>
+    p.izquierda >= e.limites.izquierda - 0.5 &&
+    p.arriba >= e.limites.arriba - 0.5 &&
+    p.izquierda <= e.tarjeta.izquierda + 0.5 &&
+    p.arriba <= e.tarjeta.arriba + 0.5 &&
+    p.izquierda + e.ancho >= e.tarjeta.izquierda + e.tarjeta.ancho - 0.5 &&
+    p.arriba + e.alto >= e.tarjeta.arriba + e.tarjeta.alto - 0.5;
+  const opciones = [
+    { izquierda: c.izquierda - e.aire - e.ancho, arriba: e.pos.arriba },
+    { izquierda: e.pos.izquierda, arriba: c.arriba - e.aire - e.alto },
+  ].filter(valida);
+  if (!opciones.length) return e.pos;
+  const mueve = (p: { izquierda: number; arriba: number }) =>
+    Math.abs(p.izquierda - e.pos.izquierda) + Math.abs(p.arriba - e.pos.arriba);
+  return opciones.sort((a, b) => mueve(a) - mueve(b))[0]!;
+}
+
+/**
+ * El MARCO del vídeo dentro del hueco de la foto (tanda 29, T2): la caja que ocupa el vídeo con
+ * `contain` (centrada, con las proporciones del vídeo; cuadrado si aún no se saben). El vídeo se
+ * pinta `RECORTE_VIDEO` px más grande por cada lado y el marco lo recorta: así el BORDE del
+ * fotograma, que Chrome mezcla con negro al escalar (`zoom`, `transform` y escalas de Windows del
+ * 125 o 150 %), queda siempre fuera de la vista. Los vídeos tienen el borde blanco: no se pierde nada.
+ */
+export const RECORTE_VIDEO = 2;
+export function marcoVideo(
+  hueco: { ancho: number; alto: number },
+  video: { ancho: number; alto: number },
+): Caja {
+  const r = video.ancho > 0 && video.alto > 0 ? video.ancho / video.alto : 1;
+  if (!(hueco.ancho > 0 && hueco.alto > 0)) return { izquierda: 0, arriba: 0, ancho: 0, alto: 0 };
+  const ancho = Math.min(hueco.ancho, hueco.alto * r);
+  const alto = ancho / r;
+  return { izquierda: (hueco.ancho - ancho) / 2, arriba: (hueco.alto - alto) / 2, ancho, alto };
 }
 
 /**

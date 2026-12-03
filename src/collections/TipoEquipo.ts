@@ -56,9 +56,11 @@ export const TipoEquipo: CollectionConfig = {
       {
         name: "etiqueta",
         type: "text",
-        label: "Etiqueta en el panel",
+        label: "Tipo de equipo",
         // La pone el servidor («Nombre · Marca»): es lo que ve el editor en los selectores y listas.
-        admin: { hidden: true, readOnly: true },
+        // Fuera del formulario (`condition`), pero SÍ disponible como columna y para buscar:
+        // `hidden: true` la quitaría también de la lista.
+        admin: { readOnly: true, condition: () => false },
       },
       // slug sin unicidad global; la unicidad la da el índice compuesto de arriba.
       slugField(),

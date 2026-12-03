@@ -106,7 +106,12 @@ function cerrar(e: EstadoPanel): Resultado {
 function cambiar(e: EstadoPanel, tarjeta: string): Resultado {
   return {
     estado: { ...e, fase: "cerrando", dentro: false, pendiente: tarjeta, cambio: true },
-    efectos: [...CANCELAR_TODO, { tipo: "cerrar", tarjeta: e.tarjeta!, rapido: true }],
+    efectos: [
+      ...CANCELAR_TODO,
+      { tipo: "cerrar", tarjeta: e.tarjeta!, rapido: true },
+      // Mientras se cierra el actual, el vídeo de la nueva ya se prepara.
+      { tipo: "precargar", tarjeta },
+    ],
   };
 }
 
@@ -197,7 +202,11 @@ export function reducirPanel(e: EstadoPanel, ev: EventoPanel): Resultado {
     case "cerrando":
       switch (ev.tipo) {
         case "entrarTarjeta":
-          return igual({ ...e, pendiente: ev.tarjeta });
+          // En un cambio directo, el vídeo de la nueva se prepara ya.
+          return {
+            estado: { ...e, pendiente: ev.tarjeta },
+            efectos: e.cambio ? [{ tipo: "precargar", tarjeta: ev.tarjeta }] : [],
+          };
         case "salirTarjeta":
           return ev.tarjeta === e.pendiente ? igual({ ...e, pendiente: null }) : igual(e);
         case "cerrada": {

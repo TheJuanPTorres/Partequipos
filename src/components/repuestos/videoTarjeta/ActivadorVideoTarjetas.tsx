@@ -128,7 +128,7 @@ function activar(): () => void {
       }
       const li = tarjetas.get(ef.tarjeta);
       if (!li) return;
-      if (ef.tipo === "precargar") void cargar().then((m) => m.precargar(li));
+      if (ef.tipo === "precargar") void cargar().then((m) => m.preparar(li));
       else if (ef.tipo === "descartar") void modulo?.then((m) => m.descartar(li));
       else if (ef.tipo === "abrir")
         void cargar().then((m) => {

@@ -142,11 +142,30 @@ export function precargar(li: HTMLElement): HTMLVideoElement | null {
 }
 
 /**
+ * Con la INTENCIÓN (o un cambio directo a esta tarjeta): además de precargar, el vídeo se pone a
+ * sonar fuera de la vista. Chrome «duerme» los vídeos en pausa al rato, y despertarlos al abrir
+ * retrasaba el arranque 0,3–0,5 s; así, al abrir el panel ya está despierto (vuelve al 0 al abrir).
+ */
+export function preparar(li: HTMLElement) {
+  const v = precargar(li);
+  if (!v || !v.paused || v.isConnected) return;
+  v.play().catch((e: unknown) =>
+    diag("play() rechazado al preparar", e instanceof Error ? `${e.name}: ${e.message}` : e),
+  );
+  // Si no llega a abrirse, a la pausa (no se queda sonando de fondo).
+  window.setTimeout(() => {
+    if (!v.isConnected) v.pause();
+  }, 2000);
+}
+
+/**
  * La intención se canceló. Lo precargado se CONSERVA (antes se soltaba, y una tarjeta en la que se
  * entraba y salía deprisa volvía a empezar la descarga cada vez).
  */
 export function descartar(li: HTMLElement) {
   diag("intención cancelada", li.dataset.tarjetaNombre);
+  const v = videos.get(li);
+  if (v && !v.isConnected) v.pause();
 }
 
 // --- Precarga tras el `load`: de uno en uno, primero lo que se ve ----------------------------------

@@ -2,6 +2,7 @@ import { campoColorMarca } from "@/lib/fields/colorMarca";
 import { joinsSoloEnElPanel } from "./hooks/joinsSoloEnElPanel";
 import { validarColor } from "@/lib/fields/tipografiaTitulo";
 import type { CollectionConfig } from "payload";
+import { etiquetasDeLosTipos } from "./hooks/etiquetaTipo";
 
 import { seoField } from "../lib/fields/seoField";
 
@@ -43,7 +44,7 @@ export const Marca: CollectionConfig = {
   // ISR: revalida la marca, los índices y su subárbol. Ver lib/revalidation.ts.
   hooks: {
     beforeOperation: [joinsSoloEnElPanel],
-    afterChange: [revalidarMarca, menu.afterChange],
+    afterChange: [revalidarMarca, menu.afterChange, etiquetasDeLosTipos],
     afterDelete: [revalidarMarcaBorrada, menu.afterDelete],
   },
   fields: conPestanas(

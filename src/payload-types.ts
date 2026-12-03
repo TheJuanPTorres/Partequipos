@@ -1001,6 +1001,7 @@ export interface TiposEquipo {
     metaDescription?: string | null;
     ogImage?: (number | null) | Media;
   };
+  etiqueta?: string | null;
   /**
    * Casi siempre vacío. Solo para conservar una dirección web antigua en la que este tipo colgaba de otro tipo de la misma marca: la página del tipo quedará bajo la de ese tipo. Cambiarlo cambia la dirección web (se crea la redirección).
    */
@@ -3365,6 +3366,7 @@ export interface TiposEquipoSelect<T extends boolean = true> {
         metaDescription?: T;
         ogImage?: T;
       };
+  etiqueta?: T;
   tipoPadre?: T;
   slugPadre?: T;
   slug?: T;

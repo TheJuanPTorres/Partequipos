@@ -21,12 +21,12 @@ export function CarruselVideos({ etiqueta, children }: { etiqueta: string; child
   const diapositivas = Children.toArray(children);
   const total = diapositivas.length;
   const [actual, setActual] = useState(0);
-  const pista = useRef<HTMLUListElement>(null);
+  const pista = useRef<HTMLDivElement>(null);
 
   // El vídeo de una diapositiva que se oculta no sigue sonando detrás.
   useEffect(() => {
-    pista.current?.querySelectorAll<HTMLLIElement>(":scope > li").forEach((li, i) => {
-      if (i !== actual) li.querySelectorAll("video").forEach((v) => v.pause());
+    pista.current?.querySelectorAll<HTMLDivElement>(":scope > div").forEach((diapositiva, i) => {
+      if (i !== actual) diapositiva.querySelectorAll("video").forEach((v) => v.pause());
     });
   }, [actual]);
 
@@ -40,13 +40,14 @@ export function CarruselVideos({ etiqueta, children }: { etiqueta: string; child
       aria-label={etiqueta}
     >
       <div className={estilos.carruselVentana}>
-        <ul
+        {/* Un <div>: cada diapositiva es un grupo con nombre, y una lista no admite hijos así (WCAG 1.3.1). */}
+        <div
           ref={pista}
           className={estilos.carruselPista}
           style={{ transform: `translateX(-${actual * 100}%)` }}
         >
           {diapositivas.map((d, i) => (
-            <li
+            <div
               key={i}
               className={estilos.carruselDiapositiva}
               role="group"
@@ -55,9 +56,9 @@ export function CarruselVideos({ etiqueta, children }: { etiqueta: string; child
               inert={i !== actual}
             >
               {d}
-            </li>
+            </div>
           ))}
-        </ul>
+        </div>
       </div>
       {total > 1 ? (
         <div className={estilos.carruselControles}>

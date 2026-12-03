@@ -138,7 +138,7 @@ import * as migration_20261128_220800_registro_actividad from './20261128_220800
 import * as migration_20261201_193235_paginas_codigo from './20261201_193235_paginas_codigo';
 import * as migration_20261201_222639_seguridad_payload_3_90 from './20261201_222639_seguridad_payload_3_90';
 import * as migration_20261202_161710_categorias_video_tarjeta from './20261202_161710_categorias_video_tarjeta';
-import * as migration_20261202_213904_widgets_paginas from './20261202_213904_widgets_paginas';
+import * as migration_20261203_011252_etiqueta_tipo_equipo from './20261203_011252_etiqueta_tipo_equipo';
 
 export const migrations = [
   {
@@ -842,8 +842,8 @@ export const migrations = [
     name: '20261202_161710_categorias_video_tarjeta',
   },
   {
-    up: migration_20261202_213904_widgets_paginas.up,
-    down: migration_20261202_213904_widgets_paginas.down,
-    name: '20261202_213904_widgets_paginas'
+    up: migration_20261203_011252_etiqueta_tipo_equipo.up,
+    down: migration_20261203_011252_etiqueta_tipo_equipo.down,
+    name: '20261203_011252_etiqueta_tipo_equipo'
   },
 ];

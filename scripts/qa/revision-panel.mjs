@@ -58,6 +58,7 @@ import path from "node:path";
 
 import { instalarDerivacion } from "../../src/lib/preview/derivacion.mjs";
 import { contraste } from "../../src/lib/qa/contraste.mjs";
+import { hallazgoDeCorte, navegadorSinCortePorRed } from "../../src/lib/qa/esperasPanel.mjs";
 
 /*
  * `playwright-core` NO está en node_modules: lo trae `npx -p`, igual que
@@ -209,7 +210,34 @@ const navegador = await chromium.launch({
     process.env.CHROME_PATH || "C:/Program Files/Google/Chrome/Application/chrome.exe",
   headless: true,
 });
+// «networkidle» no puede vencer: espera a «load» y a la red en reposo solo un rato
+// (src/lib/qa/esperasPanel.mjs). Antes, una pantalla que no dejaba de pedir cortaba la pasada.
+navegadorSinCortePorRed(navegador);
 const hallazgos = [];
+
+/** Espera a que la foto de la vista rápida cargue (o falle) y devuelve si se ve y su tamaño. */
+const esperarFoto = (ventana) =>
+  ventana
+    .locator("img.pq-vp__imagen")
+    .first()
+    .evaluate(
+      (img) =>
+        new Promise((listo) => {
+          const medir = () => {
+            const r = img.getBoundingClientRect();
+            listo({
+              cargada: img.complete && img.naturalWidth > 0,
+              ancho: Math.round(r.width),
+              alto: Math.round(r.height),
+            });
+          };
+          if (img.complete) return medir();
+          img.addEventListener("load", medir, { once: true });
+          img.addEventListener("error", medir, { once: true });
+          setTimeout(medir, 15_000);
+        }),
+    )
+    .catch(() => ({ cargada: false, ancho: 0, alto: 0 }));
 
 try {
   for (const ancho of ANCHOS) {
@@ -228,7 +256,21 @@ try {
     ]);
     let pagina = await contexto.newPage();
     const errores = [];
-    pagina.on("console", (m) => m.type() === "error" && errores.push(m.text().slice(0, 200)));
+    // Rutas que el propio script pide A PROPÓSITO para ver que el servidor las niega (sin
+    // sesión, por ejemplo): su 4xx es lo esperado y no cuenta como error ni como petición fallida.
+    const sondas = new Set();
+    const esSonda = (u) => {
+      try {
+        return sondas.has(new URL(u).pathname);
+      } catch {
+        return false;
+      }
+    };
+    pagina.on(
+      "console",
+      (m) =>
+        m.type() === "error" && !esSonda(m.location().url) && errores.push(m.text().slice(0, 200)),
+    );
     // Peticiones que fallan (p. ej. una miniatura que no carga y sale como icono).
     // Solo host y ruta: sin query, que podría llevar algo que no debe salir.
     const fallidas = [];
@@ -244,7 +286,10 @@ try {
     );
     pagina.on(
       "response",
-      (r) => r.status() >= 400 && fallidas.push(`${sinQuery(r.url())} — HTTP ${r.status()}`),
+      (r) =>
+        r.status() >= 400 &&
+        !esSonda(r.url()) &&
+        fallidas.push(`${sinQuery(r.url())} — HTTP ${r.status()}`),
     );
 
     /*
@@ -2633,26 +2678,7 @@ try {
         // La foto se tiene que VER: cargada y con tamaño. Se espera a que cargue antes de
         // capturar (una captura anterior salió sin foto porque aún no había llegado).
         if (v.fotos > 0) {
-          const foto = ventana.locator("img.pq-vp__imagen").first();
-          const vista = await foto
-            .evaluate(
-              (img) =>
-                new Promise((listo) => {
-                  const medir = () => {
-                    const r = img.getBoundingClientRect();
-                    listo({
-                      cargada: img.complete && img.naturalWidth > 0,
-                      ancho: Math.round(r.width),
-                      alto: Math.round(r.height),
-                    });
-                  };
-                  if (img.complete) return medir();
-                  img.addEventListener("load", medir, { once: true });
-                  img.addEventListener("error", medir, { once: true });
-                  setTimeout(medir, 15_000);
-                }),
-            )
-            .catch(() => ({ cargada: false, ancho: 0, alto: 0 }));
+          const vista = await esperarFoto(ventana);
           anotar(
             lista,
             "la foto se ve en la ventana (cargada y con tamaño)",
@@ -2700,6 +2726,7 @@ try {
           JSON.stringify(cierre),
         );
         if (lista === "equipos-usados" && !ancho.movil) {
+          sondas.add(`/api/${lista}/${idFila}/vista-rapida/`);
           const sinSesion = await pagina.evaluate(async (ruta) => {
             const r = await fetch(ruta, { credentials: "omit" });
             return r.status;
@@ -2786,6 +2813,9 @@ try {
               m.datos > 0 && m.cabe && !m.desborda && m.dentro,
               `${m.ancho}×${m.alto} px · ${m.datos} datos`,
             );
+            // Como a 1440: la captura espera a la foto (antes salía con el hueco gris reservado).
+            if ((await abierta.locator("img.pq-vp__imagen").count()) > 0)
+              await esperarFoto(abierta);
             await pag.screenshot({
               path: path.join(salida, `vista-rapida-${lista}-${vista.nombre}.png`),
             });
@@ -3494,6 +3524,13 @@ try {
     hallazgos.push({ pantalla: "peticiones-fallidas", ancho: ancho.nombre, fallidas });
     await contexto.close();
   }
+} catch (error) {
+  // Un error (una espera que vence, un elemento que no está) ya no pierde la pasada: queda
+  // anotado como hallazgo, se escribe el fichero con lo comprobado hasta aquí y se sale con 1.
+  const corte = hallazgoDeCorte(error);
+  hallazgos.push(corte);
+  console.error(`✗ La pasada se cortó: ${corte.detalle}`);
+  process.exitCode = 1;
 } finally {
   await navegador.close();
 }

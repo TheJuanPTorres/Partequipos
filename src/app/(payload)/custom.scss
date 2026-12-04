@@ -4602,6 +4602,27 @@ html[data-theme="dark"] {
   }
 }
 
+/*
+ * En móvil la cabecera de una ficha no tiene sitio (a 390 se salía de la pantalla): solo el icono,
+ * con un área de 32 px para el dedo; el texto sigue para lectores de pantalla.
+ */
+@media (max-width: 768px) {
+  .pq-como-se-usa {
+    justify-content: center;
+    min-width: 32px;
+    min-height: 32px;
+  }
+
+  .pq-como-se-usa__texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
 .pq-ayuda {
   padding-block: 24px 48px;
   color: var(--pq-foreground);

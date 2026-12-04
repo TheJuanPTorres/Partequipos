@@ -26,11 +26,13 @@ export default async function ComoSeUsa({
   return (
     <Link
       className="pq-como-se-usa"
+      title="¿Cómo se usa?"
       href={rutaDeAyuda(payload.config.routes.admin, destino.capitulo, destino.ancla)}
       prefetch={false}
     >
       <IconHelpCircle aria-hidden="true" size={16} />
-      ¿Cómo se usa?
+      {/* En móvil solo el icono (el texto queda para lectores de pantalla): `custom.scss`. */}
+      <span className="pq-como-se-usa__texto">¿Cómo se usa?</span>
     </Link>
   );
 }

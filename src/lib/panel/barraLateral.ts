@@ -8,15 +8,21 @@
 /** Clave de la preferencia del usuario en `payload-preferences`, como `pq-menu-orden` y `pq-tema`. */
 export const CLAVE_MENU_PLEGADO = "pq-menu-plegado";
 
-/**
- * Hasta este ancho el menú es un CAJÓN deslizante con fondo (móvil y tableta); por encima, una
- * columna fija, desplegada o plegada. 1024 es el `mid-break` de Payload.
- */
-export const ANCHO_CAJON_MAX = 1024;
-export const CONSULTA_CAJON = `(max-width: ${ANCHO_CAJON_MAX}px)`;
+/** Grupo abierto del menú (acordeón: uno a la vez), por usuario. */
+export const CLAVE_MENU_GRUPO = "pq-menu-grupo";
 
-/** Ancho de la barra plegada, en px (iconos de 20 px con su relleno). */
-export const ANCHO_PLEGADO = 64;
+/**
+ * Por debajo de 1024 px el menú es un CAJÓN deslizante con fondo (móvil y tableta). De 1024 a
+ * 1279 px es una columna que EMPIEZA PLEGADA en cada carga (desplegarla ahí la pone encima del
+ * contenido y no se guarda). Desde 1280 px, plegada o desplegada según la preferencia.
+ */
+export const ANCHO_CAJON_MAX = 1023;
+export const CONSULTA_CAJON = `(max-width: ${ANCHO_CAJON_MAX}px)`;
+export const ANCHO_ESTRECHO_MAX = 1279;
+export const CONSULTA_ESTRECHA = `(min-width: ${ANCHO_CAJON_MAX + 1}px) and (max-width: ${ANCHO_ESTRECHO_MAX}px)`;
+
+/** Ancho de la tarjeta plegada, en px (iconos de 20 px con su relleno). */
+export const ANCHO_PLEGADO = 60;
 
 /** Lee la preferencia guardada sin fiarse de su forma. Sin preferencia: desplegado. */
 export function leerPlegado(valor: unknown): boolean {
@@ -73,4 +79,77 @@ export function posicionGlobo(
     Math.max(4, altoVentana - altoGlobo - 4),
   );
   return { top: Math.round(top), left: Math.round(icono.right + separacion) };
+}
+
+/** Lee el grupo abierto guardado. `undefined`: sin preferencia; `null`: todos cerrados. */
+export function leerGrupoAbierto(valor: unknown): string | null | undefined {
+  if (!valor || typeof valor !== "object" || !("abierto" in valor)) return undefined;
+  const a = (valor as { abierto?: unknown }).abierto;
+  if (a === null) return null;
+  return typeof a === "string" && a ? a : undefined;
+}
+
+/** Texto para comparar al buscar: sin tildes, en minúsculas y con los espacios normalizados. */
+export function normalizarBusqueda(texto: string): string {
+  return texto
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Filtra el menú con lo que se escribe en su buscador. Un grupo cuyo nombre coincide sale entero;
+ * si no, solo con sus entradas que coinciden; sin ninguna, no sale. Cada palabra tiene que estar
+ * (en cualquier orden): «marcas usad» encuentra «Marcas (usadas)».
+ */
+export function filtrarMenu<
+  E extends { label: string },
+  G extends { nombre: string; entradas: E[] },
+>(grupos: G[], consulta: string): G[] {
+  const palabras = normalizarBusqueda(consulta).split(" ").filter(Boolean);
+  if (!palabras.length) return grupos;
+  const casa = (texto: string) => {
+    const t = normalizarBusqueda(texto);
+    return palabras.every((p) => t.includes(p));
+  };
+  return grupos.flatMap((g) => {
+    if (casa(g.nombre)) return [g];
+    const entradas = g.entradas.filter((e) => casa(e.label) || casa(`${g.nombre} ${e.label}`));
+    return entradas.length ? [{ ...g, entradas }] : [];
+  });
+}
+
+/**
+ * A qué elemento pasa el foco con las flechas, Inicio y Fin dentro del menú (`null`: la tecla no
+ * es de navegación). Sin dar la vuelta: en el último, ↓ se queda.
+ */
+export function siguienteFoco(actual: number, total: number, tecla: string): number | null {
+  if (total <= 0) return null;
+  if (tecla === "Home") return 0;
+  if (tecla === "End") return total - 1;
+  if (tecla === "ArrowDown") return actual < 0 ? 0 : Math.min(actual + 1, total - 1);
+  if (tecla === "ArrowUp") return actual < 0 ? total - 1 : Math.max(actual - 1, 0);
+  return null;
+}
+
+type Tecla = {
+  key: string;
+  ctrlKey?: boolean;
+  metaKey?: boolean;
+  altKey?: boolean;
+  shiftKey?: boolean;
+};
+
+/** Ctrl+B (⌘B en Mac) o «[» solo: plegar y desplegar el menú. */
+export function esAtajoPlegar(e: Tecla): boolean {
+  if (e.altKey || e.shiftKey) return false;
+  const mod = !!(e.ctrlKey || e.metaKey);
+  return (mod && e.key.toLowerCase() === "b") || (!mod && e.key === "[");
+}
+
+/** Ctrl+K (⌘K en Mac): ir al buscador del menú. */
+export function esAtajoBuscar(e: Tecla): boolean {
+  return !!(e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k";
 }

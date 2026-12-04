@@ -149,3 +149,12 @@ export function iconoDeEntrada(clave: string): Icon {
   const slug = clave.replace(/^(coleccion|global)-/, "");
   return ICONOS_DE_ENTRADA[clave] ?? ICONOS_DE_ENTRADA[slug] ?? IconFiles;
 }
+
+/**
+ * Icono de un grupo del MENÚ LATERAL (tanda 30, T3 v2): los de `ICONOS_DE_GRUPO` y el de «Ajustes
+ * del sitio», que solo existe en el menú (`repartirConfiguracion` de `menu.ts`).
+ */
+export function iconoDeGrupo(nombre: string): Icon {
+  if (nombre === "Ajustes del sitio") return IconAdjustments;
+  return (ICONOS_DE_GRUPO as Record<string, Icon>)[nombre] ?? IconFiles;
+}

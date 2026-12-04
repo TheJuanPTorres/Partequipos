@@ -1,6 +1,6 @@
 "use client";
 
-import { IconChevronsLeft, IconChevronsRight, IconX } from "@tabler/icons-react";
+import { IconChevronLeft, IconX } from "@tabler/icons-react";
 import { Link, useNav, usePreferences } from "@payloadcms/ui";
 import { usePathname } from "next/navigation";
 import {
@@ -17,48 +17,75 @@ import { createPortal } from "react-dom";
 
 import { PartequiposLogo } from "@/components/ui/partequipos-logo";
 import { PartequiposWordmark } from "@/components/ui/partequipos-wordmark";
-import { CLAVE_MENU_PLEGADO, CONSULTA_CAJON, posicionGlobo } from "@/lib/panel/barraLateral";
+import {
+  CLAVE_MENU_GRUPO,
+  CLAVE_MENU_PLEGADO,
+  CONSULTA_CAJON,
+  CONSULTA_ESTRECHA,
+  esAtajoBuscar,
+  esAtajoPlegar,
+  posicionGlobo,
+} from "@/lib/panel/barraLateral";
 
 import { TAMANO_ICONO } from "./iconos";
 
 /*
- * BARRA LATERAL DEL PANEL (tanda 30, T3). Envuelve el contenido del menú dentro de `NavWrapper`
- * de Payload y añade:
- *  - en escritorio (> 1024 px), dos estados: DESPLEGADO (logo, iconos y nombres) y PLEGADO (barra
- *    de iconos con un globo con el nombre), con el botón de flecha. Se guarda por usuario
- *    (`pq-menu-plegado`). El ancho lo cambia el CSS con `:root:has(.pq-barra--plegada)`, que ya
- *    sale bien del servidor: sin salto al cargar;
- *  - en móvil y tableta (≤ 1024 px), un CAJÓN deslizante con fondo, que se cierra con Esc, tocando
- *    el fondo, con su botón o al navegar. Siempre desplegado;
- *  - en escritorio, el menú siempre está a la vista: Payload lo cierra al cargar por debajo de
- *    1440 px y lo deja `inert` (pasó en la tanda 29), así que aquí se vuelve a abrir.
+ * BARRA LATERAL DEL PANEL (tanda 30, T3; v2 con el modelo de Figma que eligió JP). Envuelve el
+ * menú dentro de `NavWrapper` de Payload como una TARJETA FLOTANTE (separada de los bordes, con
+ * esquinas redondeadas y sombra) y reparte el comportamiento por ancho:
+ *  - desde 1280 px: desplegada (logo, grupos y nombres) o plegada (solo iconos, con globo), según
+ *    la preferencia del usuario (`pq-menu-plegado`). El ancho lo pone el CSS con
+ *    `:root:has(.pq-barra--plegada)`, que ya sale bien del servidor: sin salto al cargar;
+ *  - de 1024 a 1279 px: empieza plegada en cada carga; desplegarla la pone ENCIMA del contenido
+ *    (`--flotante`) y no se guarda; Esc o un clic fuera la vuelven a plegar;
+ *  - por debajo de 1024 px: CAJÓN deslizante con fondo y el foco atrapado dentro; se cierra con
+ *    Esc, tocando el fondo, deslizándolo a la izquierda, con su botón o al navegar.
+ * Atajos (fuera de los campos de texto, para no pisar los del editor): Ctrl+B o «[» pliega y
+ * despliega; Ctrl+K va al buscador del menú. El grupo abierto (acordeón) se guarda por usuario
+ * (`pq-menu-grupo`). Payload cierra su menú por debajo de 1440 px y lo deja `inert`: en columna
+ * se vuelve a abrir.
  */
 
 type ContextoBarra = {
-  /** Plegado de verdad (en el cajón nunca). */
+  /** Plegada de verdad (en el cajón nunca). */
   plegada: boolean;
   cajon: boolean;
   alternar: () => void;
-  desplegar: () => void;
-  /** Globo con el nombre, solo con la barra plegada. */
+  /** Despliega y, si se pide, abre ese grupo (clic en el icono de un grupo con la barra plegada). */
+  desplegar: (grupo?: string) => void;
+  /** Grupo abierto del acordeón: `undefined` si el usuario no ha elegido nunca. */
+  grupoAbierto: string | null | undefined;
+  abrirGrupo: (grupo: string | null, guardar?: boolean) => void;
+  /** Despliega si hace falta y lleva el foco al buscador del menú. */
+  irAlBuscador: () => void;
+  /** Globo con el nombre (barra plegada) o con la ayuda de un botón. */
   mostrarGlobo: (texto: string, elemento: HTMLElement) => void;
   ocultarGlobo: () => void;
 };
 
+const nada = () => {};
 const Contexto = createContext<ContextoBarra>({
   plegada: false,
   cajon: false,
-  alternar: () => {},
-  desplegar: () => {},
-  mostrarGlobo: () => {},
-  ocultarGlobo: () => {},
+  alternar: nada,
+  desplegar: nada,
+  grupoAbierto: undefined,
+  abrirGrupo: nada,
+  irAlBuscador: nada,
+  mostrarGlobo: nada,
+  ocultarGlobo: nada,
 });
 
 export const useBarraLateral = () => useContext(Contexto);
 
-/** Props para que una entrada de la barra plegada enseñe su globo con el ratón y con el foco. */
-export function propsDeGlobo(barra: ContextoBarra, texto: string) {
-  if (!barra.plegada) return {};
+export const ID_BUSCADOR_MENU = "pq-barra-buscar";
+
+/**
+ * Props para enseñar un globo con el ratón y con el foco. Por defecto solo con la barra plegada
+ * (desplegada, el nombre ya se lee); `siempre` para las ayudas de los botones.
+ */
+export function propsDeGlobo(barra: ContextoBarra, texto: string, siempre = false) {
+  if (!barra.plegada && !siempre) return {};
   return {
     onMouseEnter: (e: { currentTarget: HTMLElement }) => barra.mostrarGlobo(texto, e.currentTarget),
     onMouseLeave: () => barra.ocultarGlobo(),
@@ -67,65 +94,89 @@ export function propsDeGlobo(barra: ContextoBarra, texto: string) {
   };
 }
 
-function suscribirCajon(aviso: () => void) {
-  const mq = window.matchMedia(CONSULTA_CAJON);
-  mq.addEventListener("change", aviso);
-  return () => mq.removeEventListener("change", aviso);
+function consulta(q: string) {
+  return {
+    suscribir: (aviso: () => void) => {
+      const mq = window.matchMedia(q);
+      mq.addEventListener("change", aviso);
+      return () => mq.removeEventListener("change", aviso);
+    },
+    leer: () => window.matchMedia(q).matches,
+  };
+}
+const cajonMq = consulta(CONSULTA_CAJON);
+const estrechaMq = consulta(CONSULTA_ESTRECHA);
+const falso = () => false;
+
+/** En un campo de texto o en el editor, los atajos son del campo (Ctrl+B es negrita, Ctrl+K enlace). */
+function esEditable(objetivo: EventTarget | null): boolean {
+  const el = objetivo as HTMLElement | null;
+  if (!el || typeof el.closest !== "function") return false;
+  return !!el.closest("input, textarea, select, [contenteditable=''], [contenteditable='true']");
 }
 
 const TOGGLERS_DE_PAYLOAD =
   ".app-header__mobile-nav-toggler, .template-default__nav-toggler, .nav-toggler";
+const FOCO =
+  "a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex='-1'])";
 
 export function BarraLateral({
   children,
+  grupoInicial,
+  pie,
   plegadaInicial,
   rutaPortada,
 }: {
   children: ReactNode;
+  grupoInicial: string | null | undefined;
+  pie: ReactNode;
   plegadaInicial: boolean;
   rutaPortada: string;
 }) {
   const { navOpen, setNavOpen } = useNav();
   const { setPreference } = usePreferences();
   const pathname = usePathname();
-  const cajon = useSyncExternalStore(
-    suscribirCajon,
-    () => window.matchMedia(CONSULTA_CAJON).matches,
-    () => false,
-  );
+  const cajon = useSyncExternalStore(cajonMq.suscribir, cajonMq.leer, falso);
+  const estrecha = useSyncExternalStore(estrechaMq.suscribir, estrechaMq.leer, falso);
   const [plegadaElegida, setPlegadaElegida] = useState(plegadaInicial);
-  const plegada = plegadaElegida && !cajon;
+  // De 1024 a 1279: desplegada solo mientras se usa (encima del contenido), sin guardar.
+  const [abiertaAqui, setAbiertaAqui] = useState(false);
+  const plegada = !cajon && (estrecha ? !abiertaAqui : plegadaElegida);
+  const flotante = estrecha && !cajon && !plegada;
+  const [grupoAbierto, setGrupoAbierto] = useState(grupoInicial);
   const [globo, setGlobo] = useState<{ texto: string; top: number; left: number } | null>(null);
   const globoRef = useRef<HTMLDivElement>(null);
   const botonRef = useRef<HTMLButtonElement>(null);
+  const raizRef = useRef<HTMLDivElement>(null);
   const [montado, setMontado] = useState(false);
   // El globo se oculta con un respiro, para poder pasar el ratón por encima (WCAG 1.4.13).
   const esperaGlobo = useRef<number | undefined>(undefined);
   const cancelarOcultar = () => window.clearTimeout(esperaGlobo.current);
 
-  // Portal del fondo y del globo: solo en el navegador.
   useEffect(() => {
     const id = requestAnimationFrame(() => setMontado(true));
     return () => cancelAnimationFrame(id);
   }, []);
 
-  // En escritorio el menú está siempre a la vista (abierto para Payload, sin `inert`).
+  // En columna el menú está siempre a la vista (abierto para Payload, sin `inert`).
   useEffect(() => {
     if (!cajon && !navOpen) setNavOpen(true);
   }, [cajon, navOpen, setNavOpen]);
 
-  // En el cajón: al navegar, se cierra.
+  // Al navegar: el cajón se cierra, y la barra desplegada «encima» (1024–1279) se pliega.
   const rutaAnterior = useRef(pathname);
   useEffect(() => {
-    if (rutaAnterior.current !== pathname) {
-      rutaAnterior.current = pathname;
-      if (cajon) setNavOpen(false);
-    }
+    if (rutaAnterior.current === pathname) return;
+    rutaAnterior.current = pathname;
+    if (cajon) setNavOpen(false);
+    setAbiertaAqui(false);
   }, [pathname, cajon, setNavOpen]);
+
+  const cajonAbierto = cajon && navOpen;
 
   const cerrarCajon = useCallback(() => {
     setNavOpen(false);
-    // El foco vuelve al botón que abre el menú (sin trampas de foco).
+    // El foco vuelve al botón que abre el menú.
     requestAnimationFrame(() => {
       const t = [...document.querySelectorAll<HTMLElement>(TOGGLERS_DE_PAYLOAD)].find(
         (b) => b.offsetParent !== null,
@@ -134,126 +185,244 @@ export function BarraLateral({
     });
   }, [setNavOpen]);
 
-  // Esc cierra el cajón, y también el globo.
-  useEffect(() => {
-    const tecla = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      if (globo) setGlobo(null);
-      if (cajon && navOpen) {
-        e.preventDefault();
-        cerrarCajon();
-      }
-    };
-    document.addEventListener("keydown", tecla);
-    return () => document.removeEventListener("keydown", tecla);
-  }, [cajon, navOpen, globo, cerrarCajon]);
-
-  // Al abrir el cajón, el foco entra en él (al botón de cerrar).
-  const cajonAbierto = cajon && navOpen;
-  useEffect(() => {
-    if (cajonAbierto) requestAnimationFrame(() => botonRef.current?.focus());
-  }, [cajonAbierto]);
-
-  const guardar = useCallback(
+  const guardarPlegada = useCallback(
     (valor: boolean) => {
-      setPlegadaElegida(valor);
       setGlobo(null);
+      if (estrecha) {
+        setAbiertaAqui(!valor);
+        return;
+      }
+      setPlegadaElegida(valor);
       void setPreference(CLAVE_MENU_PLEGADO, { plegado: valor });
+    },
+    [estrecha, setPreference],
+  );
+
+  const abrirGrupo = useCallback(
+    (grupo: string | null, guardar = true) => {
+      setGrupoAbierto(grupo);
+      if (guardar) void setPreference(CLAVE_MENU_GRUPO, { abierto: grupo });
     },
     [setPreference],
   );
 
+  const irAlBuscador = useCallback(() => {
+    if (cajon && !navOpen) setNavOpen(true);
+    if (plegada) guardarPlegada(false);
+    // Tras el render desplegado.
+    window.setTimeout(() => document.getElementById(ID_BUSCADOR_MENU)?.focus(), 30);
+  }, [cajon, navOpen, plegada, setNavOpen, guardarPlegada]);
+
+  // Teclado global: Esc, atajos y la trampa de foco del cajón.
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (globo) setGlobo(null);
+        if (cajonAbierto) {
+          e.preventDefault();
+          cerrarCajon();
+        } else if (flotante) {
+          setAbiertaAqui(false);
+        }
+        return;
+      }
+      if (e.key === "Tab" && cajonAbierto) {
+        const nav = raizRef.current?.closest(".nav");
+        const focos = [...(nav?.querySelectorAll<HTMLElement>(FOCO) ?? [])].filter(
+          (el) => el.offsetParent !== null,
+        );
+        if (!focos.length) return;
+        const primero = focos[0]!;
+        const ultimo = focos[focos.length - 1]!;
+        const dentro = nav?.contains(document.activeElement);
+        if (e.shiftKey && (document.activeElement === primero || !dentro)) {
+          e.preventDefault();
+          ultimo.focus();
+        } else if (!e.shiftKey && (document.activeElement === ultimo || !dentro)) {
+          e.preventDefault();
+          primero.focus();
+        }
+        return;
+      }
+      if (esEditable(e.target)) return;
+      if (esAtajoPlegar(e)) {
+        e.preventDefault();
+        if (cajon) {
+          if (navOpen) cerrarCajon();
+          else setNavOpen(true);
+        } else {
+          guardarPlegada(!plegada);
+        }
+      } else if (esAtajoBuscar(e)) {
+        e.preventDefault();
+        irAlBuscador();
+      }
+    };
+    document.addEventListener("keydown", tecla);
+    return () => document.removeEventListener("keydown", tecla);
+  }, [
+    globo,
+    cajon,
+    cajonAbierto,
+    flotante,
+    navOpen,
+    plegada,
+    cerrarCajon,
+    guardarPlegada,
+    irAlBuscador,
+    setNavOpen,
+  ]);
+
+  // Desplegada «encima» (1024–1279): un clic fuera la pliega.
+  useEffect(() => {
+    if (!flotante) return;
+    const fuera = (e: PointerEvent) => {
+      const nav = raizRef.current?.closest(".nav");
+      const t = e.target as Node;
+      if (nav && !nav.contains(t) && !globoRef.current?.contains(t)) setAbiertaAqui(false);
+    };
+    document.addEventListener("pointerdown", fuera);
+    return () => document.removeEventListener("pointerdown", fuera);
+  }, [flotante]);
+
+  // Al abrir el cajón, el foco entra en él (al botón de cerrar).
+  useEffect(() => {
+    if (cajonAbierto) requestAnimationFrame(() => botonRef.current?.focus());
+  }, [cajonAbierto]);
+
+  // Deslizar el cajón a la izquierda lo cierra.
+  const toque = useRef<{ x: number; y: number } | null>(null);
+  const alTocar = cajon
+    ? {
+        onTouchStart: (e: React.TouchEvent) => {
+          const t = e.touches[0];
+          toque.current = t ? { x: t.clientX, y: t.clientY } : null;
+        },
+        onTouchEnd: (e: React.TouchEvent) => {
+          const t = e.changedTouches[0];
+          const ini = toque.current;
+          toque.current = null;
+          if (!t || !ini) return;
+          const dx = t.clientX - ini.x;
+          if (dx < -60 && Math.abs(dx) > Math.abs(t.clientY - ini.y) * 1.5) cerrarCajon();
+        },
+      }
+    : {};
+
+  const mostrar = (texto: string, el: HTMLElement) => {
+    cancelarOcultar();
+    const r = el.getBoundingClientRect();
+    const alto = globoRef.current?.offsetHeight || 28;
+    setGlobo({ texto, ...posicionGlobo(r, alto, window.innerHeight) });
+  };
+  const ocultar = () => {
+    cancelarOcultar();
+    esperaGlobo.current = window.setTimeout(() => setGlobo(null), 150);
+  };
+
   const valor: ContextoBarra = {
     plegada,
     cajon,
-    alternar: () => guardar(!plegadaElegida),
-    desplegar: () => guardar(false),
-    mostrarGlobo: (texto, el) => {
-      cancelarOcultar();
-      const r = el.getBoundingClientRect();
-      const alto = globoRef.current?.offsetHeight || 28;
-      setGlobo({ texto, ...posicionGlobo(r, alto, window.innerHeight) });
+    alternar: () => guardarPlegada(!plegada),
+    desplegar: (grupo) => {
+      if (grupo !== undefined) abrirGrupo(grupo);
+      guardarPlegada(false);
     },
-    ocultarGlobo: () => {
-      cancelarOcultar();
-      esperaGlobo.current = window.setTimeout(() => setGlobo(null), 150);
-    },
+    grupoAbierto,
+    abrirGrupo,
+    irAlBuscador,
+    mostrarGlobo: mostrar,
+    ocultarGlobo: ocultar,
   };
 
-  const etiquetaBoton = cajon ? "Cerrar menú" : plegada ? "Desplegar menú" : "Plegar menú";
+  const accion = cajon ? "Cerrar menú" : plegada ? "Desplegar menú" : "Plegar menú";
+  const ayudaBoton = cajon ? `${accion} · Esc` : `${accion} · Ctrl+B`;
 
   return (
     <Contexto.Provider value={valor}>
       <div
-        className={["pq-barra", plegada && "pq-barra--plegada", cajon && "pq-barra--cajon"]
+        className={[
+          "pq-barra",
+          plegada && "pq-barra--plegada",
+          cajon && "pq-barra--cajon",
+          flotante && "pq-barra--flotante",
+        ]
           .filter(Boolean)
           .join(" ")}
+        ref={raizRef}
+        {...alTocar}
       >
-        <div className="pq-barra__cabecera">
-          <Link
-            aria-label="Partequipos: portada del panel"
-            className="pq-barra__logo"
-            href={rutaPortada}
-            prefetch={false}
-            onBlur={plegada ? valor.ocultarGlobo : undefined}
-            onFocus={
-              plegada
-                ? (e: { currentTarget: HTMLElement }) =>
-                    valor.mostrarGlobo("Portada del panel", e.currentTarget)
-                : undefined
-            }
-            onMouseEnter={
-              plegada
-                ? (e: { currentTarget: HTMLElement }) =>
-                    valor.mostrarGlobo("Portada del panel", e.currentTarget)
-                : undefined
-            }
-            onMouseLeave={plegada ? valor.ocultarGlobo : undefined}
-          >
-            {plegada ? (
-              <PartequiposLogo className="pq-barra__isotipo" holeColor="var(--theme-bg)" />
-            ) : (
-              <PartequiposWordmark
-                className="pq-barra__wordmark"
-                holeColor="var(--theme-bg)"
-                textColor="var(--theme-elevation-1000)"
-              />
-            )}
-          </Link>
+        <div className="pq-barra__tarjeta">
+          <div className="pq-barra__cabecera">
+            <Link
+              aria-label="Partequipos: portada del panel"
+              className="pq-barra__logo"
+              data-nav-foco=""
+              href={rutaPortada}
+              prefetch={false}
+              onBlur={plegada ? ocultar : undefined}
+              onFocus={
+                plegada
+                  ? (e: { currentTarget: HTMLElement }) =>
+                      mostrar("Portada del panel", e.currentTarget)
+                  : undefined
+              }
+              onMouseEnter={
+                plegada
+                  ? (e: { currentTarget: HTMLElement }) =>
+                      mostrar("Portada del panel", e.currentTarget)
+                  : undefined
+              }
+              onMouseLeave={plegada ? ocultar : undefined}
+            >
+              {plegada ? (
+                <PartequiposLogo className="pq-barra__isotipo" holeColor="var(--pq-barra-fondo)" />
+              ) : (
+                <PartequiposWordmark
+                  className="pq-barra__wordmark"
+                  holeColor="var(--pq-barra-fondo)"
+                  textColor="var(--theme-elevation-1000)"
+                />
+              )}
+            </Link>
+          </div>
           <button
             aria-controls="pq-barra-menu"
             aria-expanded={cajon ? navOpen : !plegada}
-            aria-label={etiquetaBoton}
+            aria-keyshortcuts={cajon ? "Escape" : "Control+B ["}
+            aria-label={accion}
             className="pq-barra__alternar"
             onClick={cajon ? cerrarCajon : valor.alternar}
             ref={botonRef}
             type="button"
-            onBlur={plegada ? valor.ocultarGlobo : undefined}
+            onBlur={true ? ocultar : undefined}
             onFocus={
-              plegada
-                ? (e: { currentTarget: HTMLElement }) =>
-                    valor.mostrarGlobo(etiquetaBoton, e.currentTarget)
+              true
+                ? (e: { currentTarget: HTMLElement }) => mostrar(ayudaBoton, e.currentTarget)
                 : undefined
             }
             onMouseEnter={
-              plegada
-                ? (e: { currentTarget: HTMLElement }) =>
-                    valor.mostrarGlobo(etiquetaBoton, e.currentTarget)
+              true
+                ? (e: { currentTarget: HTMLElement }) => mostrar(ayudaBoton, e.currentTarget)
                 : undefined
             }
-            onMouseLeave={plegada ? valor.ocultarGlobo : undefined}
+            onMouseLeave={true ? ocultar : undefined}
           >
             {cajon ? (
               <IconX aria-hidden="true" size={TAMANO_ICONO + 2} />
-            ) : plegada ? (
-              <IconChevronsRight aria-hidden="true" size={TAMANO_ICONO + 2} />
             ) : (
-              <IconChevronsLeft aria-hidden="true" size={TAMANO_ICONO + 2} />
+              <IconChevronLeft
+                aria-hidden="true"
+                className="pq-barra__flecha"
+                size={14}
+                stroke={2.25}
+              />
             )}
           </button>
-        </div>
-        <div className="pq-barra__cuerpo" id="pq-barra-menu">
-          {children}
+          <div className="pq-barra__cuerpo" id="pq-barra-menu">
+            {children}
+          </div>
+          <div className="pq-barra__pie">{pie}</div>
         </div>
       </div>
       {/*

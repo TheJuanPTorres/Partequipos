@@ -1,7 +1,18 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { etiquetaRol, iniciales, leerPlegado, nombreVisible, posicionGlobo } from "./barraLateral";
+import {
+  esAtajoBuscar,
+  esAtajoPlegar,
+  etiquetaRol,
+  filtrarMenu,
+  iniciales,
+  leerGrupoAbierto,
+  leerPlegado,
+  nombreVisible,
+  posicionGlobo,
+  siguienteFoco,
+} from "./barraLateral";
 
 describe("leerPlegado", () => {
   it("lee la forma guardada y la de un booleano suelto", () => {
@@ -55,5 +66,60 @@ describe("posicionGlobo", () => {
   it("no se sale por arriba ni por abajo", () => {
     assert.equal(posicionGlobo({ top: 0, bottom: 10, right: 52 }, 30, 900).top, 4);
     assert.equal(posicionGlobo({ top: 880, bottom: 900, right: 52 }, 30, 900).top, 866);
+  });
+});
+
+describe("tanda 30 T3 v2", () => {
+  it("grupo abierto guardado", () => {
+    assert.equal(leerGrupoAbierto({ abierto: "Maquinaria" }), "Maquinaria");
+    assert.equal(leerGrupoAbierto({ abierto: null }), null);
+    assert.equal(leerGrupoAbierto({}), undefined);
+    assert.equal(leerGrupoAbierto("x"), undefined);
+  });
+  it("buscar sin tildes ni mayúsculas, todas las palabras", () => {
+    const grupos = [
+      {
+        nombre: "Maquinaria",
+        entradas: [{ label: "Máquinas nuevas" }, { label: "Marcas (usadas)" }],
+      },
+      { nombre: "Lubricantes", entradas: [{ label: "Marcas" }, { label: "Líneas y productos" }] },
+    ];
+    assert.equal(filtrarMenu(grupos, ""), grupos);
+    assert.deepEqual(
+      filtrarMenu(grupos, "MAQUINAS").map((g) => g.entradas.map((e) => e.label)),
+      [["Máquinas nuevas"]],
+    );
+    assert.deepEqual(
+      filtrarMenu(grupos, "marcas usad").map((g) => g.entradas.map((e) => e.label)),
+      [["Marcas (usadas)"]],
+    );
+    // El nombre del grupo coincide: sale entero.
+    assert.equal(filtrarMenu(grupos, "lubri")[0]!.entradas.length, 2);
+    // Grupo + entrada: «lubricantes marcas».
+    assert.deepEqual(
+      filtrarMenu(grupos, "lubricantes marcas").map((g) => g.nombre),
+      ["Lubricantes"],
+    );
+    assert.deepEqual(filtrarMenu(grupos, "zzz"), []);
+  });
+  it("flechas, Inicio y Fin", () => {
+    assert.equal(siguienteFoco(0, 5, "ArrowDown"), 1);
+    assert.equal(siguienteFoco(4, 5, "ArrowDown"), 4);
+    assert.equal(siguienteFoco(0, 5, "ArrowUp"), 0);
+    assert.equal(siguienteFoco(-1, 5, "ArrowDown"), 0);
+    assert.equal(siguienteFoco(2, 5, "Home"), 0);
+    assert.equal(siguienteFoco(2, 5, "End"), 4);
+    assert.equal(siguienteFoco(2, 5, "a"), null);
+    assert.equal(siguienteFoco(0, 0, "ArrowDown"), null);
+  });
+  it("atajos", () => {
+    assert.ok(esAtajoPlegar({ key: "b", ctrlKey: true }));
+    assert.ok(esAtajoPlegar({ key: "B", metaKey: true }));
+    assert.ok(esAtajoPlegar({ key: "[" }));
+    assert.ok(!esAtajoPlegar({ key: "[", ctrlKey: true }));
+    assert.ok(!esAtajoPlegar({ key: "b" }));
+    assert.ok(!esAtajoPlegar({ key: "b", ctrlKey: true, shiftKey: true }));
+    assert.ok(esAtajoBuscar({ key: "k", ctrlKey: true }));
+    assert.ok(!esAtajoBuscar({ key: "k" }));
   });
 });

@@ -246,6 +246,10 @@ try {
       isMobile: ancho.movil,
       hasTouch: ancho.movil,
       locale: "es-CO",
+      // Modo `barra`: vídeo de la pasada, para ver las animaciones (tanda 30, T3 v2).
+      ...(MODO === "barra"
+        ? { recordVideo: { dir: path.join(salida, `video-${ancho.nombre}`), size: ancho.viewport } }
+        : {}),
     });
     // El token solo a ese origen, nunca a terceros (`derivacion.mjs`).
     await instalarDerivacion(contexto, origin, bypass);
@@ -3095,19 +3099,21 @@ try {
     }
 
     /*
-     * Modo `barra` (tanda 30, T3): el menú lateral rediseñado. A 1440: desplegado, plegado (con el
-     * botón de flecha), el globo con el nombre al pasar el ratón y con el foco, y otra vez
-     * desplegado (deja la preferencia como estaba). En móvil: el cajón (abre con el botón del menú,
-     * cierra con Esc y el foco vuelve a ese botón; abre y cierra tocando el fondo). Mide ancho,
-     * `aria-expanded`, contraste del activo y del rol, desbordes y que el editor se ve. Solo escribe
-     * la preferencia del menú plegado de la cuenta, y la devuelve a «desplegado».
+     * Modo `barra` (tanda 30, T3 v2): el menú lateral con el modelo de Figma. Graba un VÍDEO de
+     * la pasada (carpeta `video/`). A 1440: desplegada; acordeón (un grupo abierto); desplazamiento
+     * al pasar el ratón; buscador (Ctrl+K, resultados, Esc); flechas; la píldora sobre la activa
+     * tras navegar; menú del usuario (foco dentro, Esc); plegar con Ctrl+B; globo; clic en el icono
+     * de un grupo (despliega con ese grupo); sigue plegada al recargar; 1024 (empieza plegada y,
+     * desplegada, va encima), 1920, 2560 y 720×450. En 768 y en móvil: el cajón (foco atrapado, Esc,
+     * toque en el fondo y deslizar). Solo escribe las preferencias del menú (plegado y grupo
+     * abierto) y lo deja desplegado.
      */
     if (MODO === "barra") {
-      const conContraste = ({ colActiva, colRol, colTitulo, ...resto }) => ({
+      const conContraste = ({ colores, ...resto }) => ({
         ...resto,
-        contrasteActiva: colActiva ? contraste(colActiva.texto, colActiva.fondo) : null,
-        contrasteRol: colRol ? contraste(colRol.texto, colRol.fondo) : null,
-        contrasteTitulo: colTitulo ? contraste(colTitulo.texto, colTitulo.fondo) : null,
+        contraste: Object.fromEntries(
+          Object.entries(colores).map(([k, c]) => [k, c ? contraste(c.texto, c.fondo) : null]),
+        ),
       });
       const medir = async () =>
         conContraste(
@@ -3130,113 +3136,220 @@ try {
               }
               return { texto: canales(getComputedStyle(el).color), fondo };
             };
+            const rect = (el) => {
+              if (!el) return null;
+              const r = el.getBoundingClientRect();
+              return [
+                Math.round(r.left),
+                Math.round(r.top),
+                Math.round(r.width),
+                Math.round(r.height),
+              ];
+            };
             const nav = document.querySelector(".nav");
-            const r = nav?.getBoundingClientRect();
+            const tarjeta = document.querySelector(".pq-barra__tarjeta");
             const boton = document.querySelector(".pq-barra__alternar");
-            const activa = document.querySelector(".nav__link--activa");
+            const activa = [...document.querySelectorAll('[data-activa="true"]')].find(
+              (e) => e.offsetParent !== null,
+            );
+            const pildora = document.querySelector(".pq-barra__pildora");
             const globo = document.querySelector(".pq-barra-globo");
             const main = document.querySelector(".template-default__wrap");
+            const buscar = document.getElementById("pq-barra-buscar");
+            const menuUsuario = document.querySelector(".pq-usuario__menu");
+            const foco = document.activeElement;
+            const r = nav?.getBoundingClientRect();
             return {
               ventana: `${window.innerWidth}×${window.innerHeight}`,
               plegada: !!document.querySelector(".pq-barra--plegada"),
+              flotante: !!document.querySelector(".pq-barra--flotante"),
               anchoMenu: r ? Math.round(r.width) : null,
+              tarjeta: rect(tarjeta),
               menuVisible: r ? r.right > 0 && getComputedStyle(nav).visibility !== "hidden" : false,
               inert: nav?.hasAttribute("inert") ?? null,
               botonEtiqueta: boton?.getAttribute("aria-label"),
               botonExpanded: boton?.getAttribute("aria-expanded"),
-              entradas: document.querySelectorAll(".nav__link").length,
-              iconos: document.querySelectorAll(".nav__link .nav__link-icono svg").length,
+              gruposAbiertos: [
+                ...document.querySelectorAll('.nav-group__toggle[aria-expanded="true"]'),
+              ].map((b) => b.dataset.grupo),
+              secciones: [...document.querySelectorAll(".pq-barra__titulo-seccion")].map(
+                (t) => t.textContent,
+              ),
+              itemsVisibles: [...document.querySelectorAll("[data-nav-foco]")].filter(
+                (e) => e.offsetParent !== null,
+              ).length,
               activa: activa?.textContent?.trim().slice(0, 40) ?? null,
-              colActiva: par(activa?.querySelector(".nav__link-label") ?? activa),
-              colRol: par(document.querySelector(".pq-usuario__rol")),
-              colTitulo: par(document.querySelector(".nav-group__toggle")),
-              tarjeta:
-                document.querySelector(".pq-usuario")?.textContent?.trim().slice(0, 60) ?? null,
+              pildoraSobreActiva:
+                activa && pildora
+                  ? JSON.stringify(rect(activa)) === JSON.stringify(rect(pildora)) &&
+                    getComputedStyle(pildora).opacity === "1"
+                  : null,
+              buscador: buscar ? buscar.value : null,
               globo: globo && !globo.hidden ? globo.textContent : null,
+              menuUsuario: menuUsuario
+                ? [...menuUsuario.querySelectorAll("[role=menuitem]")].map((o) => o.textContent)
+                : null,
+              usuarioExpanded: document
+                .querySelector(".pq-usuario__boton")
+                ?.getAttribute("aria-expanded"),
+              tarjetaUsuario:
+                document.querySelector(".pq-usuario__boton")?.textContent?.trim().slice(0, 60) ??
+                null,
               fondoCajon: !!document.querySelector(".pq-barra-fondo--visible"),
-              foco: document.activeElement?.className?.toString().slice(0, 60) ?? null,
+              foco: foco
+                ? `${foco.tagName.toLowerCase()}${foco.id ? "#" + foco.id : ""} ${(
+                    foco.getAttribute("aria-label") ||
+                    foco.textContent ||
+                    ""
+                  )
+                    .trim()
+                    .slice(0, 30)}`
+                : null,
+              focoEnMenu: !!(foco && nav?.contains(foco)),
               desbordeX: document.documentElement.scrollWidth - window.innerWidth,
               editorVisible: main ? Math.round(main.getBoundingClientRect().width) : null,
+              colores: {
+                titulo: par(document.querySelector(".nav-group__label")),
+                entrada: par(document.querySelector(".nav__link .nav__link-label")),
+                tituloSeccion: par(document.querySelector(".pq-barra__titulo-seccion")),
+                rol: par(document.querySelector(".pq-usuario__rol")),
+                buscador: par(document.getElementById("pq-barra-buscar")),
+                activa: par(activa?.querySelector(".nav__link-label")),
+              },
             };
           }),
         );
+      const anotar = async (pantalla) =>
+        hallazgos.push({ pantalla, ancho: ancho.nombre, ...(await medir()) });
       const foto = (nombre) =>
         pagina.screenshot({ path: path.join(salida, `${nombre}-${ancho.nombre}.png`) });
+      const desplazamiento = (selector) =>
+        pagina.evaluate((sel) => getComputedStyle(document.querySelector(sel)).transform, selector);
+      const quitarFoco = () => pagina.evaluate(() => document.activeElement?.blur());
       await pagina.goto(`${base}/admin/collections/equipos-nuevos`, { waitUntil: "networkidle" });
       await pagina.waitForTimeout(1500);
 
       if (!ancho.movil) {
-        // Si la cuenta tenía el menú plegado, se despliega primero.
+        // Desplegada (si la cuenta la tenía plegada, se despliega primero).
         if (await pagina.locator(".pq-barra--plegada").count()) {
           await pagina.locator(".pq-barra__alternar").click();
           await pagina.waitForTimeout(500);
         }
-        await foto("barra-desplegada");
-        hallazgos.push({ pantalla: "barra-desplegada", ancho: ancho.nombre, ...(await medir()) });
-        await pagina.locator(".pq-barra__alternar").click();
-        await pagina.waitForTimeout(600);
-        await foto("barra-plegada");
-        hallazgos.push({ pantalla: "barra-plegada", ancho: ancho.nombre, ...(await medir()) });
-        // Globo con el ratón y con el teclado.
-        await pagina.locator(".nav__link").nth(3).hover();
-        await pagina.waitForTimeout(300);
-        await foto("barra-globo-raton");
-        hallazgos.push({ pantalla: "barra-globo-raton", ancho: ancho.nombre, ...(await medir()) });
         await pagina.mouse.move(900, 500);
-        await pagina.locator(".pq-barra__alternar").focus();
-        await pagina.keyboard.press("Tab");
+        await foto("barra-desplegada");
+        await anotar("barra-desplegada");
+
+        // Acordeón: abrir otro grupo cierra el anterior.
+        await pagina.locator('.nav-group__toggle[aria-expanded="false"]').first().click();
+        await pagina.waitForTimeout(400);
+        await anotar("barra-acordeon");
+
+        // Desplazamiento al pasar el ratón (3 px, 200 ms).
+        const enlace = pagina.locator(".nav-group__toggle").first();
+        await enlace.hover();
         await pagina.waitForTimeout(300);
-        await foto("barra-globo-teclado");
         hallazgos.push({
-          pantalla: "barra-globo-teclado",
+          pantalla: "barra-hover",
           ancho: ancho.nombre,
-          ...(await medir()),
+          transform: await desplazamiento(".nav-group__toggle:hover > .pq-nav__cuerpo"),
         });
+        await pagina.mouse.move(900, 500);
+
+        // Buscador: Ctrl+K, escribir, flechas y Esc.
+        await quitarFoco();
+        await pagina.keyboard.press("Control+KeyK");
+        await pagina.waitForTimeout(200);
+        await pagina.keyboard.type("marcas");
+        await pagina.waitForTimeout(300);
+        await foto("barra-buscador");
+        await anotar("barra-buscador");
+        await pagina.keyboard.press("ArrowDown");
+        await pagina.keyboard.press("ArrowDown");
+        await anotar("barra-buscador-flechas");
+        await pagina.locator("#pq-barra-buscar").focus();
         await pagina.keyboard.press("Escape");
         await pagina.waitForTimeout(200);
-        hallazgos.push({
-          pantalla: "barra-globo-esc",
-          ancho: ancho.nombre,
-          globo: (await medir()).globo,
-        });
-        // Se queda plegada al recargar.
+        await anotar("barra-buscador-esc");
+
+        // Navegar a otra sección: la píldora se desliza a la nueva activa.
+        await pagina.locator('.nav-group__toggle[data-grupo="Blog"]').click();
+        await pagina.waitForTimeout(300);
+        await pagina.locator("#nav-articulos").click();
+        await pagina.waitForURL(/articulos/);
+        await pagina.waitForTimeout(900);
+        await anotar("barra-pildora-tras-navegar");
+
+        // Menú del usuario.
+        await pagina.locator(".pq-usuario__boton").click();
+        await pagina.waitForTimeout(250);
+        await foto("barra-menu-usuario");
+        await anotar("barra-menu-usuario");
+        await pagina.keyboard.press("ArrowDown");
+        await pagina.keyboard.press("Escape");
+        await pagina.waitForTimeout(200);
+        await anotar("barra-menu-usuario-esc");
+
+        // Plegar con Ctrl+B.
+        await quitarFoco();
+        await pagina.keyboard.press("Control+KeyB");
+        await pagina.waitForTimeout(500);
+        await pagina.mouse.move(900, 500);
+        await foto("barra-plegada");
+        await anotar("barra-plegada");
+        await pagina.locator(".pq-barra__grupo-icono").nth(1).hover();
+        await pagina.waitForTimeout(300);
+        await foto("barra-globo");
+        await anotar("barra-globo");
+        await pagina.keyboard.press("Escape");
+        await pagina.mouse.move(900, 500);
+
+        // Clic en el icono de un grupo: despliega con ese grupo abierto.
+        const grupoIcono = pagina.locator(".pq-barra__grupo-icono").nth(2);
+        const grupoPedido = await grupoIcono.getAttribute("data-grupo");
+        await grupoIcono.click();
+        await pagina.waitForTimeout(500);
+        hallazgos.push({ pantalla: "barra-icono-de-grupo", ancho: ancho.nombre, grupoPedido });
+        await anotar("barra-icono-de-grupo");
+
+        // Plegada otra vez, y sigue plegada al recargar.
+        await pagina.locator(".pq-barra__alternar").click();
+        await pagina.waitForTimeout(500);
         await pagina.reload({ waitUntil: "networkidle" });
         await pagina.waitForTimeout(1200);
-        hallazgos.push({
-          pantalla: "barra-plegada-recarga",
-          ancho: ancho.nombre,
-          ...(await medir()),
-        });
-        // Otros anchos de escritorio, plegada.
+        await anotar("barra-plegada-recarga");
+
+        // 1024: empieza plegada; desplegada va encima del contenido; Esc la pliega.
+        await pagina.locator(".pq-barra__alternar").click();
+        await pagina.waitForTimeout(500);
+        await pagina.setViewportSize({ width: 1024, height: 768 });
+        await pagina.reload({ waitUntil: "networkidle" });
+        await pagina.waitForTimeout(1200);
+        await pagina.mouse.move(900, 500);
+        await pagina.screenshot({ path: path.join(salida, "barra-1024-plegada.png") });
+        await anotar("barra-1024-inicio");
+        await pagina.locator(".pq-barra__alternar").click();
+        await pagina.waitForTimeout(500);
+        await pagina.screenshot({ path: path.join(salida, "barra-1024-desplegada.png") });
+        await anotar("barra-1024-desplegada");
+        await pagina.keyboard.press("Escape");
+        await pagina.waitForTimeout(400);
+        await anotar("barra-1024-esc");
+
         for (const v of [
-          { width: 1024, height: 768 },
           { width: 1920, height: 1080 },
           { width: 2560, height: 1440 },
           { width: 720, height: 450 },
         ]) {
           await pagina.setViewportSize(v);
           await pagina.waitForTimeout(500);
-          await pagina.screenshot({
-            path: path.join(salida, `barra-plegada-${v.width}x${v.height}.png`),
-          });
-          hallazgos.push({
-            pantalla: `barra-plegada-${v.width}x${v.height}`,
-            ancho: ancho.nombre,
-            ...(await medir()),
-          });
+          await pagina.screenshot({ path: path.join(salida, `barra-${v.width}x${v.height}.png`) });
+          await anotar(`barra-${v.width}x${v.height}`);
         }
         await pagina.setViewportSize(ancho.viewport);
-        await pagina.waitForTimeout(500);
-        // Deja la cuenta como estaba: desplegada.
-        await pagina.locator(".pq-barra__alternar").click();
-        await pagina.waitForTimeout(800);
-        hallazgos.push({
-          pantalla: "barra-desplegada-final",
-          ancho: ancho.nombre,
-          ...(await medir()),
-        });
+        await pagina.waitForTimeout(600);
+        await anotar("barra-desplegada-final");
         await pagina.setViewportSize({ width: 768, height: 1024 });
-        await pagina.waitForTimeout(500);
+        await pagina.waitForTimeout(600);
       }
 
       // Cajón (móvil, y 768 en la pasada de escritorio).
@@ -3244,20 +3357,44 @@ try {
         .locator(".app-header__mobile-nav-toggler, .template-default__nav-toggler")
         .filter({ visible: true })
         .first();
-      hallazgos.push({ pantalla: "cajon-cerrado", ancho: ancho.nombre, ...(await medir()) });
+      await pagina.screenshot({ path: path.join(salida, `cajon-cerrado-${ancho.nombre}.png`) });
+      await anotar("cajon-cerrado");
       await togglerCajon.click();
       await pagina.waitForTimeout(500);
       await foto("cajon-abierto");
-      hallazgos.push({ pantalla: "cajon-abierto", ancho: ancho.nombre, ...(await medir()) });
+      await anotar("cajon-abierto");
+      // Trampa de foco: Tab desde el último elemento vuelve al primero, dentro del menú.
+      await pagina.locator(".pq-usuario__boton").focus();
+      await pagina.keyboard.press("Tab");
+      await anotar("cajon-tab-desde-el-ultimo");
       await pagina.keyboard.press("Escape");
       await pagina.waitForTimeout(500);
-      hallazgos.push({ pantalla: "cajon-esc", ancho: ancho.nombre, ...(await medir()) });
+      await anotar("cajon-esc");
       await togglerCajon.click();
       await pagina.waitForTimeout(500);
       const vp = pagina.viewportSize();
       await pagina.mouse.click(vp.width - 10, vp.height / 2);
       await pagina.waitForTimeout(500);
-      hallazgos.push({ pantalla: "cajon-toque-fondo", ancho: ancho.nombre, ...(await medir()) });
+      await anotar("cajon-toque-fondo");
+      // Deslizar a la izquierda.
+      await togglerCajon.click();
+      await pagina.waitForTimeout(500);
+      await pagina.evaluate(() => {
+        const t = document.querySelector(".pq-barra");
+        const toque = (x) => new Touch({ identifier: 1, target: t, clientX: x, clientY: 300 });
+        t.dispatchEvent(
+          new TouchEvent("touchstart", {
+            bubbles: true,
+            touches: [toque(260)],
+            changedTouches: [toque(260)],
+          }),
+        );
+        t.dispatchEvent(
+          new TouchEvent("touchend", { bubbles: true, touches: [], changedTouches: [toque(120)] }),
+        );
+      });
+      await pagina.waitForTimeout(500);
+      await anotar("cajon-deslizar");
 
       hallazgos.push({ pantalla: "consola", ancho: ancho.nombre, errores });
       hallazgos.push({ pantalla: "peticiones-fallidas", ancho: ancho.nombre, fallidas });

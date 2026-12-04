@@ -1535,8 +1535,10 @@ try {
      * No escribe nada: el borrado real lo hace un administrador o el script del preview.
      */
     if (MODO === "archivo-eliminado") {
-      const idTestimonio = Number(process.argv[4]);
-      const idMedia = Number(process.argv[5]);
+      const [idTestimonio, idMedia] = process.argv
+        .slice(3)
+        .filter((x) => /^\d+$/.test(x))
+        .map(Number);
       if (!idTestimonio || !idMedia) throw new Error("Uso: archivo-eliminado <testimonio> <media>");
       const borrados = [];
       pagina.on("request", (r) => {

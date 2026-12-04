@@ -224,12 +224,12 @@ export const PaginasIndice: GlobalConfig = {
           defaultValue: "provisional",
           required: true,
           options: [
-            { label: "Provisional (aviso sencillo)", value: "provisional" },
-            { label: "Diseño propio (con alternativas y «Avísame»)", value: "propio" },
+            { label: "Aviso sencillo", value: "provisional" },
+            { label: "Con alternativas y «Avísame»", value: "propio" },
           ],
           admin: {
             description:
-              "«Provisional»: «Por ahora no hay unidades disponibles», con enlace a Contáctanos y WhatsApp. «Diseño propio»: con las alternativas que sí hay y «Avísame cuando llegue una».",
+              "«Aviso sencillo»: «Por ahora no hay unidades disponibles», con enlace a Contáctanos y WhatsApp. «Con alternativas»: las máquinas parecidas que sí hay y «Avísame cuando llegue una».",
           },
         },
       ],
@@ -416,12 +416,12 @@ export const PaginasIndice: GlobalConfig = {
           defaultValue: "provisional",
           required: true,
           options: [
-            { label: "Provisional (el de siempre)", value: "provisional" },
-            { label: "Diseño propio (pendiente de aprobación)", value: "propio" },
+            { label: "Sencillo", value: "provisional" },
+            { label: "Completo", value: "propio" },
           ],
           admin: {
             description:
-              "«Provisional»: el artículo sencillo de siempre. «Diseño propio»: cabecera baja con migas, imagen destacada, columna de lectura con índice fijo, barra de progreso, compartir, llamada a contactar y artículos relacionados. Cambiarlo actualiza todos los artículos.",
+              "Ya no tiene efecto. «Sencillo»: el artículo con su texto. «Completo»: cabecera baja con migas, imagen destacada, columna de lectura con índice fijo, barra de progreso, compartir, llamada a contactar y artículos relacionados. Cambiarlo actualiza todos los artículos.",
           },
         }),
       ],

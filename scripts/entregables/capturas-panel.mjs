@@ -218,6 +218,20 @@ const rotulo = (p, etiqueta) => p.locator("label").filter({ hasText: etiqueta })
 const bloqueDe = (p, titulo) =>
   texto(p, titulo, true).first().locator("xpath=ancestor::*[self::section or self::div][2]");
 
+/** Campo array/blocks: Payload pinta su rótulo como encabezado (h3), no como <label>. */
+const lista = (p, etiqueta) =>
+  p.locator(".array-field, .blocks-field").filter({ hasText: etiqueta }).first();
+/** Abre la primera fila plegada de una lista (si la hay). */
+async function abrirPrimeraFila(p, cont) {
+  await cont.scrollIntoViewIfNeeded().catch(() => {});
+  const t = cont.locator(".collapsible__toggle").first();
+  if ((await t.count()) && (await t.getAttribute("aria-expanded").catch(() => "true")) === "false") {
+    await t.click().catch(() => {});
+    await p.waitForTimeout(600);
+  }
+}
+const etq = (cont, re) => cont.locator("label").filter({ hasText: re }).first();
+
 /** Abre la primera ficha de una lista (la que contenga `quien`, si se da) y devuelve su ruta. */
 async function abrirFila(p, coleccion, quien) {
   await ir(p, `/admin/collections/${coleccion}`);
@@ -548,14 +562,15 @@ try {
     });
   });
   await paso("panel-nueva-2", async () => {
-    await texto(p, /Ficha técnica/i).first().scrollIntoViewIfNeeded().catch(() => {});
+    const fila = lista(p, /Ficha técnica/i);
+    await abrirPrimeraFila(p, fila);
     await captura(p, "panel-nueva-2", {
       marcas: [
-        { loc: p.locator("label").filter({ hasText: /^Etiqueta/ }), n: 1 },
-        { loc: p.locator("label").filter({ hasText: /^Valor/ }), n: 2 },
-        { loc: p.locator("label").filter({ hasText: /Destacar/ }), n: 3 },
+        { loc: etq(fila, /^Etiqueta/), n: 1 },
+        { loc: etq(fila, /^Valor/), n: 2 },
+        { loc: etq(fila, /Destacar/), n: 3 },
       ],
-      incluir: [p.locator("label").filter({ hasText: /^Valor/ }).nth(2)],
+      incluir: [fila.locator(".collapsible").first()],
     });
   });
   await paso("panel-usada-1", async () => {
@@ -670,12 +685,13 @@ try {
   // 14 · páginas
   await paso("panel-paginas-1", async () => {
     await abrirFila(p, "paginas");
-    await texto(p, /Bloques de la página/i).first().scrollIntoViewIfNeeded().catch(() => {});
+    const bl = lista(p, /Bloques de la página/i);
+    await abrirPrimeraFila(p, bl);
     await captura(p, "panel-paginas-1", {
       marcas: [
-        { loc: campo(p, /Cómo se construye esta página/i), n: 1 },
-        { loc: campo(p, /Bloques de la página/i), n: 2 },
-        { loc: p.locator(".blocks-field__row, [class*='blocks-field__row']").first(), n: 3 },
+        { loc: texto(p, /Cómo se construye esta página/i).first(), n: 1 },
+        { loc: bl.locator(":scope > *").first(), n: 2 },
+        { loc: bl.locator(".blocks-field__row, .collapsible").first(), n: 3 },
       ],
     });
   });
@@ -730,11 +746,13 @@ try {
   // 17 · configuración
   await paso("panel-config-1", async () => {
     await ir(p, "/admin/globals/cabecera");
+    const en = lista(p, /Enlaces del menú/i);
+    await abrirPrimeraFila(p, en);
     await captura(p, "panel-config-1", {
       marcas: [
-        { loc: campo(p, /Enlaces del menú/i), n: 1 },
-        { loc: campo(p, /Mostrar en el menú/i), n: 2 },
-        { loc: campo(p, /^Texto/), n: 3 },
+        { loc: en, n: 1 },
+        { loc: etq(en, /Mostrar en el menú/i), n: 2 },
+        { loc: etq(en, /^Texto/), n: 3 },
       ],
     });
   });

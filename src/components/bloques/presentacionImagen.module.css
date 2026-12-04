@@ -86,7 +86,7 @@
 
 .antetitulo {
   margin: 0;
-  color: var(--color-marca);
+  color: var(--color-marca-texto);
 }
 
 .titulo {
@@ -105,7 +105,7 @@
 }
 
 .texto a {
-  color: var(--color-marca);
+  color: var(--color-marca-texto);
   text-decoration: underline;
 }
 

@@ -9,7 +9,12 @@ import {
   type EventoPanel,
   type Temporizador,
 } from "@/lib/repuestos/panelVideo";
-import { masCentrada, porQueNoReproduce } from "@/lib/repuestos/videoTarjeta";
+import {
+  masCentrada,
+  porQueNoReproduce,
+  precargaPermitida,
+  type CondicionesVideo,
+} from "@/lib/repuestos/videoTarjeta";
 
 import { diag } from "./diagnostico";
 
@@ -26,7 +31,9 @@ import { diag } from "./diagnostico";
  * - Táctil (`hover: none`): la tarjeta más centrada en pantalla, tras 600 ms quieta, reproduce el
  *   vídeo en el hueco de su foto.
  *
- * Nada con «reducir movimiento», ahorro de datos, 2g/3g o la pestaña oculta (`puedeReproducir`).
+ * Nada con «reducir movimiento», ahorro de datos, 2g o la pestaña oculta (`puedeReproducir`). Con
+ * «3g» hay efecto, pero sin precarga: el vídeo se pide con la intención (`precargaPermitida`). Un
+ * cambio de la conexión (`navigator.connection`, evento `change`) se vuelve a evaluar al momento.
  * Las tarjetas se marcan en el servidor: `data-tarjeta-video` (la URL) y `data-tarjeta-nombre` en
  * el `<li>`, y `data-video-hueco` en el hueco de la foto.
  */
@@ -37,18 +44,28 @@ type Efecto = typeof import("./efecto");
 let montados = 0;
 let quitar: (() => void) | null = null;
 
-function permitido(): boolean {
-  const conexion = (
-    navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
-  ).connection;
-  const motivo = porQueNoReproduce({
+type Conexion = EventTarget & { saveData?: boolean; effectiveType?: string };
+const conexion = () => (navigator as Navigator & { connection?: Conexion }).connection;
+
+function condiciones(): CondicionesVideo {
+  return {
     reducirMovimiento: matchMedia("(prefers-reduced-motion: reduce)").matches,
-    ahorroDatos: conexion?.saveData,
-    tipoConexion: conexion?.effectiveType,
+    ahorroDatos: conexion()?.saveData,
+    tipoConexion: conexion()?.effectiveType,
     oculta: document.hidden,
-  });
+  };
+}
+
+function permitido(): boolean {
+  const motivo = porQueNoReproduce(condiciones());
   if (motivo) diag("sin efecto:", motivo);
   return motivo === null;
+}
+
+function puedePrecargar(): boolean {
+  const si = precargaPermitida(condiciones());
+  if (!si) diag("sin precarga: el vídeo se pide con la intención", conexion()?.effectiveType);
+  return si;
 }
 
 /** Tras el evento `load` y en un momento libre (nunca durante la carga inicial). */
@@ -189,19 +206,36 @@ function activar(): () => void {
     limpiezas.push(
       trasCarga(() => {
         cargada = true;
-        if (!permitido()) return;
-        void cargar().then((m) =>
-          m.iniciarPrecarga([...document.querySelectorAll<HTMLElement>(SELECTOR)]),
-        );
+        empezarPrecarga();
       }),
     );
+    const empezarPrecarga = () => {
+      if (!puedePrecargar()) return;
+      void cargar().then((m) =>
+        m.iniciarPrecarga([...document.querySelectorAll<HTMLElement>(SELECTOR)]),
+      );
+    };
+    // La conexión cambia (la estimación de Chrome oscila): se vuelve a evaluar sin recargar.
+    const red = conexion();
+    if (red) {
+      const alCambiar = () => {
+        diag("la conexión cambia:", red.effectiveType, red.saveData ? "(ahorro de datos)" : "");
+        if (!permitido()) {
+          cerrarYa();
+          void modulo?.then((m) => m.pararPrecarga());
+        } else if (!puedePrecargar()) void modulo?.then((m) => m.pararPrecarga());
+        else if (cargada) empezarPrecarga();
+      };
+      red.addEventListener("change", alCambiar);
+      limpiezas.push(() => red.removeEventListener("change", alCambiar));
+    }
     // Al entrar el cursor en una cuadrícula, sus vídeos pasan delante.
     const cuadriculas = new WeakSet<Element>();
     escuchar(document, "pointerover", (e) => {
       if (!cargada || e.pointerType !== "mouse") return;
       const li = tarjetaDe(e.target);
       const rejilla = li?.parentElement;
-      if (!rejilla || cuadriculas.has(rejilla) || !permitido()) return;
+      if (!rejilla || cuadriculas.has(rejilla) || !puedePrecargar()) return;
       cuadriculas.add(rejilla);
       void cargar().then((m) =>
         m.adelantar(
@@ -297,6 +331,12 @@ function activar(): () => void {
     );
     tarjetas.forEach((t) => observador.observe(t));
     escuchar(window, "scroll", programar);
+    // La conexión cambia: se vuelve a elegir (y, sin efecto, se para la que sonaba).
+    const red = conexion();
+    if (red) {
+      red.addEventListener("change", elegir);
+      limpiezas.push(() => red.removeEventListener("change", elegir));
+    }
     escuchar(document, "visibilitychange", () => {
       if (document.hidden) void modulo?.then((m) => m.pararTodo());
     });

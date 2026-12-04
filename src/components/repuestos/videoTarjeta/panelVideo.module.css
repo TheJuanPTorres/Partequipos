@@ -9,7 +9,7 @@
   position: fixed;
   z-index: 45;
   transform-origin: 0 0;
-  will-change: transform;
+  /* Sin `will-change` (tanda 29, T2): una capa permanente podía dejar el vídeo sin recortar. */
 }
 
 /* La copia de la tarjeta llena el marco (su caja es la de la tarjeta, ampliada con `zoom`). */
@@ -20,4 +20,21 @@
 .teclado {
   outline: 3px solid var(--color-marca, #c8102e);
   outline-offset: 3px;
+}
+
+/*
+ * EL MARCO DEL VÍDEO (tanda 29, T2; JP en su monitor de 27"): un aro blanco de 3 px POR ENCIMA del
+ * vídeo, en la capa de la página, con el radio del marco. En Windows, Chrome puede pintar el vídeo
+ * en un plano de hardware (overlay de DirectComposition) que lo escala en la GPU y deja una rendija
+ * oscura abajo y a la derecha; este aro la tapa tanto si el vídeo va en ese plano como si no. Es
+ * blanco sobre el borde blanco de los vídeos y queda bajo la esquina roja de la tarjeta: no se ve.
+ */
+.marcoVideo::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 3px #fff;
+  pointer-events: none;
 }

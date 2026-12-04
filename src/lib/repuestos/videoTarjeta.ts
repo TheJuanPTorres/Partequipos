@@ -49,9 +49,13 @@ export function avisosVideoTarjeta(v: {
 }
 
 /**
- * ¿Se reproduce? Nunca con «reducir movimiento», ahorro de datos, una conexión 2g o 3g (si el
- * navegador lo dice) o la pestaña oculta. Entonces la tarjeta se queda como hoy: ni crece ni
+ * ¿Se reproduce? Nunca con «reducir movimiento», ahorro de datos, una conexión «slow-2g» o «2g» (si
+ * el navegador lo dice) o la pestaña oculta. Entonces la tarjeta se queda como hoy: ni crece ni
  * reproduce (sin panel ni vídeo).
+ *
+ * Con «3g» SÍ hay efecto (tanda 28, JP): `effectiveType` es una ESTIMACIÓN que oscila, y Chrome
+ * da «3g» en conexiones normales (rtt 450 ms, 1,45 Mbit/s en el equipo de JP, en Colombia). Con
+ * «3g» solo se quita la PRECARGA: el vídeo se pide con la intención (`precargaPermitida`).
  */
 export function puedeReproducir(e: CondicionesVideo): boolean {
   return porQueNoReproduce(e) === null;
@@ -69,9 +73,17 @@ export function porQueNoReproduce(e: CondicionesVideo): string | null {
   if (e.reducirMovimiento) return "reducir movimiento";
   if (e.oculta) return "pestaña oculta";
   if (e.ahorroDatos) return "ahorro de datos";
-  if (["slow-2g", "2g", "3g"].includes(e.tipoConexion ?? ""))
+  if (["slow-2g", "2g"].includes(e.tipoConexion ?? ""))
     return `conexión ${e.tipoConexion} según el navegador`;
   return null;
+}
+
+/**
+ * ¿Se precargan los vídeos tras el `load`? No con «3g» (ni, por supuesto, donde no hay efecto): con
+ * «3g», cada vídeo se pide con la intención sobre su tarjeta, con la foto visible mientras carga.
+ */
+export function precargaPermitida(e: CondicionesVideo): boolean {
+  return porQueNoReproduce(e) === null && e.tipoConexion !== "3g";
 }
 
 /**
@@ -150,13 +162,18 @@ export function posicionPanel(e: {
 }
 
 /**
- * Ancho del VÍDEO en el panel (versión 3, Juan Pablo, 2026-12-02): `clamp(280px, 24vw, 360px)`
- * —unos 345 px a 1440— con la escala del #499 desde 1600 px, y nunca más ancho que la ventana
- * menos 32 px. Un solo valor para todas las tarjetas y los tres sitios.
+ * Ancho del VÍDEO en el panel: `clamp(308px, 26,4vw, 396px)` —unos 380 px a 1440— con la escala del
+ * #499 desde 1600 px, y nunca más ancho que la ventana menos 32 px. Un solo valor para todas las
+ * tarjetas y los tres sitios. Es el de la versión 3 (Juan Pablo, 2026-12-02: `clamp(280, 24vw,
+ * 360)`) un 10 % más grande, a petición del cliente (tanda 29, T2).
  */
+export const CRECE_PANEL = 1.1;
 export function anchoVideo(ventana: number): number {
   const px = Math.max(1, ventana / 1600);
-  const deseado = Math.min(Math.max(280 * px, 0.24 * ventana), 360 * px);
+  const deseado = Math.min(
+    Math.max(280 * CRECE_PANEL * px, 0.24 * CRECE_PANEL * ventana),
+    360 * CRECE_PANEL * px,
+  );
   return Math.floor(Math.max(0, Math.min(deseado, ventana - 32 * px)));
 }
 
@@ -183,6 +200,109 @@ export function escalaPanel(e: {
     (e.alto - e.arriba - 32 * px) / e.tarjeta.alto,
   );
   return Math.max(1, s);
+}
+
+/**
+ * El panel ESQUIVA una caja fija de la pantalla (el WhatsApp flotante; tanda 29): si la pisaría
+ * (con `aire`), se desplaza lo justo a la izquierda o hacia arriba (lo que menos lo mueva), sin
+ * salirse de los límites y sin dejar de cubrir la huella de la tarjeta (el invariante de
+ * `posicionPanel`). Si no hay forma, se queda donde estaba (el panel va por encima del botón).
+ */
+export function esquivarCaja(e: {
+  pos: { izquierda: number; arriba: number };
+  ancho: number;
+  alto: number;
+  tarjeta: Caja;
+  limites: Limites;
+  caja: Caja | null;
+  aire: number;
+}): { izquierda: number; arriba: number } {
+  const c = e.caja;
+  if (!c || c.ancho <= 0 || c.alto <= 0) return e.pos;
+  const pisa = (p: { izquierda: number; arriba: number }) =>
+    p.izquierda < c.izquierda + c.ancho + e.aire &&
+    p.izquierda + e.ancho > c.izquierda - e.aire &&
+    p.arriba < c.arriba + c.alto + e.aire &&
+    p.arriba + e.alto > c.arriba - e.aire;
+  if (!pisa(e.pos)) return e.pos;
+  const valida = (p: { izquierda: number; arriba: number }) =>
+    p.izquierda >= e.limites.izquierda - 0.5 &&
+    p.arriba >= e.limites.arriba - 0.5 &&
+    p.izquierda <= e.tarjeta.izquierda + 0.5 &&
+    p.arriba <= e.tarjeta.arriba + 0.5 &&
+    p.izquierda + e.ancho >= e.tarjeta.izquierda + e.tarjeta.ancho - 0.5 &&
+    p.arriba + e.alto >= e.tarjeta.arriba + e.tarjeta.alto - 0.5;
+  const opciones = [
+    { izquierda: c.izquierda - e.aire - e.ancho, arriba: e.pos.arriba },
+    { izquierda: e.pos.izquierda, arriba: c.arriba - e.aire - e.alto },
+  ].filter(valida);
+  if (!opciones.length) return e.pos;
+  const mueve = (p: { izquierda: number; arriba: number }) =>
+    Math.abs(p.izquierda - e.pos.izquierda) + Math.abs(p.arriba - e.pos.arriba);
+  return opciones.sort((a, b) => mueve(a) - mueve(b))[0]!;
+}
+
+/**
+ * Dónde y cuánto crece el panel sin tapar el WhatsApp flotante (tanda 29, T2; regla de §7.9).
+ * Primero, a su escala, apartándose lo justo (`esquivarCaja`). Si apartarse destaparía la tarjeta
+ * (pasa con poca ventana, p. ej. 1440 al 200 %), crece MENOS, de la escala prevista hacia el
+ * tamaño de la tarjeta, hasta que quepa sin pisarlo. Si ni del tamaño de la tarjeta cabe (la propia
+ * tarjeta está bajo el botón), `debajo: true`: el panel va por debajo del WhatsApp, como la tarjeta.
+ */
+export function colocarPanel(e: {
+  tarjeta: Caja;
+  escala: number;
+  limites: Limites;
+  caja: Caja | null;
+  aire: number;
+}): { escala: number; izquierda: number; arriba: number; debajo: boolean } {
+  const c = e.caja;
+  const pisa = (p: Caja) =>
+    !!c &&
+    c.ancho > 0 &&
+    c.alto > 0 &&
+    p.izquierda < c.izquierda + c.ancho + e.aire &&
+    p.izquierda + p.ancho > c.izquierda - e.aire &&
+    p.arriba < c.arriba + c.alto + e.aire &&
+    p.arriba + p.alto > c.arriba - e.aire;
+  const probar = (s: number) => {
+    const ancho = e.tarjeta.ancho * s;
+    const alto = e.tarjeta.alto * s;
+    const pos = esquivarCaja({
+      pos: posicionPanel({ tarjeta: e.tarjeta, ancho, alto, limites: e.limites }),
+      ancho,
+      alto,
+      tarjeta: e.tarjeta,
+      limites: e.limites,
+      caja: c,
+      aire: e.aire,
+    });
+    return { escala: s, ...pos, debajo: pisa({ ...pos, ancho, alto }) };
+  };
+  const pasos = 10;
+  for (let k = 0; k <= pasos; k++) {
+    const s = e.escala - ((e.escala - 1) * k) / pasos;
+    const r = probar(Math.max(1, s));
+    if (!r.debajo) return r;
+  }
+  return probar(Math.max(1, e.escala));
+}
+
+/**
+ * El VÍDEO dentro de su marco (tanda 29, T2): el marco tiene las proporciones del vídeo y su caja
+ * con `contain` dentro del hueco (con unidades de contenedor, sin medir en px: medir redondeaba a
+ * px enteros y dejaba una rendija abajo y a la derecha). El vídeo se pinta un `AMPLIACION_VIDEO`
+ * más grande (un 3 %), centrado, y el marco lo recorta con `overflow: hidden` y el radio del hueco:
+ * el BORDE del fotograma, que Chrome oscurece al escalar (`zoom`, `transform`, escalas de Windows
+ * del 125 o 150 % y pantallas de 27"), nunca queda a la vista, sea cual sea el vídeo o la escala.
+ */
+export const AMPLIACION_VIDEO = 0.03;
+
+/** El estilo del vídeo ampliado dentro de su marco (en %, centrado). */
+export function vistaAmpliada(ampliacion = AMPLIACION_VIDEO) {
+  const lado = Number((100 * (1 + ampliacion)).toFixed(3));
+  const borde = Number(((-100 * ampliacion) / 2).toFixed(3));
+  return { left: `${borde}%`, top: `${borde}%`, width: `${lado}%`, height: `${lado}%` };
 }
 
 /**

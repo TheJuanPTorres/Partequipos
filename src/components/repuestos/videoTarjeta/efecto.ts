@@ -3,10 +3,11 @@ import {
   MARGEN_PRECARGA,
   PRECARGA_MAX_MS,
   escalaPanel,
+  colocarPanel,
   flipDesde,
-  posicionPanel,
   siguientePrecarga,
   videoListo,
+  vistaAmpliada,
   type Caja,
 } from "@/lib/repuestos/videoTarjeta";
 
@@ -115,6 +116,7 @@ function reproducirDesdeCero(v: HTMLVideoElement) {
 function guardar(v: HTMLVideoElement) {
   v.pause();
   v.remove();
+  quitarMarco(v);
   v.removeAttribute("style");
   try {
     v.currentTime = 0;
@@ -128,6 +130,128 @@ function soltar(v: HTMLVideoElement) {
   v.removeAttribute("src");
   v.load();
   v.remove();
+  quitarMarco(v);
+}
+
+/** El marco de cada vídeo y, en táctil, la capa blanca que lo lleva (lo que se quita con él). */
+const marcos = new WeakMap<HTMLVideoElement, HTMLElement>();
+const envoltorios = new WeakMap<HTMLVideoElement, HTMLElement>();
+function quitarMarco(v: HTMLVideoElement) {
+  (envoltorios.get(v) ?? marcos.get(v))?.remove();
+  marcos.delete(v);
+  envoltorios.delete(v);
+}
+
+/**
+ * Pone el vídeo en su MARCO dentro de `contenedor` (una capa blanca del tamaño del hueco): un marco
+ * blanco con las proporciones del vídeo, centrado con `contain` por unidades de contenedor (sin
+ * medir en px), con `overflow: hidden`, el radio del hueco y su propio recorte de pintado; dentro,
+ * el vídeo un 3 % más grande (`vistaAmpliada`). Así el borde del fotograma —que Chrome oscurece al
+ * escalar con `zoom`, `transform`, la escala de Windows o un monitor grande— nunca se ve: era la
+ * línea negra de abajo y de la derecha (tanda 29, T2). Encima, `.marcoVideo::after`: un aro blanco de
+ * 3 px en la capa de la página, que tapa la rendija aunque Chrome pinte el vídeo en su plano de
+ * hardware (que las capturas no ven).
+ */
+function enMarco(contenedor: HTMLElement, v: HTMLVideoElement, radio = "0px"): HTMLElement {
+  const marco = document.createElement("span");
+  marco.className = estilos.marcoVideo ?? "";
+  contenedor.style.containerType = "size";
+  const colocar = () => {
+    const r = v.videoWidth > 0 && v.videoHeight > 0 ? v.videoWidth / v.videoHeight : 1;
+    Object.assign(marco.style, {
+      width: `min(100cqw, calc(100cqh * ${r.toFixed(5)}))`,
+      height: `min(100cqh, calc(100cqw / ${r.toFixed(5)}))`,
+    });
+  };
+  Object.assign(marco.style, {
+    position: "absolute",
+    inset: "0",
+    margin: "auto",
+    display: "block",
+    overflow: "hidden",
+    borderRadius: radio,
+    clipPath: `inset(0 round ${radio})`,
+    contain: "paint",
+    isolation: "isolate",
+    background: "#fff",
+    pointerEvents: "none",
+  });
+  Object.assign(v.style, {
+    position: "absolute",
+    display: "block",
+    ...vistaAmpliada(),
+    maxWidth: "none",
+    objectFit: "cover",
+    background: "#fff",
+    // Sin plano de vídeo por hardware (overlay de DirectComposition en Windows): con opacidad
+    // < 1 Chrome lo compone con la página y su escalado no deja rendija (tanda 29, T2; JP).
+    opacity: "0.999",
+    pointerEvents: "none",
+  });
+  colocar();
+  if (!(v.videoWidth > 0))
+    v.addEventListener(
+      "loadedmetadata",
+      () => {
+        if (marcos.get(v) === marco) colocar();
+      },
+      { once: true },
+    );
+  quitarMarco(v);
+  marco.appendChild(v);
+  contenedor.appendChild(marco);
+  marcos.set(v, marco);
+  return marco;
+}
+
+/** El radio de esquina del hueco de la foto (el marco del vídeo lleva el mismo). */
+const radioDe = (el: HTMLElement | null | undefined) =>
+  el ? getComputedStyle(el).borderTopLeftRadius || "0px" : "0px";
+
+/**
+ * En el PANEL, el vídeo gana sitio (tanda 29, T2; JP): la copia de la tarjeta lleva menos relleno
+ * (6 px como mucho; 10 abajo) y la franja del título más compacta (8 px como mucho arriba y abajo,
+ * sin hueco sobrante, con su sangría de siempre a los lados), con la misma letra y el mismo botón; el hueco de la foto se queda con el alto que
+ * sobra. El panel no crece más: solo cambia el reparto por dentro.
+ */
+function compactar(enlace: HTMLElement, copia: HTMLElement) {
+  const px = (v: string) => parseFloat(v) || 0;
+  const tope = (v: string, max: number) => `${Math.min(px(v), max)}px`;
+  const c = getComputedStyle(enlace);
+  Object.assign(copia.style, {
+    paddingTop: tope(c.paddingTop, 6),
+    paddingRight: tope(c.paddingRight, 6),
+    paddingBottom: tope(c.paddingBottom, 10),
+    paddingLeft: tope(c.paddingLeft, 6),
+    rowGap: tope(c.rowGap, 6),
+  });
+  const huecoO = enlace.querySelector<HTMLElement>("[data-video-hueco]");
+  const huecoC = copia.querySelector<HTMLElement>("[data-panel-hueco]");
+  if (!huecoO || !huecoC || huecoO.parentElement !== enlace) return;
+  Object.assign(huecoC.style, {
+    aspectRatio: "auto",
+    flex: "1 1 0",
+    minHeight: "0",
+    height: "auto",
+  });
+  let o = huecoO.nextElementSibling as HTMLElement | null;
+  let k = huecoC.nextElementSibling as HTMLElement | null;
+  while (o && k) {
+    const s = getComputedStyle(o);
+    // El texto y el botón conservan su sangría a los lados: solo el vídeo va casi al borde.
+    const extraIzq = Math.max(0, px(c.paddingLeft) - Math.min(px(c.paddingLeft), 6));
+    const extraDer = Math.max(0, px(c.paddingRight) - Math.min(px(c.paddingRight), 6));
+    Object.assign(k.style, {
+      flex: "0 0 auto",
+      marginTop: "0",
+      paddingTop: tope(s.paddingTop, 8),
+      paddingBottom: tope(s.paddingBottom, 8),
+      paddingLeft: `${px(s.paddingLeft) + extraIzq}px`,
+      paddingRight: `${px(s.paddingRight) + extraDer}px`,
+    });
+    o = o.nextElementSibling as HTMLElement | null;
+    k = k.nextElementSibling as HTMLElement | null;
+  }
 }
 
 /** El vídeo empieza a descargarse (sin reproducirse). Lo devuelve, nuevo o el que ya había. */
@@ -357,21 +481,35 @@ function construir(
   const medio = (hueco ?? fotoOriginal)?.getBoundingClientRect().width ?? tarjeta.ancho;
   const arriba = bordeSuperior();
   const anchoVentana = document.documentElement.clientWidth;
-  const s = escalaPanel({ tarjeta, medio, ventana: anchoVentana, alto: innerHeight, arriba });
+  const escalaPrevista = escalaPanel({
+    tarjeta,
+    medio,
+    ventana: anchoVentana,
+    alto: innerHeight,
+    arriba,
+  });
+  const m = MARGEN * escala();
+  const limites = {
+    izquierda: m,
+    arriba: arriba + m,
+    derecha: anchoVentana - m,
+    abajo: innerHeight - m,
+  };
+  // Sin tapar el WhatsApp flotante (tanda 29): se aparta lo justo y, si no puede, crece menos.
+  const whatsapp = document.querySelector<HTMLElement>('[data-analitica="whatsapp-flotante"]');
+  const cajaWhatsapp = whatsapp?.getClientRects().length
+    ? cajaDe(whatsapp.getBoundingClientRect())
+    : null;
+  const pos = colocarPanel({
+    tarjeta,
+    escala: escalaPrevista,
+    limites,
+    caja: cajaWhatsapp,
+    aire: 8 * escala(),
+  });
+  const s = pos.escala;
   const ancho = tarjeta.ancho * s;
   const alto = tarjeta.alto * s;
-  const m = MARGEN * escala();
-  const pos = posicionPanel({
-    tarjeta,
-    ancho,
-    alto,
-    limites: {
-      izquierda: m,
-      arriba: arriba + m,
-      derecha: anchoVentana - m,
-      abajo: innerHeight - m,
-    },
-  });
   const final: Caja = { izquierda: pos.izquierda, arriba: pos.arriba, ancho, alto };
 
   // El panel: un marco fijo con la sombra y, dentro, la copia de la tarjeta ampliada con `zoom`.
@@ -410,19 +548,11 @@ function construir(
         opacity: "0",
         pointerEvents: "none",
       });
-      Object.assign(video.style, {
-        position: "absolute",
-        inset: "0",
-        width: "100%",
-        height: "100%",
-        objectFit: "contain",
-        background: "#fff",
-        pointerEvents: "none",
-      });
-      capa.appendChild(video);
+      enMarco(capa, video, radioDe(hueco ?? fotoOriginal?.parentElement));
       huecoCopia.appendChild(capa);
     }
   }
+  compactar(enlace, copia);
   nodo.appendChild(copia);
   Object.assign(nodo.style, {
     left: `${final.izquierda}px`,
@@ -433,6 +563,8 @@ function construir(
     transform: flipDesde(final, tarjeta),
     boxShadow: SOMBRA_TARJETA,
     transition: "none",
+    // La propia tarjeta está bajo el WhatsApp: el panel también, para no taparlo.
+    ...(pos.debajo ? { zIndex: "35" } : {}),
   });
   nodo.addEventListener("pointerenter", avisos.entrar);
   nodo.addEventListener("pointerleave", avisos.salir);
@@ -571,24 +703,25 @@ export function reproducirEnHueco(li: HTMLElement) {
   const hueco = li.querySelector<HTMLElement>("[data-video-hueco]");
   if (!url || !hueco) return;
   const v = crearVideo(url);
-  // Sin z-index: por encima de la foto (va después) y por debajo de lo que la tarjeta pinta sobre
-  // ella después (la flecha de la tarjeta de la portada en el móvil).
-  Object.assign(v.style, {
+  // Una capa blanca del tamaño del hueco, con el vídeo en su marco (como en el panel; tanda 29, T2:
+  // entero, sin recortes ni líneas en el borde). Sin z-index: por encima de la foto (va después) y
+  // por debajo de lo que la tarjeta pinta sobre ella después (la esquina roja y la flecha).
+  const capa = document.createElement("span");
+  Object.assign(capa.style, {
     position: "absolute",
     inset: "0",
-    width: "100%",
-    height: "100%",
-    // Entero y sobre blanco, como en el panel (tanda 28, t3): nunca se recorta.
-    objectFit: "contain",
+    display: "block",
     background: "#fff",
     opacity: "0",
     transition: `opacity 260ms ${CURVA}`,
     pointerEvents: "none",
   });
-  v.addEventListener("playing", () => (v.style.opacity = "1"));
-  videos.set(li, v);
   if (getComputedStyle(hueco).position === "static") hueco.style.position = "relative";
-  hueco.appendChild(v);
+  hueco.appendChild(capa);
+  enMarco(capa, v, radioDe(hueco));
+  envoltorios.set(v, capa);
+  v.addEventListener("playing", () => (capa.style.opacity = "1"));
+  videos.set(li, v);
   void v.play().catch(() => {});
 }
 
@@ -596,7 +729,8 @@ export function pararEnHueco(li: HTMLElement) {
   const v = videos.get(li);
   if (!v) return;
   videos.delete(li);
-  v.style.opacity = "0";
+  const capa = envoltorios.get(v);
+  if (capa) capa.style.opacity = "0";
   v.pause();
   window.setTimeout(() => soltar(v), 280);
 }
@@ -609,6 +743,16 @@ export function pararTodo() {
 }
 
 /** Desmontaje (otra página): todo fuera, también lo precargado. */
+/**
+ * Deja de precargar (la conexión ha pasado a «3g» o peor): se vacía la cola; lo ya descargado se
+ * queda. `iniciarPrecarga` puede volver a empezar después.
+ */
+export function pararPrecarga() {
+  observador?.disconnect();
+  observador = null;
+  pendientes.clear();
+}
+
 export function liberarTodo() {
   pararTodo();
   observador?.disconnect();

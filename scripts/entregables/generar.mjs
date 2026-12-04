@@ -102,10 +102,15 @@ function imagenesDe(md) {
   return files;
 }
 
+/** Un nombre largo en código (VARIABLE_DE_ENTORNO, ruta/de/fichero) se puede partir en la celda de una tabla. */
+function codigoPartible(md) {
+  return md.replace(/`([^`\n]{12,})`/g, (_, c) => "`" + c.replace(/([_/.-])(?=[A-Za-z0-9])/g, "$1\u200b") + "`");
+}
+
 async function pdf(id, doc, md) {
   const r = await convert(
     { from: "markdown+smart-citations", to: "typst", wrap: "none" },
-    ladoAlado(md, "typst"),
+    codigoPartible(ladoAlado(md, "typst")),
     imagenesDe(ladoAlado(md, "docx")),
   );
   if (r.stderr?.includes("ERROR")) throw new Error(r.stderr);

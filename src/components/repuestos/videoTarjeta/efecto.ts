@@ -2,13 +2,12 @@ import {
   ESPERA_VIDEO_MS,
   MARGEN_PRECARGA,
   PRECARGA_MAX_MS,
-  RECORTE_VIDEO,
   escalaPanel,
   colocarPanel,
   flipDesde,
-  marcoVideo,
   siguientePrecarga,
   videoListo,
+  vistaAmpliada,
   type Caja,
 } from "@/lib/repuestos/videoTarjeta";
 
@@ -144,41 +143,40 @@ function quitarMarco(v: HTMLVideoElement) {
 }
 
 /**
- * Pone el vídeo en su MARCO dentro de `contenedor` (una capa blanca del tamaño del hueco): la caja
- * que ocupa con `contain` (`marcoVideo`), blanca y con `overflow: hidden`, y el vídeo `RECORTE_VIDEO`
- * px más grande por cada lado. Así el borde del fotograma —que Chrome oscurece al escalar con
- * `zoom`, `transform` o la escala de Windows— nunca se ve: era la línea negra de abajo y de los
- * lados (tanda 29, T2). `hueco`: lo que mide el hueco en la tarjeta (px de CSS, sin transformar).
+ * Pone el vídeo en su MARCO dentro de `contenedor` (una capa blanca del tamaño del hueco): un marco
+ * blanco con las proporciones del vídeo, centrado con `contain` por unidades de contenedor (sin
+ * medir en px), con `overflow: hidden`, el radio del hueco y su propio recorte de pintado; dentro,
+ * el vídeo un 3 % más grande (`vistaAmpliada`). Así el borde del fotograma —que Chrome oscurece al
+ * escalar con `zoom`, `transform`, la escala de Windows o un monitor grande— nunca se ve: era la
+ * línea negra de abajo y de la derecha (tanda 29, T2).
  */
-function enMarco(
-  contenedor: HTMLElement,
-  hueco: { ancho: number; alto: number },
-  v: HTMLVideoElement,
-): HTMLElement {
+function enMarco(contenedor: HTMLElement, v: HTMLVideoElement, radio = "0px"): HTMLElement {
   const marco = document.createElement("span");
+  contenedor.style.containerType = "size";
   const colocar = () => {
-    const c = marcoVideo(hueco, { ancho: v.videoWidth, alto: v.videoHeight });
+    const r = v.videoWidth > 0 && v.videoHeight > 0 ? v.videoWidth / v.videoHeight : 1;
     Object.assign(marco.style, {
-      left: `${c.izquierda}px`,
-      top: `${c.arriba}px`,
-      width: `${c.ancho}px`,
-      height: `${c.alto}px`,
+      width: `min(100cqw, calc(100cqh * ${r.toFixed(5)}))`,
+      height: `min(100cqh, calc(100cqw / ${r.toFixed(5)}))`,
     });
   };
   Object.assign(marco.style, {
     position: "absolute",
+    inset: "0",
+    margin: "auto",
     display: "block",
     overflow: "hidden",
+    borderRadius: radio,
+    clipPath: `inset(0 round ${radio})`,
+    contain: "paint",
+    isolation: "isolate",
     background: "#fff",
     pointerEvents: "none",
   });
   Object.assign(v.style, {
     position: "absolute",
     display: "block",
-    left: `${-RECORTE_VIDEO}px`,
-    top: `${-RECORTE_VIDEO}px`,
-    width: `calc(100% + ${2 * RECORTE_VIDEO}px)`,
-    height: `calc(100% + ${2 * RECORTE_VIDEO}px)`,
+    ...vistaAmpliada(),
     maxWidth: "none",
     objectFit: "cover",
     background: "#fff",
@@ -200,11 +198,50 @@ function enMarco(
   return marco;
 }
 
-/** Lo que mide un hueco en la tarjeta, en px de CSS (sin las transformaciones). */
-const medidas = (el: HTMLElement | null | undefined) => ({
-  ancho: el?.offsetWidth ?? 0,
-  alto: el?.offsetHeight ?? 0,
-});
+/** El radio de esquina del hueco de la foto (el marco del vídeo lleva el mismo). */
+const radioDe = (el: HTMLElement | null | undefined) =>
+  el ? getComputedStyle(el).borderTopLeftRadius || "0px" : "0px";
+
+/**
+ * En el PANEL, el vídeo gana sitio (tanda 29, T2; JP): la copia de la tarjeta lleva menos relleno
+ * (6 px como mucho) y la franja del título más compacta (8 px como mucho arriba y abajo, sin hueco
+ * sobrante), con la misma letra y el mismo botón; el hueco de la foto se queda con el alto que
+ * sobra. El panel no crece más: solo cambia el reparto por dentro.
+ */
+function compactar(enlace: HTMLElement, copia: HTMLElement) {
+  const px = (v: string) => parseFloat(v) || 0;
+  const tope = (v: string, max: number) => `${Math.min(px(v), max)}px`;
+  const c = getComputedStyle(enlace);
+  Object.assign(copia.style, {
+    paddingTop: tope(c.paddingTop, 6),
+    paddingRight: tope(c.paddingRight, 6),
+    paddingBottom: tope(c.paddingBottom, 6),
+    paddingLeft: tope(c.paddingLeft, 6),
+    rowGap: tope(c.rowGap, 6),
+  });
+  const huecoO = enlace.querySelector<HTMLElement>("[data-video-hueco]");
+  const huecoC = copia.querySelector<HTMLElement>("[data-panel-hueco]");
+  if (!huecoO || !huecoC || huecoO.parentElement !== enlace) return;
+  Object.assign(huecoC.style, {
+    aspectRatio: "auto",
+    flex: "1 1 0",
+    minHeight: "0",
+    height: "auto",
+  });
+  let o = huecoO.nextElementSibling as HTMLElement | null;
+  let k = huecoC.nextElementSibling as HTMLElement | null;
+  while (o && k) {
+    const s = getComputedStyle(o);
+    Object.assign(k.style, {
+      flex: "0 0 auto",
+      marginTop: "0",
+      paddingTop: tope(s.paddingTop, 8),
+      paddingBottom: tope(s.paddingBottom, 8),
+    });
+    o = o.nextElementSibling as HTMLElement | null;
+    k = k.nextElementSibling as HTMLElement | null;
+  }
+}
 
 /** El vídeo empieza a descargarse (sin reproducirse). Lo devuelve, nuevo o el que ya había. */
 export function precargar(li: HTMLElement): HTMLVideoElement | null {
@@ -500,10 +537,11 @@ function construir(
         opacity: "0",
         pointerEvents: "none",
       });
-      enMarco(capa, medidas(hueco ?? fotoOriginal?.parentElement), video);
+      enMarco(capa, video, radioDe(hueco ?? fotoOriginal?.parentElement));
       huecoCopia.appendChild(capa);
     }
   }
+  compactar(enlace, copia);
   nodo.appendChild(copia);
   Object.assign(nodo.style, {
     left: `${final.izquierda}px`,
@@ -669,7 +707,7 @@ export function reproducirEnHueco(li: HTMLElement) {
   });
   if (getComputedStyle(hueco).position === "static") hueco.style.position = "relative";
   hueco.appendChild(capa);
-  enMarco(capa, medidas(hueco), v);
+  enMarco(capa, v, radioDe(hueco));
   envoltorios.set(v, capa);
   v.addEventListener("playing", () => (capa.style.opacity = "1"));
   videos.set(li, v);

@@ -7,7 +7,7 @@ import {
   escalaPanel,
   colocarPanel,
   esquivarCaja,
-  marcoVideo,
+  vistaAmpliada,
   flipDesde,
   masCentrada,
   porQueNoReproduce,
@@ -226,24 +226,16 @@ describe("siguientePrecarga", () => {
   });
 });
 
-describe("marcoVideo", () => {
-  it("la caja del vídeo con contain: centrada y con sus proporciones (cuadrada si no se saben)", () => {
-    assert.deepEqual(marcoVideo({ ancho: 400, alto: 300 }, { ancho: 720, alto: 720 }), {
-      izquierda: 50,
-      arriba: 0,
-      ancho: 300,
-      alto: 300,
+describe("vistaAmpliada", () => {
+  it("el vídeo un 3 % más grande y centrado: el borde del fotograma queda fuera del marco", () => {
+    assert.deepEqual(vistaAmpliada(), {
+      left: "-1.5%",
+      top: "-1.5%",
+      width: "103%",
+      height: "103%",
     });
-    assert.deepEqual(marcoVideo({ ancho: 300, alto: 400 }, { ancho: 0, alto: 0 }), {
-      izquierda: 0,
-      arriba: 50,
-      ancho: 300,
-      alto: 300,
-    });
-    const ancho = marcoVideo({ ancho: 400, alto: 300 }, { ancho: 1600, alto: 900 });
-    assert.equal(ancho.ancho, 400);
-    assert.equal(ancho.alto, 225);
-    assert.equal(ancho.arriba, 37.5);
+    const v = vistaAmpliada(0.02);
+    assert.equal(parseFloat(v.left) * 2 + parseFloat(v.width), 100);
   });
 });
 

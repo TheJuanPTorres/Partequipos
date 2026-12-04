@@ -289,22 +289,20 @@ export function colocarPanel(e: {
 }
 
 /**
- * El MARCO del vídeo dentro del hueco de la foto (tanda 29, T2): la caja que ocupa el vídeo con
- * `contain` (centrada, con las proporciones del vídeo; cuadrado si aún no se saben). El vídeo se
- * pinta `RECORTE_VIDEO` px más grande por cada lado y el marco lo recorta: así el BORDE del
- * fotograma, que Chrome mezcla con negro al escalar (`zoom`, `transform` y escalas de Windows del
- * 125 o 150 %), queda siempre fuera de la vista. Los vídeos tienen el borde blanco: no se pierde nada.
+ * El VÍDEO dentro de su marco (tanda 29, T2): el marco tiene las proporciones del vídeo y su caja
+ * con `contain` dentro del hueco (con unidades de contenedor, sin medir en px: medir redondeaba a
+ * px enteros y dejaba una rendija abajo y a la derecha). El vídeo se pinta un `AMPLIACION_VIDEO`
+ * más grande (un 3 %), centrado, y el marco lo recorta con `overflow: hidden` y el radio del hueco:
+ * el BORDE del fotograma, que Chrome oscurece al escalar (`zoom`, `transform`, escalas de Windows
+ * del 125 o 150 % y pantallas de 27"), nunca queda a la vista, sea cual sea el vídeo o la escala.
  */
-export const RECORTE_VIDEO = 2;
-export function marcoVideo(
-  hueco: { ancho: number; alto: number },
-  video: { ancho: number; alto: number },
-): Caja {
-  const r = video.ancho > 0 && video.alto > 0 ? video.ancho / video.alto : 1;
-  if (!(hueco.ancho > 0 && hueco.alto > 0)) return { izquierda: 0, arriba: 0, ancho: 0, alto: 0 };
-  const ancho = Math.min(hueco.ancho, hueco.alto * r);
-  const alto = ancho / r;
-  return { izquierda: (hueco.ancho - ancho) / 2, arriba: (hueco.alto - alto) / 2, ancho, alto };
+export const AMPLIACION_VIDEO = 0.03;
+
+/** El estilo del vídeo ampliado dentro de su marco (en %, centrado). */
+export function vistaAmpliada(ampliacion = AMPLIACION_VIDEO) {
+  const lado = Number((100 * (1 + ampliacion)).toFixed(3));
+  const borde = Number(((-100 * ampliacion) / 2).toFixed(3));
+  return { left: `${borde}%`, top: `${borde}%`, width: `${lado}%`, height: `${lado}%` };
 }
 
 /**

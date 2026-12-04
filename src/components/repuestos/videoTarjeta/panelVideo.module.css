@@ -9,7 +9,7 @@
   position: fixed;
   z-index: 45;
   transform-origin: 0 0;
-  will-change: transform;
+  /* Sin `will-change` (tanda 29, T2): una capa permanente podía dejar el vídeo sin recortar. */
 }
 
 /* La copia de la tarjeta llena el marco (su caja es la de la tarjeta, ampliada con `zoom`). */

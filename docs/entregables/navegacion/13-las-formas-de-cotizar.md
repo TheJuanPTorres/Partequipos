@@ -4,7 +4,7 @@
 
 Desde casi cualquier página un cliente puede pedir una cotización. Hay tres formas: la **ventana del formulario**, el **formulario de la página** y **WhatsApp**. Todas llevan al equipo comercial; la diferencia es cuánta información viaja ya escrita.
 
-## 1. La ventana del formulario
+## La ventana del formulario
 
 Aparece al pulsar **Cotizar**, **Cotizar este equipo** o **Avísame** en una tarjeta o ficha. Se abre encima de la página, sin salir de ella, con el equipo, el producto o el grupo ya escrito en el mensaje.
 
@@ -21,7 +21,7 @@ Los botones que la abren:
 
 [[lado-a-lado: capturas/nav-13-1-escritorio.jpg | capturas/nav-13-1-movil.jpg | La ventana del formulario sobre la ficha de un equipo]]
 
-## 2. El formulario de la página
+## El formulario de la página
 
 Muchas páginas terminan con un formulario fijo, bajo títulos como «Si deseas más información, contáctanos» o «Cotización: <nombre del equipo>». Pide:
 
@@ -35,7 +35,7 @@ Muchas páginas terminan con un formulario fijo, bajo títulos como «Si deseas 
 
 Al enviar, el cliente ve «¡Recibimos tu solicitud!». Si algún campo falla, la web lo señala y conserva lo escrito.
 
-## 3. WhatsApp
+## WhatsApp
 
 Hay tres puertas:
 

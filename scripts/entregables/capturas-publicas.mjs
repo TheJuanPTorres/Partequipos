@@ -109,7 +109,7 @@ const L = {
     antes: async (p) => {
       await p.locator("header button[aria-label='Buscar']").filter({ visible: true }).first().click();
       const campo = p.locator("#cab-buscar");
-      await campo.fill("320d");
+      await campo.fill("zx130");
       await p.waitForTimeout(1500);
     },
     zona: ["alto", 600, 800],

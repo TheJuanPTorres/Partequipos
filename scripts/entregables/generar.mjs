@@ -75,7 +75,7 @@ function ladoAlado(md, para) {
   return md.replace(LADO, (_, a, b, pie) => {
     if (para === "typst") {
       const caja = (f) =>
-        `box(stroke: 0.6pt + rgb("#d0d0d0"), radius: 3pt, clip: true, image("capturas/${path.basename(f)}", width: 100%))`;
+        `context { let anchos = (${f === a ? "10.6cm" : "5.4cm"}); let im = image("capturas/${path.basename(f)}", width: anchos); let h = calc.min(measure(im).height, 14cm); box(stroke: 0.6pt + rgb("#d0d0d0"), radius: 3pt, clip: true, height: h, image("capturas/${path.basename(f)}", width: 100%)) }`;
       return [
         "",
         "```{=typst}",

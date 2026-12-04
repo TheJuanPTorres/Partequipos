@@ -1,19 +1,21 @@
 "use client";
 
-import { IconChevronDown, type Icon } from "@tabler/icons-react";
+import { IconChevronDown } from "@tabler/icons-react";
 import { AnimateHeight, useNav, usePreferences } from "@payloadcms/ui";
 import { PREFERENCE_KEYS } from "payload/shared";
 import { useState } from "react";
 
 import { idDeGrupo } from "@/lib/panel/menu";
 
-import { ICONOS_DE_GRUPO, TAMANO_ICONO } from "./iconos";
+import { useBarraLateral } from "./BarraLateral";
+import { TAMANO_ICONO } from "./iconos";
 
 /**
  * Grupo del menú lateral. Sustituye a `NavGroup` de Payload para poder añadir
  * dos cosas que su versión no tiene:
  *
- * 1. **Icono del grupo**, del sistema de diseño del cliente.
+ * 1. **Icono del grupo**, del sistema de diseño del cliente. Desde la tanda 30 (T3) el título va
+ *    sin icono: lo llevan las entradas, y dos iconos por fila eran ruido.
  * 2. **`aria-expanded` y `aria-controls`.** El botón de Payload 3.88 solo lleva
  *    `class`, `tabindex` y `type` (comprobado en el código instalado): con un
  *    lector de pantalla no se anuncia si el grupo está abierto o cerrado.
@@ -28,6 +30,10 @@ import { ICONOS_DE_GRUPO, TAMANO_ICONO } from "./iconos";
  *   teclado. Replicarlo a mano habría sido fácil de hacer mal.
  * - **`tabIndex = -1` con el menú cerrado** (móvil), que es lo que impide
  *   tabular hacia un menú que no se ve.
+ *
+ * **Barra plegada (tanda 30, T3):** el grupo no tiene título ni se pliega: un separador y sus
+ * entradas como iconos, todas a la vista (un grupo plegado escondería iconos sin forma de verlos).
+ * Es un `role="group"` con el nombre del grupo, para los lectores de pantalla.
  *
  * `abierto` llega resuelto desde el servidor. Hoy es siempre «abierto salvo que
  * el usuario lo plegara»; si dirección decide que los grupos arranquen
@@ -47,9 +53,8 @@ export function GrupoNav({
   const [animar, setAnimar] = useState(false);
   const { setPreference } = usePreferences();
   const { navOpen } = useNav();
+  const { plegada } = useBarraLateral();
 
-  // Un grupo desconocido sale sin icono (lo vigila `grupos.test.ts`).
-  const Icono: Icon | undefined = (ICONOS_DE_GRUPO as Record<string, Icon>)[nombre];
   /*
    * Identificador sin espacios ni tildes: desde la F1 hay grupos de varias
    * palabras («Páginas y blog»), y un `id` con espacios rompería
@@ -63,6 +68,18 @@ export function GrupoNav({
     // `merge: true` y la misma forma que Payload: no se pisan otros grupos.
     void setPreference(PREFERENCE_KEYS.NAV, { groups: { [nombre]: { open: plegado } } }, true);
     setPlegado(!plegado);
+  }
+
+  if (plegada) {
+    return (
+      <div
+        aria-label={nombre}
+        className={`nav-group nav-group--${clave} nav-group--barra`}
+        role="group"
+      >
+        <div className="nav-group__content">{children}</div>
+      </div>
+    );
   }
 
   return (
@@ -80,10 +97,7 @@ export function GrupoNav({
         tabIndex={!navOpen ? -1 : 0}
         type="button"
       >
-        <div className="nav-group__label">
-          {Icono ? <Icono aria-hidden="true" size={TAMANO_ICONO} /> : null}
-          {nombre}
-        </div>
+        <div className="nav-group__label">{nombre}</div>
         <div className="nav-group__indicator">
           <IconChevronDown
             aria-hidden="true"

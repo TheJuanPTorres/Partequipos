@@ -11,11 +11,19 @@ import {
   SOLO_ADMINISTRADOR,
   type GrupoDelMenu,
 } from "@/lib/panel/menu";
+import {
+  CLAVE_MENU_PLEGADO,
+  etiquetaRol,
+  iniciales,
+  leerPlegado,
+  nombreVisible,
+} from "@/lib/panel/barraLateral";
 import { CLAVE_ORDEN_MENU, leerOrdenMenu } from "@/lib/panel/ordenMenu";
 import { esAdministrador } from "@/lib/seguridad/acceso";
 
+import { BarraLateral } from "./BarraLateral";
 import { MenuCliente, type EntradaMenu, type GrupoMenu } from "./MenuCliente";
-import { Salir } from "./Salir";
+import { TarjetaUsuario } from "./TarjetaUsuario";
 
 /**
  * MENÚ LATERAL PROPIO DEL PANEL (`admin.components.Nav`).
@@ -142,10 +150,12 @@ export default async function Nav(props: { req?: PayloadRequest } & ServerProps)
 
   const gruposDePayload = groupNavItems(entidades, permissions, i18n);
 
-  const [preferencia, ordenGuardado] = await Promise.all([
+  const [preferencia, ordenGuardado, plegada] = await Promise.all([
     leerPreferencia(req, PREFERENCE_KEYS.NAV) as Promise<PreferenciaNav | null>,
     // Orden propio del usuario (tanda 29 t4): se aplica en `MenuCliente`, sobre el de `menu.ts`.
     leerPreferencia(req, CLAVE_ORDEN_MENU).then(leerOrdenMenu),
+    // Menú plegado en barra de iconos (tanda 30, T3): sale ya plegado del servidor, sin salto.
+    leerPreferencia(req, CLAVE_MENU_PLEGADO).then(leerPlegado),
   ]);
   const adminRoute = payload.config.routes.admin;
   const ruta = (path: `/${string}`) => formatAdminURL({ adminRoute, path });
@@ -250,18 +260,28 @@ export default async function Nav(props: { req?: PayloadRequest } & ServerProps)
       serverProps,
     });
 
+  // Tarjeta del usuario (tanda 30, T3). Las cuentas no tienen nombre: se usa el correo.
+  const cuenta = user as { email?: string | null; nombre?: string | null; rol?: unknown } | null;
+  const usuario = {
+    iniciales: iniciales(cuenta?.nombre, cuenta?.email),
+    nombre: nombreVisible(cuenta?.nombre, cuenta?.email),
+    rol: etiquetaRol(cuenta?.rol),
+  };
+
   return (
     <NavWrapper baseClass="nav">
-      {renderizar(beforeNav)}
-      <nav className="nav__wrap">
-        {renderizar(beforeNavLinks)}
-        <MenuCliente grupos={grupos} ordenGuardado={ordenGuardado} />
-        {renderizar(afterNavLinks)}
-        <div className="nav__controls">
-          <Salir />
-        </div>
-      </nav>
-      {renderizar(afterNav)}
+      <BarraLateral plegadaInicial={plegada} rutaPortada={ruta("/")}>
+        {renderizar(beforeNav)}
+        <nav aria-label="Menú del panel" className="nav__wrap">
+          {renderizar(beforeNavLinks)}
+          <MenuCliente grupos={grupos} ordenGuardado={ordenGuardado} />
+          {renderizar(afterNavLinks)}
+          <div className="nav__controls">
+            <TarjetaUsuario {...usuario} />
+          </div>
+        </nav>
+        {renderizar(afterNav)}
+      </BarraLateral>
       <div className="nav__header">
         <div className="nav__header-content">
           <NavHamburger baseClass="nav" />

@@ -14,8 +14,9 @@ import {
   type OrdenMenu,
 } from "@/lib/panel/ordenMenu";
 
+import { propsDeGlobo, useBarraLateral } from "./BarraLateral";
 import { GrupoNav } from "./GrupoNav";
-import { TAMANO_ICONO } from "./iconos";
+import { iconoDeEntrada, TAMANO_ICONO } from "./iconos";
 import { OrdenarMenu } from "./OrdenarMenu";
 
 export type EntradaMenu = {
@@ -65,6 +66,7 @@ export function MenuCliente({
   const pathname = usePathname();
   const { navOpen } = useNav();
   const { setPreference } = usePreferences();
+  const barra = useBarraLateral();
   // Orden propio de este usuario (tanda 29 t4, `ordenMenu.ts`), sobre el por defecto de `menu.ts`.
   const [orden, setOrden] = useState<OrdenMenu | null>(ordenGuardado);
   const [ordenando, setOrdenando] = useState(false);
@@ -103,12 +105,31 @@ export function MenuCliente({
       {grupos.map((grupo) => (
         <GrupoNav abierto={grupo.abierto} key={grupo.nombre} nombre={grupo.nombre}>
           {grupo.entradas.map((entrada) => {
+            const Icono = iconoDeEntrada(entrada.clave);
+            const esActiva = entrada.clave === activa;
+            const nombreGlobo = entrada.contador
+              ? `${entrada.label} (${entrada.contador} sin atender)`
+              : entrada.label;
+            /*
+             * Plegada, el nombre sigue en el DOM (solo para lectores): es el nombre accesible del
+             * enlace. El globo es una copia visual (`aria-hidden`).
+             */
             const contenido = (
               <>
-                {entrada.clave === activa ? <div className="nav__link-indicator" /> : null}
-                <span className="nav__link-label">{entrada.label}</span>
+                {esActiva ? <div className="nav__link-indicator" /> : null}
+                <span className="nav__link-icono">
+                  <Icono aria-hidden="true" size={TAMANO_ICONO + 2} stroke={1.75} />
+                  {entrada.contador && barra.plegada ? (
+                    <span aria-hidden="true" className="pq-nav-contador pq-nav-contador--punto">
+                      {entrada.contador > 99 ? "99+" : entrada.contador}
+                    </span>
+                  ) : null}
+                </span>
+                <span className={barra.plegada ? "pq-solo-lectores" : "nav__link-label"}>
+                  {entrada.label}
+                </span>
                 {entrada.contador ? (
-                  <span className="pq-nav-contador">
+                  <span className={barra.plegada ? "pq-solo-lectores" : "pq-nav-contador"}>
                     {entrada.contador}
                     <span className="sr-only"> sin atender</span>
                   </span>
@@ -118,7 +139,13 @@ export function MenuCliente({
 
             if (pathname === entrada.href) {
               return (
-                <div className="nav__link" id={entrada.id} key={entrada.clave}>
+                <div
+                  aria-current="page"
+                  className="nav__link nav__link--activa"
+                  id={entrada.id}
+                  key={entrada.clave}
+                  {...propsDeGlobo(barra, nombreGlobo)}
+                >
                   {contenido}
                 </div>
               );
@@ -126,11 +153,13 @@ export function MenuCliente({
 
             return (
               <Link
-                className="nav__link"
+                aria-current={esActiva ? "page" : undefined}
+                className={`nav__link${esActiva ? " nav__link--activa" : ""}`}
                 href={entrada.href}
                 id={entrada.id}
                 key={entrada.clave}
                 prefetch={false}
+                {...propsDeGlobo(barra, nombreGlobo)}
               >
                 {contenido}
               </Link>
@@ -139,14 +168,20 @@ export function MenuCliente({
         </GrupoNav>
       ))}
       <button
+        aria-label={barra.plegada ? "Ordenar menú" : undefined}
         className="pq-nav-ordenar"
-        onClick={() => setOrdenando(true)}
+        onClick={() => {
+          // Plegada no cabe el editor de orden: primero se despliega.
+          if (barra.plegada) barra.desplegar();
+          setOrdenando(true);
+        }}
         ref={botonOrdenar}
         tabIndex={!navOpen ? -1 : 0}
         type="button"
+        {...propsDeGlobo(barra, "Ordenar menú")}
       >
         <IconArrowsSort aria-hidden="true" size={TAMANO_ICONO} />
-        Ordenar menú
+        {barra.plegada ? null : "Ordenar menú"}
       </button>
     </>
   );

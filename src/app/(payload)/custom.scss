@@ -3514,3 +3514,432 @@ html[data-theme="dark"] :is(.auth-fields, .where-builder, .group-by-builder, .up
   outline: var(--accessibility-outline);
   outline-offset: 2px;
 }
+
+
+/* =========================================================================
+ * MENÚ LATERAL REDISEÑADO (tanda 30, T3; `components/admin/Nav/BarraLateral.tsx`)
+ *
+ * Escritorio (> 1024 px): columna siempre a la vista, desplegada (275 px) o plegada en barra de
+ * iconos (64 px), con animación de 200 ms. El ancho cambia con `:root:has(.pq-barra--plegada)`,
+ * así que ya sale bien del servidor. Móvil y tableta (≤ 1024 px): cajón deslizante con fondo.
+ * Rojo de marca #e5242d solo en lo que no es texto (icono activo, avatar, contador): el texto va
+ * en el color de texto del tema, con contraste AA en claro y oscuro. Sin animación con
+ * `prefers-reduced-motion`.
+ * ========================================================================= */
+:root {
+  --pq-rojo-marca: #e5242d;
+  --pq-barra-trans: 200ms ease;
+}
+
+/* La cabecera propia ocupa el sitio del botón de Payload: sin hueco arriba. */
+.nav__scroll {
+  --nav-padding-block-start: 0px;
+}
+
+/* El botón de cerrar de Payload dentro del menú (móvil): lo sustituye el de la cabecera propia. */
+.nav__header {
+  display: none;
+}
+
+.pq-barra {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100%;
+}
+
+.pq-barra__cuerpo {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.pq-barra__cuerpo > .nav__wrap {
+  flex-grow: 1;
+}
+
+.pq-barra__cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--app-header-height);
+  margin-bottom: 8px;
+  background: var(--theme-bg);
+}
+
+.pq-barra__logo {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 4px;
+  border-radius: var(--pq-radius-md);
+  color: inherit;
+}
+
+.pq-barra__wordmark {
+  display: block;
+  width: auto;
+  height: 24px;
+}
+
+.pq-barra__isotipo {
+  display: block;
+  width: 28px;
+  height: 28px;
+}
+
+.pq-barra__alternar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--pq-sidebar-border);
+  border-radius: 999px;
+  background: var(--theme-bg);
+  color: var(--pq-muted-foreground);
+  cursor: pointer;
+  transition:
+    background-color var(--pq-transicion),
+    color var(--pq-transicion);
+
+  &:hover {
+    background: var(--pq-sidebar-accent);
+    color: var(--pq-sidebar-accent-foreground);
+  }
+}
+
+.pq-barra__logo:focus-visible,
+.pq-barra__alternar:focus-visible,
+.pq-usuario__cuenta:focus-visible,
+.pq-usuario__salir:focus-visible {
+  outline: var(--accessibility-outline);
+  outline-offset: -2px;
+}
+
+/* --- Entradas: icono, nombre, píldora en la activa y hover suave ------------------------------ */
+.nav__link {
+  gap: 10px;
+  padding-block: 5px;
+  padding-inline: 10px;
+  border-radius: 999px;
+  transition:
+    background-color var(--pq-transicion),
+    color var(--pq-transicion);
+}
+
+.nav__link-icono {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  color: var(--pq-muted-foreground);
+}
+
+.nav__link-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* La píldora sustituye a la barra del activo. */
+.nav__link-indicator {
+  display: none;
+}
+
+.nav .nav__link--activa,
+.nav .nav__link--activa:hover,
+.nav .nav__link:has(.nav__link-indicator) {
+  background: color-mix(in oklab, var(--pq-rojo-marca) 12%, var(--theme-bg));
+  color: var(--theme-elevation-1000);
+  font-weight: 500;
+}
+
+.nav .nav__link--activa .nav__link-icono {
+  color: var(--pq-rojo-marca);
+}
+
+html[data-theme="dark"] .nav .nav__link--activa,
+html[data-theme="dark"] .nav .nav__link--activa:hover {
+  background: color-mix(in oklab, var(--pq-rojo-marca) 22%, var(--theme-bg));
+}
+
+/* Grupos: separador y título. */
+.nav-group {
+  margin-bottom: 0;
+  padding-block: 6px;
+}
+
+.nav-group + .nav-group {
+  border-top: 1px solid var(--pq-sidebar-border);
+}
+
+.nav-group__toggle {
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* Contador como punto sobre el icono (barra plegada). */
+.pq-nav-contador--punto {
+  position: absolute;
+  top: -7px;
+  inset-inline-end: -9px;
+  min-width: 16px;
+  padding-inline: 3px;
+  font-size: 10px;
+  line-height: 16px;
+  box-shadow: 0 0 0 2px var(--theme-bg);
+}
+
+/* --- Tarjeta del usuario ------------------------------------------------------------------- */
+.pq-usuario {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.pq-usuario__cuenta {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px;
+  border-radius: 14px;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--pq-transicion);
+
+  &:hover {
+    background: var(--pq-sidebar-accent);
+    color: var(--pq-sidebar-accent-foreground);
+  }
+}
+
+.pq-usuario__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--pq-rojo-marca);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.pq-usuario__datos {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.pq-usuario__nombre {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pq-usuario__rol {
+  color: var(--pq-muted-foreground);
+  font-size: 12px;
+}
+
+.pq-usuario__salir {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--pq-radius-md);
+  color: var(--pq-muted-foreground);
+  transition: background-color var(--pq-transicion);
+
+  &:hover {
+    background: var(--pq-sidebar-accent);
+    color: var(--pq-sidebar-accent-foreground);
+  }
+}
+
+/* --- Globo con el nombre (barra plegada) ----------------------------------------------------- */
+.pq-barra-globo {
+  position: fixed;
+  z-index: 100000;
+  max-width: 260px;
+  padding: 5px 10px;
+  border-radius: var(--pq-radius-md);
+  background: var(--pq-secondary-foreground);
+  color: var(--pq-background);
+  font-size: 13px;
+  line-height: 18px;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+/* --- Escritorio: columna fija, desplegada o plegada ------------------------------------------ */
+@media (min-width: 1025px) {
+  :root:has(.pq-barra--plegada) {
+    --nav-width: 64px;
+  }
+
+  .template-default,
+  .template-default--nav-hydrated,
+  .template-default--nav-hydrated.template-default--nav-open {
+    grid-template-columns: var(--nav-width) minmax(0, 1fr);
+    transition: grid-template-columns var(--pq-barra-trans);
+  }
+
+  .template-default .nav,
+  .template-default--nav-hydrated .nav {
+    display: block;
+    opacity: 1;
+    transition: width var(--pq-barra-trans);
+  }
+
+  /* El botón de Payload que esconde el menú entero: el de flecha lo sustituye. */
+  .template-default__nav-toggler-wrapper {
+    display: none;
+  }
+
+  .nav:has(.pq-barra--plegada) .nav__scroll {
+    --nav-padding-inline-start: 12px;
+    --nav-padding-inline-end: 12px;
+  }
+
+  .pq-barra--plegada {
+    .pq-barra__cabecera {
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      padding-block: 12px;
+    }
+
+    .nav-group__content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .nav__link {
+      justify-content: center;
+      width: 40px;
+      min-height: 40px;
+      padding: 0;
+      border-radius: 12px;
+    }
+
+    .pq-nav-ordenar {
+      justify-content: center;
+      align-self: center;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+    }
+
+    .pq-usuario {
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pq-usuario__cuenta {
+      flex: none;
+      padding: 3px;
+      border-radius: 999px;
+    }
+
+    .pq-usuario__datos {
+      display: none;
+    }
+  }
+}
+
+/* --- Móvil y tableta: cajón deslizante con fondo ---------------------------------------------- */
+@media (max-width: 1024px) {
+  .template-default,
+  .template-default--nav-open,
+  .template-default--nav-hydrated,
+  .template-default--nav-hydrated.template-default--nav-open {
+    grid-template-columns: 0 minmax(0, 1fr);
+  }
+
+  .template-default .nav,
+  .template-default--nav-hydrated .nav {
+    position: fixed;
+    z-index: 1001;
+    inset-block: 0;
+    inset-inline-start: 0;
+    display: block;
+    width: min(320px, 86vw);
+    height: 100dvh;
+    border-right: 1px solid var(--pq-sidebar-border);
+    background: var(--theme-bg);
+    opacity: 1;
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition:
+      transform var(--pq-barra-trans),
+      visibility 0s linear 200ms;
+  }
+
+  .template-default .nav.nav--nav-open {
+    visibility: visible;
+    transform: none;
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.28);
+    transition: transform var(--pq-barra-trans);
+  }
+
+  .nav__scroll {
+    --nav-padding-inline-start: 14px;
+    --nav-padding-inline-end: 14px;
+  }
+
+  /* Payload pone las entradas a 17,5 px en móvil; con icono, el tamaño de escritorio basta. */
+  .nav__link {
+    font-size: 14px;
+    line-height: 20px;
+    min-height: 40px;
+  }
+}
+
+.pq-barra-fondo {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  background: rgb(0 0 0 / 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--pq-barra-trans);
+
+  &--visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .template-default,
+  .template-default .nav,
+  .template-default .nav.nav--nav-open,
+  .pq-barra-fondo,
+  .nav__link,
+  .pq-barra__alternar {
+    transition: none;
+  }
+}

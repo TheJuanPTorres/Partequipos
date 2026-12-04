@@ -21,6 +21,11 @@ ISO/IEC/IEEE 29119-3.
 | 6   | Prueba con usuarios                  | `06-prueba-con-usuarios.md` | Acta vacía, para rellenar en la sesión                                                                 |
 | 7   | Conclusión y recomendación de salida | `07-conclusion.md`          | Provisional                                                                                            |
 
+## Anexo en este repositorio
+
+- **D. Informe de migración de contenido** (`anexo-d-migracion.md`): qué contenido del WordPress se
+  migró, qué no y por qué. Borrador.
+
 ## Anexos (fuera de este repositorio)
 
 La evidencia no se guarda aquí: el repositorio es público. Está en la carpeta de entregables del

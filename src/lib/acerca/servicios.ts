@@ -111,7 +111,7 @@ export async function comprobarArchivos(
         limit: 1,
         overrideAccess: true,
         pagination: false,
-        select: { url: true },
+        select: { _objectKey: true, filename: true, url: true },
         sort: "-updatedAt",
       });
       const url = (docs[0] as { url?: unknown } | undefined)?.url;

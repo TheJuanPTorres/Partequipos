@@ -185,9 +185,16 @@ try {
 
   // 02 · formulario vacío
   await p.goto(`${base}/admin/collections/modelos-repuesto/create`, { waitUntil: "networkidle" });
+  // La zona se mide desde el campo «Nombre» (no depende de si el menú lateral está abierto).
+  const cajaNombre = await p.locator("#field-nombre").boundingBox();
+  const xForm = Math.max(0, Math.floor(cajaNombre.x) - 40);
   await capturar(p, "repuestos-modelo-02-formulario", [{ loc: p.locator("#field-nombre"), n: 1 }], {
-    clip: { x: 260, y: 70, width: 1180, height: 430 },
+    clip: { x: xForm, y: 70, width: 1440 - xForm, height: 430 },
   });
+  // Ventana alta para ver el formulario entero sin capturar de página completa (la cabecera fija
+  // se repetiría a mitad de la imagen).
+  await p.setViewportSize({ width: 1440, height: 1500 });
+  await p.waitForTimeout(800);
 
   // 03 · formulario completo, con un ejemplo realista
   await p.locator("#field-nombre").fill(EJEMPLO);
@@ -233,7 +240,7 @@ try {
       { loc: p.locator("#field-codigo"), n: 4 },
       { loc: p.locator("#field-descripcion"), n: 5 },
     ],
-    { fullPage: true, clip: { x: 260, y: 70, width: 1180, height: Math.ceil(limite - 50) } },
+    { clip: { x: xForm, y: 70, width: 1440 - xForm, height: Math.ceil(limite - 50) } },
   );
 
   // NO se guarda nada: no se crea ninguna fila (el editor no puede borrarlas). La captura 04 se hace
@@ -273,7 +280,7 @@ try {
   const web = await ctx.newPage();
   await web.goto(url, { waitUntil: "networkidle" });
   await capturar(web, "repuestos-modelo-05-web", [], {
-    clip: { x: 200, y: 80, width: 1040, height: 600 },
+    clip: { x: 0, y: 60, width: 1440, height: 640 },
   });
   await ctx.close();
 

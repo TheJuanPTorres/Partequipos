@@ -29,7 +29,7 @@ Desde cualquier página puedes pedir una cotización. Hay varias formas, y las v
 
 - Cada capítulo habla de una zona de la web y termina en lo que debes recordar.
 - Las capturas se hacen en escritorio y en el móvil, porque la web se ve distinto en cada uno.
-- Los recuadros rojos con números señalan lo que se explica en el texto.
+- Cuando una captura lleva recuadros rojos con números, el pie de la figura dice qué señala cada uno.
 - Al final hay un glosario con las palabras que no conozcas.
 
 ## Qué significan las marcas del texto

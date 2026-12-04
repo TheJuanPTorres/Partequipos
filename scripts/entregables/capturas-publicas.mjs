@@ -92,7 +92,7 @@ const L = {
   "05-2": { ruta: FICHA, zona: ["alto", 1700, 2200] },
   "06-1": { ruta: U, zona: ["alto", 900, 1500] },
   "06-2": { ruta: `${U}excavadoras/`, zona: ["alto", 1300, 1800] },
-  "06-3": { ruta: `${U}excavadoras/miniexcavadora-hitachi-zx40u-5b-2018-111/`, zona: ["alto", 1700, 2200] },
+  "06-3": { ruta: `${U}excavadoras/`, primeraUnidad: true, zona: ["alto", 1700, 2200] },
   "07-1": { ruta: R, zona: ["alto", 900, 1500] },
   "07-2": { ruta: CAT, zona: ["alto", 1500, 2000] },
   "07-3": { ruta: M320, zona: ["alto", 1900, 2400] },
@@ -107,7 +107,7 @@ const L = {
   "12-1": {
     ruta: "/",
     antes: async (p) => {
-      await p.locator("header button[aria-label='Buscar']").first().click();
+      await p.locator("header button[aria-label='Buscar']").filter({ visible: true }).first().click();
       const campo = p.locator("#cab-buscar");
       await campo.fill("320d");
       await p.waitForTimeout(1500);
@@ -117,7 +117,11 @@ const L = {
   "13-1": {
     ruta: FICHA,
     antes: async (p) => {
-      await p.getByRole("button", { name: /Cotizar este equipo/i }).first().click();
+      await p
+        .getByRole("button", { name: /Cotizar/i })
+        .filter({ visible: true })
+        .first()
+        .click({ timeout: 8000 });
       await p.waitForTimeout(800);
     },
     zona: ["alto", 900, 1000],
@@ -168,6 +172,16 @@ async function capturar(browser, id, conf, ancho) {
   const page = await ctx.newPage();
   try {
     const r = await page.goto(origin + conf.ruta, { waitUntil: "networkidle", timeout: 60000 });
+    if (conf.primeraUnidad) {
+      const href = await page.evaluate(() => {
+        const a = [...document.querySelectorAll("main a[href]")].find((x) =>
+          /\/maquinaria-pesada-usada\/[^/]+\/[^/]+\/$/.test(new URL(x.href).pathname),
+        );
+        return a ? new URL(a.href).pathname : null;
+      });
+      if (href) await page.goto(origin + href, { waitUntil: "networkidle", timeout: 60000 });
+      else decir("  ⚠ 06-3: no hay ninguna unidad usada en la lista");
+    }
     if (!r || r.status() >= 400) decir(`  ⚠ ${id} ${ancho}: HTTP ${r?.status()} en ${conf.ruta}`);
     await page.addStyleTag({ content: "*{animation:none!important;transition:none!important}" });
     // Carga las secciones diferidas recorriendo la página.

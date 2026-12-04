@@ -22,8 +22,6 @@ Cuando un cliente busca repuestos para su máquina, entra por la marca, elige el
 
 2. Pulsa el botón **Crear**, junto al título «Modelos». Se abre el formulario vacío.
 
-   ![Formulario vacío de un modelo nuevo](capturas/repuestos-modelo-02-formulario.png)
-
 3. Escribe el **Nombre**: como quieres que salga en la página, por ejemplo «Excavadora Caterpillar 320D». El campo **Dirección web** (a la derecha) se rellena solo al guardar, a partir del nombre. No hace falta escribirlo.
 
 4. Elige la **Marca** en el desplegable. Después elige el **Tipo de equipo**: cada tipo se muestra con su marca («Excavadora · Caterpillar»), así que no los confundes. Solo aparecen los tipos de esa marca. Si cambias la marca, vuelve a elegir el tipo.

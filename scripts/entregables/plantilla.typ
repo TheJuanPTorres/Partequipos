@@ -126,7 +126,9 @@
   )
   show figure.where(kind: image): it => block(breakable: false, width: 100%)[
     #align(center)[
-      #box(width: 86%, stroke: 0.6pt + rgb("#d0d0d0"), radius: 3pt, clip: true, it.body)
+      #if it.body.func() == grid { it.body } else {
+        box(width: 86%, stroke: 0.6pt + rgb("#d0d0d0"), radius: 3pt, clip: true, it.body)
+      }
       #v(0.25em)
       #text(size: 8.5pt, fill: gris)[#it.caption]
     ]

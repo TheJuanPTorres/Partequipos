@@ -79,7 +79,7 @@ function ladoAlado(md, para) {
       return [
         "",
         "```{=typst}",
-        `#figure(grid(columns: (10.6cm, 5.4cm), column-gutter: 0.5cm, align: top, ${caja(a)}, ${caja(b)}), caption: [${pie}], kind: "lado", supplement: none)`,
+        `#figure(grid(columns: (10.6cm, 5.4cm), column-gutter: 0.5cm, align: top, ${caja(a)}, ${caja(b)}), caption: [${pie}])`,
         "```",
         "",
       ].join("\n");

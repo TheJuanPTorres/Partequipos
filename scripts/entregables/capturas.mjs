@@ -10,9 +10,9 @@
  * - Escritorio 1440 × 900 a 2x y móvil 390 a 2x. Nombres estables: `repuestos-modelo-NN-….png`.
  * - Los recuadros y números se dibujan aquí (no a mano) y se quitan después de cada captura.
  * - Cada captura se RECORTA a la zona del paso (clip) y sale a 2x, legible al 100 %.
- * - Los nombres que se ven son ejemplos realistas («Excavadora Caterpillar 320D»). Para guardar se usa
- *   una fila «QA-hhmmss» que el script BORRA al terminar (solo si su nombre empieza por «QA-»); la
- *   página pública que se enseña es la de un modelo real que ya existe.
+ * - Los nombres que se ven son ejemplos realistas («Excavadora Caterpillar 320D»). NO se guarda ni se crea
+ *   ninguna fila (el editor no puede borrarlas): la captura de «Ver en el sitio» y la web son de un
+ *   modelo real que ya existe.
  * - Salida: `<ENTREGABLES_SALIDA | ~/Desktop/partequipos-cierre/entregables>/capturas/`.
  * - Navegador: Chrome instalado (otra ruta con `CHROME_PATH`).
  */
@@ -42,16 +42,9 @@ const fallar = (m) => {
   process.exit(1);
 };
 
-// Cada pasada crea una fila con nombre único «QA-…» (solo para guardar) y la BORRA al terminar.
-// Lo que se ve en las capturas son ejemplos realistas, nunca el nombre de la fila de prueba.
-const ahora = new Date();
-const dos = (n) => String(n).padStart(2, "0");
-const sello = `${dos(ahora.getUTCHours())}${dos(ahora.getUTCMinutes())}${dos(ahora.getUTCSeconds())}`;
 const EJEMPLO = "Excavadora Caterpillar 320D";
 const MARCA = "Caterpillar";
 const TIPO = /^Excavadoras? · Caterpillar$/i;
-const nombreUsado = `QA-${sello}`;
-const extra = process.argv.filter((x) => /^--borrar=\d+$/.test(x)).map((x) => x.split("=")[1]);
 const base = (process.argv[2] ?? "").replace(/\/$/, "");
 if (!base) fallar("Uso: npm run entregables:capturas -- <url del preview>");
 const { hostname, origin } = new URL(base);
@@ -96,7 +89,7 @@ async function capturar(pagina, nombre, marcas = [], opciones = {}) {
         const b = document.createElement("div");
         b.textContent = String(n);
         b.style.cssText =
-          "position:absolute;left:-14px;top:-14px;width:26px;height:26px;border-radius:50%;background:#e5242d;color:#fff;font:700 14px/26px Arial;text-align:center";
+          "position:absolute;left:-22px;top:-22px;width:26px;height:26px;border-radius:50%;background:#e5242d;color:#fff;font:700 14px/26px Arial;text-align:center";
         d.appendChild(b);
         document.body.appendChild(d);
       });
@@ -142,10 +135,20 @@ try {
 
   // 01 · menú Repuestos y lista de Modelos (zona: menú y cabecera de la lista)
   await p.goto(`${base}/admin/collections/modelos-repuesto`, { waitUntil: "networkidle" });
+  // Con el menú lateral cerrado solo hay un botón de tres rayas: se abre antes de capturar.
+  const menu = p.locator('a[href$="/collections/modelos-repuesto"]').first();
+  if (!(await menu.isVisible().catch(() => false))) {
+    await p
+      .getByRole("button", { name: /menú|menu|navegaci/i })
+      .first()
+      .click()
+      .catch(() => {});
+    await p.waitForTimeout(800);
+  }
   const visibles = [];
   for (const [loc, n] of [
     [p.locator('a[href$="/collections/modelos-repuesto"]').first(), 1],
-    [p.getByText("Crear", { exact: true }).first(), 2],
+    [p.locator('a[href$="/collections/modelos-repuesto/create"]').first(), 2],
   ]) {
     if (await loc.isVisible().catch(() => false)) visibles.push({ loc, n });
     else decir(`· sin recuadro ${n}: elemento no visible`);
@@ -207,68 +210,9 @@ try {
     { fullPage: true, clip: { x: 260, y: 70, width: 1180, height: Math.ceil(limite - 50) } },
   );
 
-  // Para guardar, el nombre pasa a ser el de la fila de prueba (que se borrará al final)
-  await p.locator("#field-nombre").fill(nombreUsado);
-  await p.evaluate(() => window.scrollTo(0, 0));
-  await p
-    .getByRole("button", { name: /^Guardar$/ })
-    .first()
-    .click();
-  // Guardado = la dirección pasa a /modelos-repuesto/<id> o aparece «Ver en el sitio»
-  const guardado = await Promise.any([
-    p.waitForURL(/\/collections\/modelos-repuesto\/\d+/, { timeout: 15_000 }),
-    p
-      .getByRole("link", { name: /Ver en el sitio/i })
-      .first()
-      .waitFor({ timeout: 15_000 }),
-  ])
-    .then(() => true)
-    .catch(() => false);
-  if (!guardado) {
-    const avisos = await p
-      .locator(".Toastify, .field-error, .tooltip--show, [role='alert']")
-      .allInnerTexts()
-      .catch(() => []);
-    decir(`· el guardado no confirmó. Avisos del panel: ${JSON.stringify(avisos)}`);
-    await p.screenshot({ path: path.join(salida, "_depuracion-guardado.png"), fullPage: true });
-    fallar("El modelo no se guardó (ver _depuracion-guardado.png y los avisos de arriba).");
-  }
-  decir("✓ guardado");
-  const idFila = (p.url().match(/modelos-repuesto\/(\d+)/) ?? [])[1];
-
-  // 04 · zona de acciones del modelo guardado (sin el título, que lleva el nombre de la fila de prueba)
-  const verSitio = p.getByRole("link", { name: /Ver en el sitio/i }).first();
-  await verSitio.waitFor();
-  const caja = await verSitio.boundingBox();
-  await capturar(p, "repuestos-modelo-04-guardado", [{ loc: verSitio, n: 1 }], {
-    clip: { x: Math.max(0, caja.x - 360), y: Math.max(0, caja.y - 50), width: 760, height: 110 },
-  });
-
-  // Borrar la fila de prueba (solo si su nombre empieza por «QA-»), desde la página: así lleva la sesión
-  // y el permiso de la protección. `--borrar=<id>` limpia además una fila de una pasada anterior.
-  const borrarFila = async (id) => {
-    const api = `/api/modelos-repuesto/${id}/`;
-    const r = await p.evaluate(async (ruta) => {
-      const g = await fetch(ruta, { credentials: "include" });
-      const fila = await g.json();
-      if (!fila.nombre || !String(fila.nombre).startsWith("QA-"))
-        return { estado: "no-es-de-prueba", nombre: fila.nombre ?? null };
-      const d = await fetch(ruta, { method: "DELETE", credentials: "include" });
-      return { estado: d.ok ? "borrada" : `HTTP ${d.status}` };
-    }, api);
-    decir(
-      r.estado === "borrada"
-        ? `✓ fila de prueba ${id} borrada`
-        : `· fila ${id} NO borrada (${r.estado}): anotarla para la lista de JP`,
-    );
-  };
-  for (const id of [idFila, ...extra].filter(Boolean)) {
-    try {
-      await borrarFila(id);
-    } catch (e) {
-      decir(`· no se pudo borrar la fila ${id}: ${e.message}`);
-    }
-  }
+  // NO se guarda nada: no se crea ninguna fila (el editor no puede borrarlas). La captura 04 se hace
+  // sobre un modelo real ya guardado, que también muestra «Ver en el sitio».
+  p.on("dialog", (d) => d.accept().catch(() => {}));
 
   // Página pública de un modelo REAL que ya existe (el 320D de Caterpillar)
   await p.goto(`${base}/admin/collections/modelos-repuesto?search=320D`, {
@@ -290,6 +234,13 @@ try {
     .first()
     .getAttribute("href");
   if (!enlace) fallar("No encuentro «Ver en el sitio» en el modelo real.");
+  // 04 · zona de acciones de un modelo ya guardado
+  const verSitio = p.getByRole("link", { name: /Ver en el sitio/i }).first();
+  await verSitio.waitFor();
+  const caja = await verSitio.boundingBox();
+  await capturar(p, "repuestos-modelo-04-guardado", [{ loc: verSitio, n: 1 }], {
+    clip: { x: Math.max(0, caja.x - 560), y: Math.max(0, caja.y - 50), width: 1000, height: 120 },
+  });
   const url = new URL(enlace, base).toString();
 
   // 05 · web, escritorio

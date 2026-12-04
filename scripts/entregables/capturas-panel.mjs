@@ -563,7 +563,7 @@ try {
   });
   await paso("panel-nueva-2", async () => {
     await abrirFila(p, "equipos-nuevos");
-    const fila = lista(p, /Ficha técnica/i);
+    const fila = p.locator("#field-fichaTecnica").first();
     await abrirPrimeraFila(p, fila);
     await captura(p, "panel-nueva-2", {
       marcas: [

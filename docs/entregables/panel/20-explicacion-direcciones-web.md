@@ -1,9 +1,6 @@
 # Direcciones web
 
-<!-- Registro interno:
-Probado el: PENDIENTE (se rellena al ejecutar los pasos en el preview), versión \<commit\>.
-Borrador de texto: es una explicación, no lleva capturas.
--->
+<!-- Registro interno: es una explicación, no lleva capturas. Probado en el preview: PENDIENTE. -->
 
 Cada página de la web tiene una **dirección web** (por ejemplo, `/maquinaria-pesada/`). En el panel el campo se llama «Dirección web».
 

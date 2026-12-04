@@ -1,9 +1,6 @@
 # Datos personales (Ley 1581 de 2012)
 
-<!-- Registro interno:
-Probado el: PENDIENTE (se rellena al ejecutar los pasos en el preview), versión \<commit\>.
-Borrador de texto: es una explicación, no lleva capturas.
--->
+<!-- Registro interno: es una explicación, no lleva capturas. Probado en el preview: PENDIENTE. -->
 
 En Colombia, la **Ley 1581 de 2012** protege los datos personales. Esta página explica dónde los guarda la web y qué debes tener en cuenta al usar el panel.
 

@@ -12,7 +12,7 @@ const ENTORNO: Record<string, string> = {
 
 const ORIGEN = {
   panel: "los datos de este panel (abajo)",
-  vercel: "las variables de Vercel",
+  vercel: "la configuración del alojamiento (Vercel)",
 } as const;
 
 /**

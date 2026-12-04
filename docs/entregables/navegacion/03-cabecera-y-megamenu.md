@@ -15,7 +15,7 @@ De izquierda a derecha, en escritorio:
 5. El botón **Contáctanos**, que lleva a la página de contacto.
 6. El icono de búsqueda (**Buscar en el sitio**).
 
-[[lado-a-lado: capturas/nav-03-1-escritorio.png | capturas/nav-03-1-movil.png | La cabecera de la web. Escritorio: 1 logo, 2 menús, 3 Contáctanos, 4 buscador. Móvil: 1 logo, 2 buscador, 3 menú]]
+[[lado-a-lado: capturas/nav-03-1-escritorio.jpg | capturas/nav-03-1-movil.jpg | La cabecera de la web. Escritorio: 1 logo, 2 menús, 3 Contáctanos, 4 buscador. Móvil: 1 logo, 2 buscador, 3 menú]]
 
 ## El megamenú
 
@@ -53,7 +53,7 @@ Es el panel grande que se abre al elegir **Maquinaria Pesada**, **Repuestos** o 
 
 En el móvil la barra se reduce al logo, un icono de atención por WhatsApp (el auricular, a la izquierda), el icono de búsqueda y el botón de menú (**Abrir menú**). Al pulsarlo se abre un panel con las mismas zonas, que se despliegan con un toque. El mismo botón pasa a **Cerrar menú**.
 
-[[lado-a-lado: capturas/nav-03-2-escritorio.png | capturas/nav-03-2-movil.png | El megamenú de Repuestos abierto, y el menú del móvil]]
+[[lado-a-lado: capturas/nav-03-2-escritorio.jpg | capturas/nav-03-2-movil.jpg | El megamenú de Repuestos abierto, y el menú del móvil]]
 
 ## Qué debes recordar
 

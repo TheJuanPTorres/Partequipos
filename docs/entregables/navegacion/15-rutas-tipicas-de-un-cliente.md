@@ -14,7 +14,7 @@ Estas son las rutas que más se repiten en una llamada comercial. Cada una dice 
 
 Atajo: escribe «320D» en el buscador (capítulo 12) y elige el resultado.
 
-[[lado-a-lado: capturas/nav-15-1-escritorio.png | capturas/nav-15-1-movil.png | El modelo Excavadora Caterpillar 320D, en escritorio y en el móvil]]
+[[lado-a-lado: capturas/nav-15-1-escritorio.jpg | capturas/nav-15-1-movil.jpg | El modelo Excavadora Caterpillar 320D, en escritorio y en el móvil]]
 
 ## «Quiero una excavadora Hitachi nueva»
 

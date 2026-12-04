@@ -8,7 +8,7 @@ Aquí está el catálogo de equipos nuevos. Se llega desde **Maquinaria Pesada �
 
 `/maquinaria-pesada/maquinaria-pesada-nueva/tipos/` muestra una tarjeta por tipo: Excavadora, Retrocargadora, Minicargador, Miniexcavadora, Vibrocompactador, Motoniveladora, Pavimentadora y Bulldozer. Si escribes la dirección antigua `/maquinaria-pesada/maquinaria-pesada-nueva/`, la web te lleva sola a esta página.
 
-[[lado-a-lado: capturas/nav-05-1-escritorio.png | capturas/nav-05-1-movil.png | Maquinaria pesada nueva: los tipos de máquina, en escritorio y en el móvil]]
+[[lado-a-lado: capturas/nav-05-1-escritorio.jpg | capturas/nav-05-1-movil.jpg | Maquinaria pesada nueva: los tipos de máquina, en escritorio y en el móvil]]
 
 ## Una categoría (un tipo de máquina)
 
@@ -35,7 +35,7 @@ Es la página de un equipo concreto, por ejemplo la «Excavadora Hitachi LANDCRO
 5. **Contáctanos para recibir asesoría** y el formulario de cotización de ese equipo.
 6. **Testimonios** de clientes.
 
-[[lado-a-lado: capturas/nav-05-2-escritorio.png | capturas/nav-05-2-movil.png | La ficha de un equipo nuevo, en escritorio y en el móvil]]
+[[lado-a-lado: capturas/nav-05-2-escritorio.jpg | capturas/nav-05-2-movil.jpg | La ficha de un equipo nuevo, en escritorio y en el móvil]]
 
 ## Aditamentos
 

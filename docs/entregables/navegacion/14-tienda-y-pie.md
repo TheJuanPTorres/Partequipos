@@ -11,7 +11,7 @@ Partequipos tiene una tienda en línea aparte. La web la enlaza de dos formas:
 
 Si una página no tiene enlace en la tienda, el botón de carrito no aparece. No es un fallo.
 
-[[lado-a-lado: capturas/nav-14-1-escritorio.png | capturas/nav-14-1-movil.png | El botón «Ver en la tienda» en una categoría de repuestos]]
+[[lado-a-lado: capturas/nav-14-1-escritorio.jpg | capturas/nav-14-1-movil.jpg | El botón «Ver en la tienda» en una categoría de repuestos]]
 
 ## El pie de página
 
@@ -25,7 +25,7 @@ El pie está al final de todas las páginas. Tiene:
 6. Los enlaces legales: **Tratamiento de datos**, **Política de garantías**, **Código de ética** y **Términos campaña bonos**.
 7. La dirección, el teléfono y el correo de la empresa, y **Volver arriba**.
 
-[[lado-a-lado: capturas/nav-14-2-escritorio.png | capturas/nav-14-2-movil.png | El pie de página, en escritorio y en el móvil]]
+[[lado-a-lado: capturas/nav-14-2-escritorio.jpg | capturas/nav-14-2-movil.jpg | El pie de página, en escritorio y en el móvil]]
 
 > El pie se edita desde el panel. Si cambia un texto o un enlace, este manual se actualiza en su siguiente versión.
 

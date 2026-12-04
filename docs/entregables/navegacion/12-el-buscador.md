@@ -21,7 +21,7 @@ El buscador encuentra máquinas, repuestos y páginas escribiendo su nombre. Es 
 
 El campo de la página `/buscar/` sugiere probar con «Excavadora Hitachi», «ZX200» o «filtros Donaldson».
 
-[[lado-a-lado: capturas/nav-12-1-escritorio.png | capturas/nav-12-1-movil.png | El buscador con resultados, en escritorio y en el móvil]]
+[[lado-a-lado: capturas/nav-12-1-escritorio.jpg | capturas/nav-12-1-movil.jpg | El buscador con resultados, en escritorio y en el móvil]]
 
 ## Cuando no hay resultados
 

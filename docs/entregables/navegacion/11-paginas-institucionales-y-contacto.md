@@ -12,7 +12,7 @@ Estas son las páginas que hablan de la empresa y de cómo contactarla.
 2. **Marcas aliadas.**
 3. **Venta de Maquinaria pesada y repuestos,** con tres tarjetas: **Maquinaria Pesada Nueva**, **Maquinaria Pesada Usada** y **Repuestos para Maquinaria Pesada**.
 
-[[lado-a-lado: capturas/nav-11-1-escritorio.png | capturas/nav-11-1-movil.png | La página Nosotros, en escritorio y en el móvil]]
+[[lado-a-lado: capturas/nav-11-1-escritorio.jpg | capturas/nav-11-1-movil.jpg | La página Nosotros, en escritorio y en el móvil]]
 
 ## Trabaja con nosotros
 
@@ -26,7 +26,7 @@ Estas son las páginas que hablan de la empresa y de cómo contactarla.
 2. **Canales adicionales:** **Llámanos**, **Email** y **Dirección**.
 3. **Horario de atención.**
 
-[[lado-a-lado: capturas/nav-11-2-escritorio.png | capturas/nav-11-2-movil.png | La página de contacto, en escritorio y en el móvil]]
+[[lado-a-lado: capturas/nav-11-2-escritorio.jpg | capturas/nav-11-2-movil.jpg | La página de contacto, en escritorio y en el móvil]]
 
 ## Nuestras sedes
 

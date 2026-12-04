@@ -16,7 +16,7 @@ De arriba abajo:
 6. **¿Tuviste un accidente con tu maquinaria amarilla?** Los tres pasos del servicio de siniestros: **Valoración**, **Reparación** y **Repuestos**, con una galería.
 7. **Si deseas más información, contáctanos** y el formulario **Solicitud de servicio técnico**, que pide el nombre, el correo, el teléfono, la empresa, la ciudad y qué necesita el cliente.
 
-[[lado-a-lado: capturas/nav-09-1-escritorio.png | capturas/nav-09-1-movil.png | La página de Servicio técnico, en escritorio y en el móvil]]
+[[lado-a-lado: capturas/nav-09-1-escritorio.jpg | capturas/nav-09-1-movil.jpg | La página de Servicio técnico, en escritorio y en el móvil]]
 
 ## Cómo usarla con un cliente
 

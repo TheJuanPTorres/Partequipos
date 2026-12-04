@@ -8,7 +8,7 @@ La zona de lubricantes tiene una página general y, dentro, las líneas de cada 
 
 `/lubricantes/` presenta los lubricantes de Partequipos. Tiene el título «Nuestros Lubricantes», las marcas disponibles y un formulario, «Solicitud de información sobre lubricantes», para pedir información.
 
-[[lado-a-lado: capturas/nav-08-1-escritorio.png | capturas/nav-08-1-movil.png | La página general de lubricantes, en escritorio y en el móvil]]
+[[lado-a-lado: capturas/nav-08-1-escritorio.jpg | capturas/nav-08-1-movil.jpg | La página general de lubricantes, en escritorio y en el móvil]]
 
 ## Lubricantes Eni y sus líneas
 
@@ -26,7 +26,7 @@ Cada línea tiene su página, por ejemplo `/lubricantes/lubricantes-eni/engranaj
 
 Al final hay un formulario, «Solicitud de información sobre Lubricantes Engranajes», con la línea ya indicada.
 
-[[lado-a-lado: capturas/nav-08-2-escritorio.png | capturas/nav-08-2-movil.png | Una línea de lubricantes con sus productos, en escritorio y en el móvil]]
+[[lado-a-lado: capturas/nav-08-2-escritorio.jpg | capturas/nav-08-2-movil.jpg | Una línea de lubricantes con sus productos, en escritorio y en el móvil]]
 
 ## Otras marcas en el menú
 

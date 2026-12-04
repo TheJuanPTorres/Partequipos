@@ -63,4 +63,4 @@ Las direcciones de la web son largas pero siguen un orden. Por ejemplo, la pági
 
 Cada paso se parece a una miga de pan: si quitas el último trozo, subes un nivel.
 
-[[lado-a-lado: capturas/nav-02-1-escritorio.png | capturas/nav-02-1-movil.png | Portada de la web, en escritorio y en el móvil]]
+[[lado-a-lado: capturas/nav-02-1-escritorio.jpg | capturas/nav-02-1-movil.jpg | Portada de la web, en escritorio y en el móvil]]

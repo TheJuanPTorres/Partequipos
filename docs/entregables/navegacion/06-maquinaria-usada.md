@@ -8,7 +8,7 @@ La maquinaria usada se organiza por **categoría** y por **marca**, y cada unida
 
 `/maquinaria-pesada/maquinaria-pesada-usada/` muestra una tarjeta por categoría: **Excavadora**, **Aditamentos** y **Otros**. La categoría **Otros** (`…/maquinaria-pesada-usada/otros/`) reúne el resto de tipos: Bulldozer, Retrocargadora, Cargador Frontal, Minicargador, Motoniveladora…
 
-[[lado-a-lado: capturas/nav-06-1-escritorio.png | capturas/nav-06-1-movil.png | Maquinaria pesada usada: las categorías, en escritorio y en el móvil]]
+[[lado-a-lado: capturas/nav-06-1-escritorio.jpg | capturas/nav-06-1-movil.jpg | Maquinaria pesada usada: las categorías, en escritorio y en el móvil]]
 
 ## Una categoría: el listado de unidades
 
@@ -22,7 +22,7 @@ Al entrar a **Excavadora** ves todas las unidades disponibles, con foto, nombre 
 
 Cuando eliges un filtro, la dirección cambia (por ejemplo `?orden=anio`). Puedes copiar esa dirección para enviar a un cliente el listado ya filtrado.
 
-[[lado-a-lado: capturas/nav-06-2-escritorio.png | capturas/nav-06-2-movil.png | El listado de excavadoras usadas, con filtros y orden]]
+[[lado-a-lado: capturas/nav-06-2-escritorio.jpg | capturas/nav-06-2-movil.jpg | El listado de excavadoras usadas, con filtros y orden]]
 
 ## Una marca de usada
 
@@ -38,7 +38,7 @@ Cada unidad tiene su página. Muestra:
 4. **¿Te interesa esta unidad?** y el formulario de cotización.
 5. **Otras unidades de esta categoría**.
 
-[[lado-a-lado: capturas/nav-06-3-escritorio.png | capturas/nav-06-3-movil.png | La ficha de una unidad usada, en escritorio y en el móvil]]
+[[lado-a-lado: capturas/nav-06-3-escritorio.jpg | capturas/nav-06-3-movil.jpg | La ficha de una unidad usada, en escritorio y en el móvil]]
 
 ## Una categoría sin unidades
 

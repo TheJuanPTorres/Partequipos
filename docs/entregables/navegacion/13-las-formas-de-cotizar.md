@@ -19,7 +19,7 @@ Los botones que la abren:
 | Categoría de usados sin unidades       | **Avísame cuando llegue una** | La categoría                   |
 | Vacante de Trabaja con nosotros        | Enviar hoja de vida        | La vacante                        |
 
-[[lado-a-lado: capturas/nav-13-1-escritorio.png | capturas/nav-13-1-movil.png | La ventana del formulario sobre la ficha de un equipo]]
+[[lado-a-lado: capturas/nav-13-1-escritorio.jpg | capturas/nav-13-1-movil.jpg | La ventana del formulario sobre la ficha de un equipo]]
 
 ## 2. El formulario de la página
 
@@ -45,7 +45,7 @@ Hay tres puertas:
 
 También, en móvil, el icono de auricular de la cabecera abre WhatsApp.
 
-[[lado-a-lado: capturas/nav-13-2-escritorio.png | capturas/nav-13-2-movil.png | El formulario de una página y el botón de WhatsApp]]
+[[lado-a-lado: capturas/nav-13-2-escritorio.jpg | capturas/nav-13-2-movil.jpg | El formulario de una página y el botón de WhatsApp]]
 
 ## Cuál recomendar
 

@@ -8,13 +8,13 @@ El blog reúne artículos y noticias de Partequipos: consejos de mantenimiento, 
 
 `/noticias/` es el índice. Se titula «Nuestro Blog» y muestra los artículos más recientes como tarjetas con foto y título, con un enlace **Leer** en cada una. Si hay muchos, se reparten en varias páginas (`/noticias/pagina/2/`). El índice se puede filtrar por categoría y ordenar por **Más recientes**.
 
-[[lado-a-lado: capturas/nav-10-1-escritorio.png | capturas/nav-10-1-movil.png | El índice del blog, en escritorio y en el móvil]]
+[[lado-a-lado: capturas/nav-10-1-escritorio.jpg | capturas/nav-10-1-movil.jpg | El índice del blog, en escritorio y en el móvil]]
 
 ## Un artículo
 
 Un artículo vive en la raíz de la web, por ejemplo `/tornamesa-de-excavadora-sintomas-de-falla-y-cuando-cambiarla/`. Tiene el título, la fecha, una entradilla, el texto con sus fotos y títulos, una barra para **compartir**, un enlace a la categoría del sitio de la que habla (por ejemplo, la de repuestos) y tres **artículos relacionados** al final.
 
-[[lado-a-lado: capturas/nav-10-2-escritorio.png | capturas/nav-10-2-movil.png | Un artículo del blog, en escritorio y en el móvil]]
+[[lado-a-lado: capturas/nav-10-2-escritorio.jpg | capturas/nav-10-2-movil.jpg | Un artículo del blog, en escritorio y en el móvil]]
 
 ## Cómo usarlo en una conversación comercial
 

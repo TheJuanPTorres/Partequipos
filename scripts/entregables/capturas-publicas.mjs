@@ -133,6 +133,19 @@ const L = {
   "15-1": { ruta: M320, zona: ["alto", 800, 1000] },
 };
 
+/** PNG → JPEG de buena calidad (≤ 2000 px de ancho): el manual pesa < 15 MB. */
+async function aligerar(nombre) {
+  const sharp = createRequire(import.meta.url)("sharp");
+  const png = path.join(salida, nombre);
+  const buf = await sharp(png)
+    .resize({ width: 2000, withoutEnlargement: true })
+    .flatten({ background: "#fff" })
+    .jpeg({ quality: 82, mozjpeg: true })
+    .toBuffer();
+  fs.writeFileSync(png.replace(/\.png$/, ".jpg"), buf);
+  fs.unlinkSync(png);
+}
+
 async function dibujar(page, rects) {
   await page.evaluate((rs) => {
     rs.forEach((r, i) => {
@@ -162,7 +175,7 @@ async function rectDe(page, espec) {
 }
 
 async function capturar(browser, id, conf, ancho) {
-  const nombre = `nav-${id}-${ancho > 800 ? "escritorio" : "movil"}.png`;
+  const nombre = `nav-${id}-${ancho > 800 ? "escritorio" : "movil"}.png`; // se guarda como .jpg (ver aligerar)
   const ctx = await browser.newContext({
     viewport: { width: ancho, height: ancho > 800 ? 900 : 780 },
     deviceScaleFactor: 2,
@@ -211,6 +224,7 @@ async function capturar(browser, id, conf, ancho) {
     }
     if (conf.ventana) {
       await page.screenshot({ path: path.join(salida, nombre) });
+      await aligerar(nombre);
       decir(`✓ ${nombre} (ventana)`);
       return;
     }
@@ -219,6 +233,7 @@ async function capturar(browser, id, conf, ancho) {
       fullPage: true,
       clip: { x: 0, y, width: ancho, height: h },
     });
+    await aligerar(nombre);
     decir(`✓ ${nombre} (${rects.length} recuadros)`);
   } catch (e) {
     decir(`✗ ${nombre}: ${String(e.message).split("\n")[0]}`);

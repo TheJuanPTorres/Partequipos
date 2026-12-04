@@ -20,7 +20,7 @@ La portada (`/`) es la página de entrada. Resume la oferta de Partequipos y lle
 
 Debajo está el pie de página, con los enlaces de la empresa (capítulo 14).
 
-[[lado-a-lado: capturas/nav-04-1-escritorio.png | capturas/nav-04-1-movil.png | La portada, en escritorio y en el móvil]]
+[[lado-a-lado: capturas/nav-04-1-escritorio.jpg | capturas/nav-04-1-movil.jpg | La portada, en escritorio y en el móvil]]
 
 ## Cómo usarla con un cliente
 

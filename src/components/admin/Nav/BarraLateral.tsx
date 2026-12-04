@@ -1,7 +1,7 @@
 "use client";
 
 import { IconChevronLeft, IconX } from "@tabler/icons-react";
-import { Link, useNav, usePreferences } from "@payloadcms/ui";
+import { Link, useConfig, useNav, useTranslation } from "@payloadcms/ui";
 import { usePathname } from "next/navigation";
 import {
   createContext,
@@ -20,12 +20,15 @@ import { PartequiposWordmark } from "@/components/ui/partequipos-wordmark";
 import {
   CLAVE_MENU_GRUPO,
   CLAVE_MENU_PLEGADO,
+  COOKIE_MENU_PLEGADO,
   CONSULTA_CAJON,
   CONSULTA_ESTRECHA,
   esAtajoBuscar,
   esAtajoPlegar,
   posicionGlobo,
+  valorCookiePlegado,
 } from "@/lib/panel/barraLateral";
+import { crearGuardadoEnOrden } from "@/lib/panel/guardadoEnOrden";
 
 import { TAMANO_ICONO } from "./iconos";
 
@@ -123,18 +126,44 @@ const FOCO =
 export function BarraLateral({
   children,
   grupoInicial,
+  idUsuario,
   pie,
   plegadaInicial,
   rutaPortada,
 }: {
   children: ReactNode;
   grupoInicial: string | null | undefined;
+  /** Para la cookie del plegado (de quién es). */
+  idUsuario: string | number | null;
   pie: ReactNode;
   plegadaInicial: boolean;
   rutaPortada: string;
 }) {
   const { navOpen, setNavOpen } = useNav();
-  const { setPreference } = usePreferences();
+  const {
+    config: { routes, serverURL },
+  } = useConfig();
+  const { i18n } = useTranslation();
+  /*
+   * Plegado y grupo abierto se guardan EN ORDEN y con `keepalive` (`guardadoEnOrden.ts`): con el
+   * `setPreference` de Payload, dos cambios rápidos podían llegar desordenados o perderse en una
+   * recarga, y la barra volvía con el estado anterior. Mismo POST que el de Payload.
+   */
+  const [guardarEnOrden] = useState(() =>
+    crearGuardadoEnOrden((clave, valor) =>
+      fetch(`${serverURL ?? ""}${routes.api}/payload-preferences/${clave}`, {
+        body: JSON.stringify({ value: valor }),
+        credentials: "include",
+        headers: { "Accept-Language": i18n.language, "Content-Type": "application/json" },
+        keepalive: true,
+        method: "POST",
+      }),
+    ),
+  );
+  const setPreference = useCallback(
+    (clave: string, valor: unknown) => guardarEnOrden(clave, valor),
+    [guardarEnOrden],
+  );
   const pathname = usePathname();
   const cajon = useSyncExternalStore(cajonMq.suscribir, cajonMq.leer, falso);
   const estrecha = useSyncExternalStore(estrechaMq.suscribir, estrechaMq.leer, falso);
@@ -193,15 +222,19 @@ export function BarraLateral({
         return;
       }
       setPlegadaElegida(valor);
-      void setPreference(CLAVE_MENU_PLEGADO, { plegado: valor });
+      // Copia en el acto para la recarga siguiente (`COOKIE_MENU_PLEGADO`); la preferencia, en orden.
+      if (idUsuario !== null) {
+        document.cookie = `${COOKIE_MENU_PLEGADO}=${valorCookiePlegado(idUsuario, valor, Date.now())}; path=/; max-age=31536000; samesite=lax`;
+      }
+      setPreference(CLAVE_MENU_PLEGADO, { plegado: valor });
     },
-    [estrecha, setPreference],
+    [estrecha, idUsuario, setPreference],
   );
 
   const abrirGrupo = useCallback(
     (grupo: string | null, guardar = true) => {
       setGrupoAbierto(grupo);
-      if (guardar) void setPreference(CLAVE_MENU_GRUPO, { abierto: grupo });
+      if (guardar) setPreference(CLAVE_MENU_GRUPO, { abierto: grupo });
     },
     [setPreference],
   );

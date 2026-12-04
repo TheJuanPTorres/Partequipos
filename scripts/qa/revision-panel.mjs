@@ -265,6 +265,19 @@ try {
       const tema = /(?:^|; )payload-theme=(light|dark)/.exec(document.cookie)?.[1];
       if (tema) window.localStorage.setItem("pq-tema", tema === "dark" ? "oscuro" : "claro");
     });
+    /*
+     * Y la elección guardada en la CUENTA manda sobre las dos (`TemaPanel`): con «Según la hora»,
+     * de noche, la pasada «claro» pintaba en oscuro (pasada de C, 2026-12-04). Se responde aquí la
+     * lectura de esa preferencia con el tema de la pasada, sin escribir nada en la cuenta. Se
+     * registra DESPUÉS de la derivación, así que corre antes; lo demás sigue a la derivación.
+     */
+    await contexto.route(`${origin}/api/payload-preferences/pq-tema*`, (ruta) => {
+      if (ruta.request().method() !== "GET") return ruta.fallback();
+      return ruta.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({ key: "pq-tema", value: OSCURO ? "oscuro" : "claro" }),
+      });
+    });
     let pagina = await contexto.newPage();
     const errores = [];
     // Rutas que el propio script pide A PROPÓSITO para ver que el servidor las niega (sin

@@ -2,6 +2,7 @@ import { NavHamburger, NavWrapper } from "@payloadcms/next/client";
 import { RenderServerComponent } from "@payloadcms/ui/elements/RenderServerComponent";
 import { type EntityToGroup, EntityType, groupNavItems } from "@payloadcms/ui/shared";
 import type { PayloadRequest, ServerProps } from "payload";
+import { cookies } from "next/headers";
 import { formatAdminURL } from "payload/shared";
 
 import {
@@ -15,11 +16,14 @@ import {
 import {
   CLAVE_MENU_GRUPO,
   CLAVE_MENU_PLEGADO,
+  COOKIE_MENU_PLEGADO,
   etiquetaRol,
   iniciales,
+  leerCookiePlegado,
   leerGrupoAbierto,
   leerPlegado,
   nombreVisible,
+  plegadoMasReciente,
 } from "@/lib/panel/barraLateral";
 import { CLAVE_ORDEN_MENU, leerOrdenMenu } from "@/lib/panel/ordenMenu";
 import { esAdministrador } from "@/lib/seguridad/acceso";
@@ -77,8 +81,15 @@ import { TarjetaUsuario } from "./TarjetaUsuario";
  */
 
 async function leerPreferencia(req: PayloadRequest | undefined, clave: string): Promise<unknown> {
+  return (await leerPreferenciaConFecha(req, clave)).valor;
+}
+
+async function leerPreferenciaConFecha(
+  req: PayloadRequest | undefined,
+  clave: string,
+): Promise<{ valor: unknown; en: number | null }> {
   if (!req?.user?.collection) {
-    return null;
+    return { valor: null, en: null };
   }
 
   /*
@@ -103,7 +114,9 @@ async function leerPreferencia(req: PayloadRequest | undefined, clave: string): 
     },
   });
 
-  return docs?.[0]?.value ?? null;
+  const doc = docs?.[0];
+  const en = doc?.updatedAt ? Date.parse(doc.updatedAt) : NaN;
+  return { valor: doc?.value ?? null, en: Number.isNaN(en) ? null : en };
 }
 
 /**
@@ -181,7 +194,13 @@ export default async function Nav(props: { req?: PayloadRequest } & ServerProps)
     // Orden propio del usuario (tanda 29 t4): se aplica en `MenuCliente`, sobre el de `menu.ts`.
     leerPreferencia(req, CLAVE_ORDEN_MENU).then(leerOrdenMenu),
     // Menú plegado en barra de iconos (tanda 30, T3): sale ya plegado del servidor, sin salto.
-    leerPreferencia(req, CLAVE_MENU_PLEGADO).then(leerPlegado),
+    // Con la copia de este navegador si es más reciente (`COOKIE_MENU_PLEGADO`).
+    leerPreferenciaConFecha(req, CLAVE_MENU_PLEGADO).then(async ({ valor, en }) => {
+      const cookie = user
+        ? leerCookiePlegado((await cookies()).get(COOKIE_MENU_PLEGADO)?.value, user.id)
+        : null;
+      return plegadoMasReciente({ plegado: leerPlegado(valor), en }, cookie);
+    }),
   ]);
   const adminRoute = payload.config.routes.admin;
   const ruta = (path: `/${string}`) => formatAdminURL({ adminRoute, path });
@@ -302,6 +321,7 @@ export default async function Nav(props: { req?: PayloadRequest } & ServerProps)
     <NavWrapper baseClass="nav">
       <BarraLateral
         grupoInicial={grupoAbierto}
+        idUsuario={user?.id ?? null}
         pie={<TarjetaUsuario {...usuario} />}
         plegadaInicial={plegada}
         rutaPortada={ruta("/")}

@@ -11,6 +11,9 @@ import {
   leerPlegado,
   nombreVisible,
   posicionGlobo,
+  leerCookiePlegado,
+  plegadoMasReciente,
+  valorCookiePlegado,
   siguienteFoco,
 } from "./barraLateral";
 
@@ -135,5 +138,29 @@ describe("tanda 30 T3 v2", () => {
     assert.ok(!esAtajoPlegar({ key: "b", ctrlKey: true, shiftKey: true }));
     assert.ok(esAtajoBuscar({ key: "k", ctrlKey: true }));
     assert.ok(!esAtajoBuscar({ key: "k" }));
+  });
+});
+
+describe("plegado: cookie y preferencia", () => {
+  it("la cookie es del usuario y se lee igual que se escribe", () => {
+    const v = valorCookiePlegado(7, true, 1000);
+    assert.deepEqual(leerCookiePlegado(v, 7), { plegado: true, en: 1000 });
+    assert.equal(leerCookiePlegado(v, 8), null);
+    assert.equal(leerCookiePlegado("basura", 7), null);
+    assert.equal(leerCookiePlegado(undefined, 7), null);
+  });
+  it("gana lo más reciente", () => {
+    // La recarga llega antes que el POST: la preferencia aún dice desplegada, la cookie plegada.
+    assert.equal(
+      plegadoMasReciente({ plegado: false, en: 1000 }, { plegado: true, en: 2000 }),
+      true,
+    );
+    // Cambiado después en otro equipo: manda la preferencia.
+    assert.equal(
+      plegadoMasReciente({ plegado: false, en: 3000 }, { plegado: true, en: 2000 }),
+      false,
+    );
+    assert.equal(plegadoMasReciente({ plegado: true, en: null }, null), true);
+    assert.equal(plegadoMasReciente({ plegado: true, en: null }, { plegado: false, en: 1 }), false);
   });
 });

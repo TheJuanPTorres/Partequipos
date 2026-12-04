@@ -33,6 +33,38 @@ export function leerPlegado(valor: unknown): boolean {
   return false;
 }
 
+/**
+ * COPIA DEL PLEGADO EN UNA COOKIE (pasada de C, 2026-12-04). El POST de la preferencia puede
+ * llegar al servidor DESPUÉS que la recarga que lo sigue, y la barra volvía con el estado
+ * anterior. La cookie se escribe en el acto, antes de cualquier petición; el servidor se queda
+ * con lo más reciente entre ella y la preferencia guardada (que sigue al usuario en otros equipos).
+ * Valor: `<id del usuario>.<1|0>.<milisegundos>`.
+ */
+export const COOKIE_MENU_PLEGADO = "pq-menu-plegado";
+
+export function valorCookiePlegado(idUsuario: string | number, plegado: boolean, en: number) {
+  return `${idUsuario}.${plegado ? 1 : 0}.${Math.round(en)}`;
+}
+
+export function leerCookiePlegado(
+  valor: string | undefined,
+  idUsuario: string | number,
+): { plegado: boolean; en: number } | null {
+  const m = /^([^.]+)\.([01])\.(\d+)$/.exec(valor ?? "");
+  if (!m || m[1] !== String(idUsuario)) return null;
+  return { plegado: m[2] === "1", en: Number(m[3]) };
+}
+
+/** Lo más reciente entre la cookie de este navegador y la preferencia guardada. */
+export function plegadoMasReciente(
+  preferencia: { plegado: boolean; en: number | null },
+  cookie: { plegado: boolean; en: number } | null,
+): boolean {
+  if (!cookie) return preferencia.plegado;
+  if (preferencia.en === null || cookie.en >= preferencia.en) return cookie.plegado;
+  return preferencia.plegado;
+}
+
 /** Iniciales del avatar: dos letras del nombre de la cuenta o, sin nombre, del correo. */
 export function iniciales(nombre: string | null | undefined, correo: string | null | undefined) {
   const base = (nombre ?? "").trim() || (correo ?? "").split("@")[0] || "";

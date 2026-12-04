@@ -86,18 +86,26 @@ export function MenuCliente({
     grupos.flatMap((g) => g.entradas),
   );
   const grupoDeActiva = grupos.find((g) => g.entradas.some((e) => e.clave === activa))?.nombre;
-  const abierto = barra.grupoAbierto === undefined ? (grupoDeActiva ?? null) : barra.grupoAbierto;
+  /*
+   * El grupo de la página actual se abre al cargar y al navegar, aunque el guardado sea otro: el
+   * menú se vuelve a montar al navegar con el grupo que lee el servidor, que podía no ser el de la
+   * página (pasada de C del 2026-12-04: «Repuestos» abierto estando en Máquinas nuevas). Lo que el
+   * usuario abra o cierre EN ESTA PÁGINA manda desde ese momento, y se guarda como siempre.
+   */
+  const [elegidoEn, setElegidoEn] = useState<string | null>(null);
+  const elegidoAqui = elegidoEn === pathname;
+  const abierto =
+    !elegidoAqui && grupoDeActiva
+      ? grupoDeActiva
+      : barra.grupoAbierto === undefined
+        ? (grupoDeActiva ?? null)
+        : barra.grupoAbierto;
+  const alternarGrupo = (nombre: string) => {
+    setElegidoEn(pathname);
+    barra.abrirGrupo(abierto === nombre ? null : nombre);
+  };
   const buscando = !barra.plegada && consulta.trim() !== "";
   const mostrados = buscando ? filtrarMenu(grupos, consulta) : grupos;
-
-  // Al navegar a una sección de otro grupo, ese grupo se abre (sin guardarlo).
-  const activaAnterior = useRef(activa);
-  const { abrirGrupo } = barra;
-  useEffect(() => {
-    if (activaAnterior.current === activa) return;
-    activaAnterior.current = activa;
-    if (grupoDeActiva && grupoDeActiva !== abierto) abrirGrupo(grupoDeActiva, false);
-  }, [activa, grupoDeActiva, abierto, abrirGrupo]);
 
   // Píldora: se coloca sobre la entrada activa visible o, si su grupo está cerrado, sobre el grupo.
   const colocarPildora = useCallback(() => {
@@ -299,7 +307,10 @@ export function MenuCliente({
           data-grupo={grupo.nombre}
           data-nav-foco=""
           key={grupo.nombre}
-          onClick={() => barra.desplegar(grupo.nombre)}
+          onClick={() => {
+            setElegidoEn(pathname);
+            barra.desplegar(grupo.nombre);
+          }}
           tabIndex={tab}
           type="button"
           {...propsDeGlobo(barra, grupo.nombre)}
@@ -320,7 +331,7 @@ export function MenuCliente({
     return (
       <GrupoNav
         abierto={buscando || abierto === grupo.nombre}
-        alAlternar={() => barra.abrirGrupo(abierto === grupo.nombre ? null : grupo.nombre)}
+        alAlternar={() => alternarGrupo(grupo.nombre)}
         contador={contador || undefined}
         contieneActiva={contieneActiva}
         estatico={buscando}

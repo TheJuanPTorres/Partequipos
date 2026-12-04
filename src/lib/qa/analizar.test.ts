@@ -110,6 +110,22 @@ describe("tipoJsonLdEsperado", () => {
     assert.equal(tipoJsonLdEsperado("/maquinaria-pesada/a/b/c/d/e/"), "Product");
   });
 
+  it("Product en la ficha de repuesto de un tipo anidado (un nivel más abajo)", () => {
+    assert.equal(tipoJsonLdEsperado("/repuestos-maquinaria-pesada-colombia/a/b/c/d/e/"), "Product");
+  });
+
+  it("un tipo anidado de repuestos no es una ficha: tiene páginas debajo en el sitemap", () => {
+    const R = "/repuestos-maquinaria-pesada-colombia/a/b/c";
+    const enSitemap = new Set([`${R}/tipo/`, `${R}/tipo/modelo/`, `${R}/ficha/`]);
+    assert.equal(tipoJsonLdEsperado(`${R}/tipo/`, enSitemap), "BreadcrumbList");
+    assert.equal(tipoJsonLdEsperado(`${R}/ficha/`, enSitemap), "Product");
+    // Un nombre que solo empieza igual no cuenta como página de debajo.
+    assert.equal(
+      tipoJsonLdEsperado(`${R}/tipo/`, new Set([`${R}/tipo/`, `${R}/tipo-2/`])),
+      "Product",
+    );
+  });
+
   it("la portada no exige ninguno", () => {
     assert.equal(tipoJsonLdEsperado("/"), null);
   });
@@ -196,6 +212,17 @@ describe("enlaces internos", () => {
     );
     assert.equal(r.length, 1);
     assert.match(r[0]?.detalle ?? "", /\/inventada\//);
+  });
+
+  it("un enlace a una redirección es un aviso, no un enlace roto", () => {
+    const r = enlacesRotos(
+      { ruta: "/prueba/", estado: 200, html: '<a href="/vieja/">x</a><a href="/inventada/">y</a>' },
+      ctx({ rutasQueRedirigen: new Set(["/vieja/"]) }),
+    );
+    assert.deepEqual(
+      r.map((x) => `${x.gravedad}:${x.criterio}`),
+      ["aviso:enlace-redirige", "error:enlace-roto"],
+    );
   });
 
   it("no marca como roto un enlace a una ruta viva", () => {

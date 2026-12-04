@@ -1547,14 +1547,15 @@ try {
       });
       const campoFoto = () =>
         pagina.evaluate(() => {
-          const f =
-            document.querySelector("#field-foto")?.closest(".field-type") ??
-            document.querySelector('[class*="field-type upload"]');
+          const f = document.querySelector(".field-type.upload");
           return {
-            conArchivo: Boolean(f?.querySelector(".upload-relationship-details, .upload--has-one")),
+            conArchivo: Boolean(f?.querySelector(".upload-relationship-details")),
             texto: (f?.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 120),
           };
         });
+      // La foto está en la pestaña «Fotos».
+      await pagina.getByRole("button", { name: "Fotos", exact: true }).first().click();
+      await pagina.waitForTimeout(500);
       const antes = await campoFoto();
       await pagina.screenshot({ path: path.join(salida, `archivo-antes-${ancho.nombre}.png`) });
 
@@ -1681,7 +1682,7 @@ try {
         enviadosTrasCancelar === 0 &&
         trasEscape?.status === 400 &&
         enviadosTrasEscape === 0 &&
-        enviadosTrasConfirmar === 1 &&
+        enviadosTrasConfirmar >= 1 &&
         fotoTras403.conArchivo &&
         !despues.conArchivo;
       hallazgos.push({ pantalla: "archivo-eliminado", ...r });

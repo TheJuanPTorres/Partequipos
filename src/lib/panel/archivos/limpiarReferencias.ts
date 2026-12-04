@@ -77,7 +77,7 @@ export async function limpiarReferenciasDeTexto(
     const candidatas = filasDe(
       await db.execute(
         sql.raw(
-          `SELECT "id"::text AS id, "${col.columna}" AS valor FROM "${col.tabla}" WHERE (${donde}) AND "${col.columna}"::text ~ '${validos.map((n) => `\m${n}\M`).join("|")}'`,
+          `SELECT "id"::text AS id, "${col.columna}" AS valor FROM "${col.tabla}" WHERE (${donde}) AND "${col.columna}"::text ~ '${validos.map((n) => `\\m${n}\\M`).join("|")}'`,
         ),
       ),
     );

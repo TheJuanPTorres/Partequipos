@@ -3095,6 +3095,177 @@ try {
     }
 
     /*
+     * Modo `barra` (tanda 30, T3): el menú lateral rediseñado. A 1440: desplegado, plegado (con el
+     * botón de flecha), el globo con el nombre al pasar el ratón y con el foco, y otra vez
+     * desplegado (deja la preferencia como estaba). En móvil: el cajón (abre con el botón del menú,
+     * cierra con Esc y el foco vuelve a ese botón; abre y cierra tocando el fondo). Mide ancho,
+     * `aria-expanded`, contraste del activo y del rol, desbordes y que el editor se ve. Solo escribe
+     * la preferencia del menú plegado de la cuenta, y la devuelve a «desplegado».
+     */
+    if (MODO === "barra") {
+      const medir = () =>
+        pagina.evaluate(() => {
+          const lienzo = document.createElement("canvas").getContext("2d");
+          const rgb = (c) => {
+            lienzo.clearRect(0, 0, 1, 1);
+            lienzo.fillStyle = "#000";
+            lienzo.fillStyle = c;
+            lienzo.fillRect(0, 0, 1, 1);
+            return [...lienzo.getImageData(0, 0, 1, 1).data].slice(0, 3);
+          };
+          const lum = ([r, g, b]) => {
+            const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+            return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+          };
+          const fondoDe = (el) => {
+            for (let e = el; e; e = e.parentElement) {
+              const c = getComputedStyle(e).backgroundColor;
+              if (c && !/rgba\(0, 0, 0, 0\)|transparent/.test(c)) return c;
+            }
+            return "#fff";
+          };
+          const contraste = (el) => {
+            if (!el) return null;
+            const [x, y] = [lum(rgb(getComputedStyle(el).color)), lum(rgb(fondoDe(el)))].sort(
+              (m, n) => n - m,
+            );
+            return Math.round(((x + 0.05) / (y + 0.05)) * 100) / 100;
+          };
+          const nav = document.querySelector(".nav");
+          const r = nav?.getBoundingClientRect();
+          const boton = document.querySelector(".pq-barra__alternar");
+          const activa = document.querySelector(".nav__link--activa");
+          const globo = document.querySelector(".pq-barra-globo");
+          const main = document.querySelector(".template-default__wrap");
+          return {
+            ventana: `${window.innerWidth}×${window.innerHeight}`,
+            plegada: !!document.querySelector(".pq-barra--plegada"),
+            anchoMenu: r ? Math.round(r.width) : null,
+            menuVisible: r ? r.right > 0 && getComputedStyle(nav).visibility !== "hidden" : false,
+            inert: nav?.hasAttribute("inert") ?? null,
+            botonEtiqueta: boton?.getAttribute("aria-label"),
+            botonExpanded: boton?.getAttribute("aria-expanded"),
+            entradas: document.querySelectorAll(".nav__link").length,
+            iconos: document.querySelectorAll(".nav__link .nav__link-icono svg").length,
+            activa: activa?.textContent?.trim().slice(0, 40) ?? null,
+            contrasteActiva: contraste(activa?.querySelector(".nav__link-label") ?? activa),
+            contrasteRol: contraste(document.querySelector(".pq-usuario__rol")),
+            contrasteTitulo: contraste(document.querySelector(".nav-group__toggle")),
+            tarjeta:
+              document.querySelector(".pq-usuario")?.textContent?.trim().slice(0, 60) ?? null,
+            globo: globo && !globo.hidden ? globo.textContent : null,
+            fondoCajon: !!document.querySelector(".pq-barra-fondo--visible"),
+            foco: document.activeElement?.className?.toString().slice(0, 60) ?? null,
+            desbordeX: document.documentElement.scrollWidth - window.innerWidth,
+            editorVisible: main ? Math.round(main.getBoundingClientRect().width) : null,
+          };
+        });
+      const foto = (nombre) =>
+        pagina.screenshot({ path: path.join(salida, `${nombre}-${ancho.nombre}.png`) });
+      await pagina.goto(`${base}/admin/collections/equipos-nuevos`, { waitUntil: "networkidle" });
+      await pagina.waitForTimeout(1500);
+
+      if (!ancho.movil) {
+        // Si la cuenta tenía el menú plegado, se despliega primero.
+        if (await pagina.locator(".pq-barra--plegada").count()) {
+          await pagina.locator(".pq-barra__alternar").click();
+          await pagina.waitForTimeout(500);
+        }
+        await foto("barra-desplegada");
+        hallazgos.push({ pantalla: "barra-desplegada", ancho: ancho.nombre, ...(await medir()) });
+        await pagina.locator(".pq-barra__alternar").click();
+        await pagina.waitForTimeout(600);
+        await foto("barra-plegada");
+        hallazgos.push({ pantalla: "barra-plegada", ancho: ancho.nombre, ...(await medir()) });
+        // Globo con el ratón y con el teclado.
+        await pagina.locator(".nav__link").nth(3).hover();
+        await pagina.waitForTimeout(300);
+        await foto("barra-globo-raton");
+        hallazgos.push({ pantalla: "barra-globo-raton", ancho: ancho.nombre, ...(await medir()) });
+        await pagina.mouse.move(900, 500);
+        await pagina.locator(".pq-barra__alternar").focus();
+        await pagina.keyboard.press("Tab");
+        await pagina.waitForTimeout(300);
+        await foto("barra-globo-teclado");
+        hallazgos.push({
+          pantalla: "barra-globo-teclado",
+          ancho: ancho.nombre,
+          ...(await medir()),
+        });
+        await pagina.keyboard.press("Escape");
+        await pagina.waitForTimeout(200);
+        hallazgos.push({
+          pantalla: "barra-globo-esc",
+          ancho: ancho.nombre,
+          globo: (await medir()).globo,
+        });
+        // Se queda plegada al recargar.
+        await pagina.reload({ waitUntil: "networkidle" });
+        await pagina.waitForTimeout(1200);
+        hallazgos.push({
+          pantalla: "barra-plegada-recarga",
+          ancho: ancho.nombre,
+          ...(await medir()),
+        });
+        // Otros anchos de escritorio, plegada.
+        for (const v of [
+          { width: 1024, height: 768 },
+          { width: 1920, height: 1080 },
+          { width: 2560, height: 1440 },
+          { width: 720, height: 450 },
+        ]) {
+          await pagina.setViewportSize(v);
+          await pagina.waitForTimeout(500);
+          await pagina.screenshot({
+            path: path.join(salida, `barra-plegada-${v.width}x${v.height}.png`),
+          });
+          hallazgos.push({
+            pantalla: `barra-plegada-${v.width}x${v.height}`,
+            ancho: ancho.nombre,
+            ...(await medir()),
+          });
+        }
+        await pagina.setViewportSize(ancho.viewport);
+        await pagina.waitForTimeout(500);
+        // Deja la cuenta como estaba: desplegada.
+        await pagina.locator(".pq-barra__alternar").click();
+        await pagina.waitForTimeout(800);
+        hallazgos.push({
+          pantalla: "barra-desplegada-final",
+          ancho: ancho.nombre,
+          ...(await medir()),
+        });
+        await pagina.setViewportSize({ width: 768, height: 1024 });
+        await pagina.waitForTimeout(500);
+      }
+
+      // Cajón (móvil, y 768 en la pasada de escritorio).
+      const togglerCajon = pagina
+        .locator(".app-header__mobile-nav-toggler, .template-default__nav-toggler")
+        .filter({ visible: true })
+        .first();
+      hallazgos.push({ pantalla: "cajon-cerrado", ancho: ancho.nombre, ...(await medir()) });
+      await togglerCajon.click();
+      await pagina.waitForTimeout(500);
+      await foto("cajon-abierto");
+      hallazgos.push({ pantalla: "cajon-abierto", ancho: ancho.nombre, ...(await medir()) });
+      await pagina.keyboard.press("Escape");
+      await pagina.waitForTimeout(500);
+      hallazgos.push({ pantalla: "cajon-esc", ancho: ancho.nombre, ...(await medir()) });
+      await togglerCajon.click();
+      await pagina.waitForTimeout(500);
+      const vp = pagina.viewportSize();
+      await pagina.mouse.click(vp.width - 10, vp.height / 2);
+      await pagina.waitForTimeout(500);
+      hallazgos.push({ pantalla: "cajon-toque-fondo", ancho: ancho.nombre, ...(await medir()) });
+
+      hallazgos.push({ pantalla: "consola", ancho: ancho.nombre, errores });
+      hallazgos.push({ pantalla: "peticiones-fallidas", ancho: ancho.nombre, fallidas });
+      await contexto.close();
+      continue;
+    }
+
+    /*
      * Modo `pestanas` (2026-11-19, #507): las fichas con pestañas (Contenido · Fotos · Buscadores y
      * redes · Avanzado), solo a 1440: un equipo usado (maquinaria) y una línea de lubricantes.
      * Pulsa cada pestaña, la captura y anota qué pestañas ve la cuenta (un editor no ve

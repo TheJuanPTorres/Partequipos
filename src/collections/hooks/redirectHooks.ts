@@ -18,6 +18,7 @@ async function redirectsExistentes(
     depth: 0,
     limit: 0,
     overrideAccess: true,
+    select: { desde: true, hacia: true },
   });
 
   return docs
@@ -56,7 +57,10 @@ export const validarRedirect: CollectionBeforeValidateHook = async ({ data, req,
  * Aplana cadenas: si existía A → B y se crea B → C, A pasa a apuntar a C.
  * Los buscadores no siguen cadenas largas y cada salto diluye la señal.
  */
-export const aplanarCadenas: CollectionAfterChangeHook = async ({ doc, req }) => {
+export const aplanarCadenas: CollectionAfterChangeHook = async ({ doc, req, context }) => {
+  // Las actualizaciones que hace este mismo gancho no vuelven a aplanar (tanda 29 t6): antes cada
+  // una releía todas las redirecciones para no encontrar nada.
+  if (context?.saltarAplanado) return doc;
   try {
     const existentes = await redirectsExistentes(req, doc.id);
     const aActualizar = cadenasAAplanar({ desde: doc.desde, hacia: doc.hacia }, existentes);

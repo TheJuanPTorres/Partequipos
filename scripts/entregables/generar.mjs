@@ -102,7 +102,7 @@ function imagenesDe(md) {
 
 async function pdf(id, doc, md) {
   const r = await convert(
-    { from: "markdown+smart", to: "typst", wrap: "none" },
+    { from: "markdown+smart-citations", to: "typst", wrap: "none" },
     ladoAlado(md, "typst"),
     imagenesDe(ladoAlado(md, "docx")),
   );
@@ -131,7 +131,7 @@ async function word(id, doc, md) {
   const meta = `---\ntitle: ${JSON.stringify(doc.titulo)}\nsubtitle: ${JSON.stringify(doc.subtitulo)}\nauthor: ${JSON.stringify(config.autor)}\ndate: ${JSON.stringify(`${fecha} · versión ${doc.version}`)}\nlang: es-CO\n---\n\n`;
   const r = await convert(
     {
-      from: "markdown+smart",
+      from: "markdown+smart-citations",
       to: "docx",
       "output-file": `${id}.docx`,
       "table-of-contents": true,

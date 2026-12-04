@@ -118,7 +118,7 @@ const L = {
     ruta: FICHA,
     antes: async (p) => {
       await p
-        .getByRole("button", { name: /Cotizar/i })
+        .getByText("Cotizar este equipo")
         .filter({ visible: true })
         .first()
         .click({ timeout: 8000 });
@@ -208,6 +208,11 @@ async function capturar(browser, id, conf, ancho) {
     if (modo === "pie") {
       await page.evaluate((v) => scrollTo(0, v), y);
       await page.waitForTimeout(400);
+    }
+    if (conf.ventana) {
+      await page.screenshot({ path: path.join(salida, nombre) });
+      decir(`✓ ${nombre} (ventana)`);
+      return;
     }
     await page.screenshot({
       path: path.join(salida, nombre),

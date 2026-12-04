@@ -70,6 +70,11 @@ import { VacantesBuk } from "./globals/VacantesBuk";
 import { CorreoFormularios } from "./globals/CorreoFormularios";
 import { adaptadorCorreo } from "./lib/correo/adaptador";
 import { BLOQUES_DE_TEXTO } from "./lib/panel/archivos/consultaUsos";
+import {
+  conIntegridadDeArchivos,
+  conLimpiezaDeFormularios,
+  conLimpiezaDeFormulariosGlobal,
+} from "./lib/panel/archivos/limpiarReferencias";
 import { conListados } from "./lib/panel/listados";
 import { colaSoloPersonal, ejecutarColaSoloCron } from "./lib/publicacionProgramada";
 
@@ -205,7 +210,11 @@ export default buildConfig({
        * Traduce los avisos emergentes que Payload escribe en inglés en su código (el de reordenar
        * filas del orden por arrastre, errores de petición): `src/lib/panel/avisosEnIngles.ts`.
        */
-      providers: ["/components/admin/TraducirAvisos"],
+      providers: [
+        "/components/admin/TraducirAvisos",
+        // Eliminar un archivo en uso: aviso antes y el campo vacío al instante (tanda 30, T1).
+        "/components/admin/archivos/AvisoEliminarArchivo",
+      ],
       /*
        * Pantalla de acceso con el diseño `login-screen` del sistema del cliente.
        * La autenticación sigue siendo la de Payload; ver el componente y
@@ -238,71 +247,78 @@ export default buildConfig({
    * Registro de actividad (2026-11-28): quién cambió qué y cuándo, solo para el Administrador
    * (`src/lib/registro/`). Va por fuera, sobre las colecciones ya completas.
    */
-  collections: conRegistro(
-    conListados(
-      sinPestanaApi(
-        conUltimoEditor(
-          conVerEnElSitio([
-            // Leads de los formularios publicos. Unica coleccion con datos personales:
-            // su control de acceso de lectura es privado, no publico como el catalogo.
-            // Primero en el menu: es lo mas urgente de revisar (CLAUDE.md §10.11).
-            Solicitud,
-            // Repuestos: la ficha primero, luego sus clasificaciones.
-            ModeloRepuesto,
-            Marca,
-            TipoEquipo,
-            CategoriaTecnica,
-            // Maquinaria (ADR 0007): colecciones propias, separadas de las de repuestos.
-            EquipoNuevo,
-            EquipoUsado,
-            MarcaMaquinaria,
-            TipoMaquinaria,
-            CategoriaMaquinaria,
-            AtributoFicha,
-            CategoriaUsada,
-            MarcaUsada,
-            // Lubricantes: marca -> categoria de aplicacion. Dos niveles, no tres.
-            MarcaLubricante,
-            CategoriaLubricante,
-            // Páginas y blog. Los articulos se sirven en la raiz /{slug}/, igual que las
-            // paginas institucionales: de ahi el guardarrail de unicidad entre ambas.
-            PaginaInstitucional,
-            Articulo,
-            CategoriaBlog,
-            PreguntaFrecuente,
-            Testimonio,
-            Sede,
-            BusquedaSinResultado,
-            // Archivos. Los PDF (ficha técnica de los equipos nuevos) nunca en Media.
-            Media,
-            Documento,
-            Video,
-            Animacion,
-            Fuente,
-            // Configuracion (el global de SEO va el primero del grupo en el menú).
-            Redirects,
-            Users,
-            RegistroActividad,
-          ]),
+  // Integridad al eliminar un archivo (tanda 30, T1): `src/lib/panel/archivos/limpiarReferencias.ts`.
+  collections: conLimpiezaDeFormularios(
+    conIntegridadDeArchivos(
+      conRegistro(
+        conListados(
+          sinPestanaApi(
+            conUltimoEditor(
+              conVerEnElSitio([
+                // Leads de los formularios publicos. Unica coleccion con datos personales:
+                // su control de acceso de lectura es privado, no publico como el catalogo.
+                // Primero en el menu: es lo mas urgente de revisar (CLAUDE.md §10.11).
+                Solicitud,
+                // Repuestos: la ficha primero, luego sus clasificaciones.
+                ModeloRepuesto,
+                Marca,
+                TipoEquipo,
+                CategoriaTecnica,
+                // Maquinaria (ADR 0007): colecciones propias, separadas de las de repuestos.
+                EquipoNuevo,
+                EquipoUsado,
+                MarcaMaquinaria,
+                TipoMaquinaria,
+                CategoriaMaquinaria,
+                AtributoFicha,
+                CategoriaUsada,
+                MarcaUsada,
+                // Lubricantes: marca -> categoria de aplicacion. Dos niveles, no tres.
+                MarcaLubricante,
+                CategoriaLubricante,
+                // Páginas y blog. Los articulos se sirven en la raiz /{slug}/, igual que las
+                // paginas institucionales: de ahi el guardarrail de unicidad entre ambas.
+                PaginaInstitucional,
+                Articulo,
+                CategoriaBlog,
+                PreguntaFrecuente,
+                Testimonio,
+                Sede,
+                BusquedaSinResultado,
+                // Archivos. Los PDF (ficha técnica de los equipos nuevos) nunca en Media.
+                Media,
+                Documento,
+                Video,
+                Animacion,
+                Fuente,
+                // Configuracion (el global de SEO va el primero del grupo en el menú).
+                Redirects,
+                Users,
+                RegistroActividad,
+              ]),
+            ),
+          ),
         ),
       ),
     ),
   ),
   // Globales: contenido único, no listas. El pie de todas las páginas (§13 de
   // docs/diseno/decisiones-home-ux9.md).
-  globals: conRegistroGlobal(
-    sinPestanaApi([
-      Cabecera,
-      Pie,
-      Seo,
-      FichaProducto,
-      RepuestosMarca,
-      PaginasIndice,
-      VacantesBuk,
-      Buscador,
-      CorreoFormularios,
-      AparienciaPanel,
-    ]),
+  globals: conLimpiezaDeFormulariosGlobal(
+    conRegistroGlobal(
+      sinPestanaApi([
+        Cabecera,
+        Pie,
+        Seo,
+        FichaProducto,
+        RepuestosMarca,
+        PaginasIndice,
+        VacantesBuk,
+        Buscador,
+        CorreoFormularios,
+        AparienciaPanel,
+      ]),
+    ),
   ),
   // El «Documento en visor» también dentro del texto (2026-10-20): un PDF que se
   // lee como libro entre dos párrafos de una sección (`documentoVisor.ts`).

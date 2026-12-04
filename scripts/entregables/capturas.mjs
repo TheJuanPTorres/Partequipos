@@ -196,7 +196,7 @@ try {
   const cajaNombre = await p.locator("#field-nombre").boundingBox();
   const xForm = Math.max(0, Math.floor(cajaNombre.x) - 40);
   await capturar(p, "repuestos-modelo-02-formulario", [{ loc: p.locator("#field-nombre"), n: 1 }], {
-    clip: { x: xForm, y: 70, width: 1440 - xForm, height: 430 },
+    clip: { x: xForm, y: 100, width: 1440 - xForm, height: 420 },
   });
   // Ventana alta para ver el formulario entero sin capturar de página completa (la cabecera fija
   // se repetiría a mitad de la imagen).
@@ -247,7 +247,7 @@ try {
       { loc: p.locator("#field-codigo"), n: 4 },
       { loc: p.locator("#field-descripcion"), n: 5 },
     ],
-    { clip: { x: xForm, y: 70, width: 1440 - xForm, height: Math.ceil(limite - 50) } },
+    { clip: { x: xForm, y: 100, width: 1440 - xForm, height: Math.ceil(limite - 100 + 60) } },
   );
 
   // NO se guarda nada: no se crea ninguna fila (el editor no puede borrarlas). La captura 04 se hace
@@ -287,7 +287,7 @@ try {
   const web = await ctx.newPage();
   await web.goto(url, { waitUntil: "networkidle" });
   await capturar(web, "repuestos-modelo-05-web", [], {
-    clip: { x: 0, y: 60, width: 1440, height: 640 },
+    clip: { x: 0, y: 130, width: 1440, height: 560 },
   });
   await ctx.close();
 

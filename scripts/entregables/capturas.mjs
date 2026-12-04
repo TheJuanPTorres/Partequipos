@@ -164,12 +164,19 @@ try {
   let fondo = 460;
   for (const [loc, n] of [
     [enlaceMenu(), 1],
-    [visible('a[href$="/collections/modelos-repuesto/create"]'), 2],
+    [
+      p
+        .locator('a[href*="/collections/modelos-repuesto/create"], a[class*="create-new-button"]')
+        .or(p.getByRole("link", { name: "Crear", exact: true }))
+        .filter({ visible: true })
+        .first(),
+      2,
+    ],
   ]) {
     const caja = await loc.boundingBox().catch(() => null);
     if (caja) {
       visibles.push({ loc, n });
-      fondo = Math.max(fondo, Math.ceil(caja.y + caja.height + 40));
+      fondo = Math.max(fondo, Math.ceil(caja.y + caja.height + 20));
     } else decir(`· sin recuadro ${n}: elemento no visible`);
   }
   await capturar(p, "repuestos-modelo-01-lista", visibles, {

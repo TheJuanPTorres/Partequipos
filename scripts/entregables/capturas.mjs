@@ -137,8 +137,8 @@ try {
   await p.goto(`${base}/admin/collections/modelos-repuesto`, { waitUntil: "networkidle" });
   // Con el menú lateral cerrado solo hay un botón de tres rayas: se abre y se espera a que termine
   // la transición. Los enlaces se buscan solo entre los VISIBLES (hay otros repetidos u ocultos).
-  const visible = (selector) => p.locator(selector).locator("visible=true").first();
-  const enlaceMenu = () => visible('a[href$="/collections/modelos-repuesto"]');
+  const visible = (selector) => p.locator(selector).filter({ visible: true }).first();
+  const enlaceMenu = () => visible("#nav-modelos-repuesto");
   if ((await enlaceMenu().count()) === 0) {
     await p
       .getByRole("button", { name: /menú|menu|navegaci/i })

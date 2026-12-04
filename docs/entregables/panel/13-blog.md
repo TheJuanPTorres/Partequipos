@@ -13,6 +13,7 @@ Con esta guía publicas un artículo nuevo, lo fijas arriba cuando es importante
 - Ten el texto listo y una **imagen destacada** (JPEG, PNG o WebP). Súbela antes en **Fotos y archivos › Imágenes**, con su texto alternativo, o súbela desde el propio artículo.
 - Mira «Borrador, publicar y programar» si quieres dejarlo a medias o programarlo.
 
+<!-- ayuda: articulos -->
 ## Pasos: publicar un artículo
 
 1. Entra a **Blog › Artículos** y pulsa **Crear**.
@@ -42,6 +43,7 @@ El final del artículo puede enlazar a una categoría de la tienda. En **Categor
 
 En el bloque **Buscadores y redes sociales** puedes escribir un **Título para buscadores**, una **Descripción para buscadores** y una **Imagen al compartir en redes**. Si los dejas vacíos, la web usa el título y la entradilla del artículo. Mira «SEO básico».
 
+<!-- ayuda: categorias-blog -->
 ## Las categorías del blog
 
 En **Blog › Categorías del blog** cada categoría tiene **Nombre**, **Dirección web** y **Descripción**, y su propio bloque **Buscadores y redes sociales**. La categoría es una página con los artículos que la llevan.

@@ -1,3 +1,4 @@
+<!-- ayuda: modelos-repuesto -->
 # Repuestos: editar, ocultar y mostrar un modelo
 
 <!-- Registro interno: verificado contra src/collections/ModeloRepuesto.ts, src/lib/fields/mostrarEnWeb.ts, duplicar.ts, src/lib/panel/accionesEnBloque.ts, src/lib/tienda/enlaceTienda.ts y src/collections/hooks/marcaDelTipo.ts. Complementa «Repuestos: añadir un modelo». Probado en el preview: PENDIENTE. -->

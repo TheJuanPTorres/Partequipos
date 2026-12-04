@@ -14,6 +14,7 @@ Con esta guía publicas una unidad nueva en el inventario, la cambias cuando cam
 - Ten a mano las **fotos** (JPEG, PNG o WebP). Tres o más es lo ideal.
 - Datos de la máquina: marca, modelo, año, horas, ubicación y, si lo tienes, peso y potencia.
 
+<!-- ayuda: equipos-usados -->
 ## Pasos: publicar una unidad
 
 1. Entra a **Maquinaria › Máquinas usadas** y pulsa **Crear**. También sirve **Publicar una máquina usada** en **Lo más habitual** de la portada del panel.
@@ -63,6 +64,7 @@ Desmarca **Mostrar en la web**. La unidad desaparece de toda la web (listados, p
 3. Abre la página de su categoría en la web y busca la unidad: está en su lista, con su tarjeta.
 4. Si la marcaste como vendida, comprueba que ya no sale en su categoría.
 
+<!-- ayuda: marcas-usada, categorias-usada -->
 ## Marcas y categorías de usadas
 
 - **Marcas (usadas).** Se crean solas al guardar una unidad con una marca nueva. Cada una tiene su página con sus unidades. Allí puedes subir un **Logo**, que sale en la tarjeta de la marca del índice de maquinaria usada.

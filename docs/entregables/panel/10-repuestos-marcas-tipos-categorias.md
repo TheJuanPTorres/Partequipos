@@ -15,6 +15,7 @@ Los repuestos se ordenan en tres niveles: **marca** → **tipo de equipo** → *
 - Para añadir un modelo, la marca y el tipo ya tienen que existir. Si falta alguno, créalo aquí primero y vuelve a «Repuestos: añadir un modelo».
 - Un editor puede crear y editar; **no puede eliminar**.
 
+<!-- ayuda: marcas -->
 ## Marcas de repuestos
 
 **Repuestos › Marcas** reúne las marcas de maquinaria para las que se venden repuestos.
@@ -29,6 +30,7 @@ Los repuestos se ordenan en tres niveles: **marca** → **tipo de equipo** → *
 
 ![Ficha de una marca de repuestos](capturas/panel-marcas-1.jpg)
 
+<!-- ayuda: tipos-equipo -->
 ## Tipos de equipo
 
 **Repuestos › Tipos de equipo** reúne los tipos de máquina de cada marca: «Excavadora de Caterpillar», «Cargador de Case»… Cada tipo pertenece a **una** marca, y por eso el mismo nombre puede aparecer en varias marcas; la lista los muestra como «Excavadora · Caterpillar».
@@ -46,6 +48,7 @@ Dos campos opcionales para casos especiales:
 
 El campo **Cuelga de** casi siempre se deja vacío: solo sirve para conservar una dirección web antigua. Cambiarlo cambia la dirección web (se crea la redirección).
 
+<!-- ayuda: categorias-tecnicas -->
 ## Categorías técnicas
 
 **Repuestos › Categorías técnicas** son las familias de repuestos que se ven en el menú y en el índice de categorías: filtración, motor, tren de rodaje, lubricantes, etc.
@@ -61,6 +64,7 @@ El campo **Cuelga de** es para una página dentro de otra categoría (por ejempl
 
 ![Ficha de una categoría técnica](capturas/panel-categorias-1.jpg)
 
+<!-- ayuda: repuestos-marca -->
 ## Los textos de las páginas de repuestos
 
 Los títulos y textos que comparten todas las páginas de repuestos (contacto, «¿Por qué elegirnos?»…) están en un solo sitio: **Textos de las páginas de repuestos**. Cambiarlos allí los cambia en todas.

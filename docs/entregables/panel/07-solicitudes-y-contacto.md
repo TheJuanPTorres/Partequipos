@@ -1,3 +1,4 @@
+<!-- ayuda: solicitudes -->
 # Solicitudes y contacto: atender los mensajes de los clientes
 
 <!-- Registro interno: verificado contra src/collections/Solicitud.ts, src/lib/solicitudes/seguimiento.ts, src/components/admin/aviso/AvisoSolicitudes.tsx y BarraSolicitudes.tsx. VERIFICAR en pantalla: qué ve un editor en «Responsable» (la lectura de Usuarios le muestra solo su propia cuenta). Probado en el preview: PENDIENTE. -->

@@ -13,6 +13,7 @@ Con esta guía creas o cambias una página sin escribir código, y sabes qué bl
 - Las fotos y vídeos que vayas a usar deben estar ya en **Fotos y archivos**.
 - Decide la **dirección web** antes de guardar por primera vez: después no se cambia sola (mira «Direcciones web»).
 
+<!-- ayuda: paginas -->
 ## Pasos: crear una página con bloques
 
 1. Entra a **Páginas** y pulsa **Crear**.

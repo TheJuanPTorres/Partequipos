@@ -25,6 +25,7 @@ Con esta guía cambias un teléfono o un horario, añades una sede al mapa o apa
 
 > Esta misma ficha tiene también **Logo** e **Imagen al compartir por defecto**: mira «Ajustes del sitio › Buscadores e imágenes del sitio».
 
+<!-- ayuda: sedes -->
 ## Pasos: añadir una sede
 
 1. Entra a **Empresa y sedes › Sedes** y pulsa **Crear**.
@@ -37,6 +38,7 @@ Con esta guía cambias un teléfono o un horario, añades una sede al mapa o apa
 
 ![Ficha de una sede con Nombre, Ciudad, Departamento, Latitud, Longitud y una línea de negocio abierta](capturas/panel-empresa-2.jpg)
 
+<!-- ayuda: vacantes-buk -->
 ## Trabaja con nosotros
 
 La página `/nosotros/trabaja-con-nosotros/` muestra las vacantes que lee del portal de empleo de Buk. En **Empresa y sedes › Trabaja con nosotros**:

@@ -36,10 +36,12 @@ Cada fila de producto te dice si está oculto y si le falta la foto o la ficha t
 
 El producto desaparece de la página de su línea (y de sus grupos y fichas) sin borrarse del panel. Vuelve a marcarla para mostrarlo.
 
+<!-- ayuda: categorias-lubricante -->
 ## Pasos: cambiar una línea
 
 En **Líneas y productos**, cada línea tiene **Nombre**, **Orden** (su posición en la página de la marca y en el menú «Lubricantes»), **Entradilla**, **Descripción**, **Imagen** (su tarjeta en la página de la marca) e **Imagen de cabecera**. Si dejas la **Imagen de cabecera** vacía, la cabecera usa la **Imagen**, y sin ninguna, un fondo oscuro.
 
+<!-- ayuda: marcas-lubricante -->
 ## La marca de lubricantes
 
 En **Lubricantes › Marcas** se edita la marca:

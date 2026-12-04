@@ -13,6 +13,7 @@ Con esta guía añades un equipo al catálogo, lo completas y lo muestras u ocul
 - La **marca** y el **tipo de equipo** del equipo tienen que existir ya. Los hay en **Maquinaria › Marcas (nuevas)** y **Maquinaria › Tipos de máquina**. Si falta alguno, créalo primero.
 - Ten a mano: nombre, código del fabricante, fotos (JPEG, PNG o WebP), descripción y los datos técnicos **oficiales** del fabricante. No inventes datos: si no hay dato oficial, se deja fuera.
 
+<!-- ayuda: equipos-nuevos -->
 ## Pasos: añadir un equipo
 
 1. Entra a **Maquinaria › Máquinas nuevas** y pulsa **Crear**. También sirve **Añadir una máquina nueva** en **Lo más habitual** de la portada del panel.
@@ -27,6 +28,7 @@ Con esta guía añades un equipo al catálogo, lo completas y lo muestras u ocul
 
 ![Ficha de un equipo nuevo](capturas/panel-nueva-1.jpg)
 
+<!-- ayuda: atributos-ficha, ficha-producto -->
 ## Pasos: la ficha técnica y los datos destacados
 
 1. En **Ficha técnica**, pulsa para añadir filas. Cada una tiene **Etiqueta** («Peso operativo»), **Valor** con su unidad («20.500 kg») y, opcionalmente, **Destacar** e **Icono**.
@@ -42,6 +44,7 @@ Desmarca **Mostrar en la web** y el equipo desaparece de toda la web (listados, 
 
 Para varios a la vez, marca las filas en la lista y usa **Mostrar en la web** u **Ocultar de la web** en **Cambios en bloque**.
 
+<!-- ayuda: marcas-maquinaria, tipos-maquinaria, categorias-maquinaria -->
 ## Marcas, tipos y categorías de maquinaria nueva
 
 | Qué | Dónde y para qué |

@@ -37,6 +37,7 @@ Para **ordenar** las diapositivas, arrastra cada fila. Con una sola diapositiva 
 
 Abre la portada en otra pestaña con **Ver en el sitio** y recarga con Ctrl + F5. Comprueba la diapositiva en escritorio y en el móvil: título legible sobre la foto, sin cortes.
 
+<!-- ayuda: testimonios -->
 ## Guía 2: añadir un testimonio
 
 1. Entra a **Portada › Testimonios** y pulsa **Crear**.
@@ -52,6 +53,7 @@ El **Orden** se cambia arrastrando las filas de la lista.
 
 ![Ficha de un testimonio](capturas/panel-portada-3.jpg)
 
+<!-- ayuda: preguntas-frecuentes -->
 ## Guía 3: añadir una pregunta frecuente
 
 1. Entra a **Portada › Preguntas frecuentes** y pulsa **Crear**.

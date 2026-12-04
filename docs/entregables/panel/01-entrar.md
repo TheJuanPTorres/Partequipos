@@ -54,6 +54,7 @@ Un grupo con varias listas se abre como un acordeón al pulsarlo: al abrir uno, 
 
 En el resto de este manual, un camino como **Repuestos › Modelos** significa: abre el grupo **Repuestos** y, dentro, entra a **Modelos**. Un camino de un solo nombre, como **Usuarios**, es un enlace directo del menú.
 
+<!-- ayuda: apariencia-panel -->
 ## Moverte por el menú
 
 - **Plegar y desplegar.** El botón de la parte de arriba del menú dice **Plegar menú** (o **Desplegar menú**) y se acciona también con **Ctrl + B** o con la tecla **[**, siempre que no estés escribiendo en un campo. Plegado, el menú queda como una barra de iconos con el nombre de cada grupo al pasar el ratón; al pulsar el icono de un grupo, el menú se despliega con ese grupo abierto. Tu elección se recuerda.

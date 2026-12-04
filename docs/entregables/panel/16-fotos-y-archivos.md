@@ -13,6 +13,7 @@ Con esta guía subes un archivo una sola vez para usarlo donde quieras, lo miras
 - Formatos y tamaños: mira «Imágenes: formatos y tamaños». En resumen, imágenes JPEG, PNG o WebP; documentos en PDF; vídeos MP4 o WebM.
 - Ten pensado el **texto alternativo** de cada imagen: describe lo que se ve.
 
+<!-- ayuda: media -->
 ## Pasos: subir una imagen
 
 1. Entra a **Fotos y archivos › Imágenes** y pulsa **Crear**.
@@ -24,6 +25,7 @@ Al subirla, la web la reduce sola a 3840 px de ancho como mucho y la guarda en W
 
 ![Formulario de una imagen nueva con el campo «Texto alternativo» lleno](capturas/panel-archivos-1.jpg)
 
+<!-- ayuda: videos, documentos, animaciones, fuentes -->
 ## Pasos: subir un PDF o un vídeo
 
 - **Documentos:** pulsa **Crear**, sube el PDF y escribe el **Nombre del documento** (para el panel, por ejemplo «Ficha técnica Hitachi LANDCROS ZX130-7H»). Si quieres que se hojee como libro, necesita sus **Páginas como imágenes**: las prepara el equipo técnico al importar el PDF.

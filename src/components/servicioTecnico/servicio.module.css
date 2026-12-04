@@ -541,7 +541,7 @@ video.medio {
 .pasoTitulo {
   margin: 0 0 5px;
   /* «Valoración», «Reparación», «Repuestos»: en rojo (dirección, 2026-10-20). */
-  color: var(--color-marca);
+  color: var(--color-marca-texto);
   font-size: var(--texto-destacado);
   font-weight: 700;
   line-height: 1.2;

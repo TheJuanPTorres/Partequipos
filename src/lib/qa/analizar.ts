@@ -31,8 +31,15 @@ export type Contexto = {
   base: string;
   /** Rutas que anuncia el sitemap, normalizadas con barra final. */
   enSitemap: Set<string>;
-  /** Rutas que respondieron 200 en este recorrido. */
+  /**
+   * Rutas que respondieron 200 en este recorrido: las del sitemap y los destinos
+   * de enlaces internos que no están en él (paginación, categorías sin unidades),
+   * que el script pide aparte. Sin estos últimos, cada enlace a una página que
+   * no se indexa salía como «enlace-roto» (2026-12-03: 26 falsos).
+   */
   rutasVivas: Set<string>;
+  /** Destinos de enlaces internos que respondieron con una redirección. */
+  rutasQueRedirigen?: Set<string>;
 };
 
 // --- Extractores -------------------------------------------------------------
@@ -109,12 +116,26 @@ export function enlacesInternos(html: string, base: string): string[] {
   return [...rutas];
 }
 
-/** Tipo de JSON-LD que se espera según la ruta. `null` = no se exige ninguno. */
-export function tipoJsonLdEsperado(ruta: string): string | null {
-  const partes = conBarra(ruta).split("/").filter(Boolean);
+/**
+ * Tipo de JSON-LD que se espera según la ruta. `null` = no se exige ninguno.
+ *
+ * En repuestos, una ficha de modelo está en el nivel 5, o en el 6 si su tipo
+ * cuelga de otro (la «Excavadora» de CASE). Ese tipo anidado ocupa el nivel 5 y
+ * no es una ficha: se reconoce porque el sitemap tiene páginas debajo de él.
+ */
+export function tipoJsonLdEsperado(ruta: string, enSitemap?: Set<string>): string | null {
+  const normal = conBarra(ruta);
+  const partes = normal.split("/").filter(Boolean);
 
   if (partes.length === 0) return null; // portada
-  if (partes[0] === "repuestos-maquinaria-pesada-colombia" && partes.length === 5) return "Product";
+  if (partes[0] === "repuestos-maquinaria-pesada-colombia") {
+    if (partes.length === 6) return "Product";
+    if (partes.length === 5) {
+      const tieneHijas =
+        enSitemap !== undefined && [...enSitemap].some((r) => r !== normal && r.startsWith(normal));
+      return tieneHijas ? "BreadcrumbList" : "Product";
+    }
+  }
   if (partes[0] === "maquinaria-pesada" && partes.length === 6) return "Product";
   return "BreadcrumbList";
 }
@@ -162,7 +183,7 @@ export function analizarPagina(pagina: Pagina, ctx: Contexto): Hallazgo[] {
   const { ok: bloques, rotos } = extraerJsonLd(html);
   for (const r of rotos) err("json-ld", `bloque que no parsea: ${r}…`);
 
-  const esperado = tipoJsonLdEsperado(ruta);
+  const esperado = tipoJsonLdEsperado(ruta, ctx.enSitemap);
   if (esperado) {
     const tipos = bloques.map((b) => (b as { "@type"?: string })["@type"]);
     if (!tipos.includes(esperado)) {
@@ -220,15 +241,26 @@ export function analizarPagina(pagina: Pagina, ctx: Contexto): Hallazgo[] {
   return h;
 }
 
-/** Enlaces internos que apuntan a rutas que no respondieron 200. */
+/**
+ * Enlaces internos que apuntan a rutas que no respondieron 200. Uno que lleva a
+ * una redirección no está roto, pero cuesta un salto: aviso.
+ */
 export function enlacesRotos(pagina: Pagina, ctx: Contexto): Hallazgo[] {
   if (pagina.estado !== 200) return [];
 
   return enlacesInternos(pagina.html, ctx.base)
     .filter((destino) => !ctx.rutasVivas.has(destino))
-    .map((destino) => ({
-      gravedad: "error" as const,
-      criterio: "enlace-roto",
-      detalle: `enlaza a ${destino}, que no responde 200`,
-    }));
+    .map((destino) =>
+      ctx.rutasQueRedirigen?.has(destino)
+        ? {
+            gravedad: "aviso" as const,
+            criterio: "enlace-redirige",
+            detalle: `enlaza a ${destino}, que responde con una redirección`,
+          }
+        : {
+            gravedad: "error" as const,
+            criterio: "enlace-roto",
+            detalle: `enlaza a ${destino}, que no responde 200`,
+          },
+    );
 }

@@ -17,8 +17,8 @@ export default function AvisoAutorizacion() {
     <Aviso tono="aviso">
       <p>
         Para publicarlo, primero marca en «Autorización de uso» que tienes la autorización firmada
-        de la persona (o, si es un vídeo que el cliente ya publicó en su canal, la casilla «Vídeo ya
-        publicado por el cliente»).
+        de la persona (o, si es un vídeo ya publicado en el canal de Partequipos, la casilla «Vídeo
+        ya publicado en el canal de YouTube de Partequipos»).
       </p>
     </Aviso>
   );

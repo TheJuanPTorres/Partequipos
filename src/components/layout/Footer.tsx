@@ -132,7 +132,7 @@ export async function Footer() {
       ? [{ etiqueta: l.etiqueta.trim(), href: l.enlace.trim() }]
       : [],
   );
-  // En el orden de ux-9, escriba el panel el que escriba (`ORDEN_REDES`).
+  // En el orden del panel («Redes sociales», tanda 29 t3).
   // WhatsApp, con el número de la empresa, al final (2026-10-22).
   const redes = redesDelPie(empresa.redes, empresa.whatsapp).map((r) => ({
     ...r,

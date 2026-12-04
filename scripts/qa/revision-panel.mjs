@@ -3130,6 +3130,83 @@ try {
     }
 
     /*
+     * Modo `redes` (tanda 29 t3): «Redes sociales» de «SEO y datos de la empresa». Arrastra la
+     * segunda fila por su asa por encima de la primera y lee el orden de las direcciones antes y
+     * después. NO guarda: sale de la página sin pulsar «Guardar».
+     */
+    if (MODO === "redes") {
+      await pagina.goto(`${base}/admin/globals/seo`, { waitUntil: "networkidle" });
+      await pagina.waitForSelector('input[name^="empresa.redes."]', { timeout: 30_000 });
+      await pagina.waitForTimeout(1500);
+      const leer = () =>
+        pagina.evaluate(() =>
+          [...document.querySelectorAll('input[name^="empresa.redes."][name$=".url"]')].map(
+            (i) => i.value,
+          ),
+        );
+      const antes = await leer();
+      // Las dos primeras filas a la vista antes de medir: fuera de pantalla no hay asa que coger.
+      await pagina.evaluate(() =>
+        document
+          .querySelector('input[name="empresa.redes.0.url"]')
+          ?.closest(".array-field")
+          ?.scrollIntoView({ block: "start" }),
+      );
+      await pagina.waitForTimeout(500);
+      const asas = await pagina.evaluate(() => {
+        const campo = document
+          .querySelector('input[name="empresa.redes.0.url"]')
+          ?.closest(".array-field");
+        const filas = campo ? [...campo.querySelectorAll(".array-field__draggable-rows > *")] : [];
+        return {
+          campo: !!campo,
+          clases: campo?.className ?? "",
+          filas: filas.length,
+          asas: filas.map((f) => {
+            const asa = f.querySelector(".collapsible__drag");
+            if (!asa) return null;
+            const r = asa.getBoundingClientRect();
+            const encima = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+            const cs = getComputedStyle(asa);
+            return {
+              caja: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)],
+              display: cs.display,
+              visible: cs.visibility,
+              encima: encima ? `${encima.tagName}.${encima.className}` : null,
+              dentro: !!encima && asa.contains(encima),
+              atributos: [...asa.attributes].map((a) => `${a.name}=${a.value}`).join(" "),
+            };
+          }),
+        };
+      });
+      decir(`  redes antes: ${JSON.stringify(antes)}`);
+      decir(`  asas: ${JSON.stringify(asas)}`);
+      const asa = pagina.locator(".array-field__draggable-rows > * .collapsible__drag");
+      if ((await asa.count()) >= 2) {
+        const a = await asa.nth(1).boundingBox();
+        const b = await asa.nth(0).boundingBox();
+        await pagina.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+        await pagina.mouse.down();
+        // dnd-kit se activa tras 5 px de movimiento: primero un paso corto, luego el recorrido.
+        await pagina.mouse.move(a.x + a.width / 2, a.y + a.height / 2 - 8, { steps: 4 });
+        for (let i = 1; i <= 20; i++)
+          await pagina.mouse.move(
+            a.x + a.width / 2,
+            a.y + a.height / 2 + ((b.y - 4 - a.y - a.height / 2) * i) / 20,
+          );
+        await pagina.waitForTimeout(300);
+        await pagina.mouse.up();
+        await pagina.waitForTimeout(1000);
+      }
+      const despues = await leer();
+      decir(`  redes después de arrastrar: ${JSON.stringify(despues)}`);
+      await pagina.screenshot({ path: path.join(salida, `redes-${ancho.nombre}.png`) });
+      hallazgos.push({ pantalla: "redes", ancho: ancho.nombre, antes, asas, despues, errores });
+      await contexto.close();
+      continue;
+    }
+
+    /*
      * Modo `arrastrar` (2026-11-09, #441): la lista de «Categorías de maquinaria nueva» tal como
      * entra el editor (desde el menú, sin `?sort`), con su asa por fila. A 1440, ARRASTRA la
      * última fila al principio, comprueba por su efecto que el índice de tipos y «Por tipo de

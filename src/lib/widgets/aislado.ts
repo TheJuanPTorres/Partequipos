@@ -130,7 +130,7 @@ export function cabecerasWidget(origenDelAlmacen: string | null): Record<string,
  * nuestro origen y el documento aislado no puede cargarla (`default-src 'none'`, sin `font-src`).
  */
 export const ESTILO_BASE = `:root{
---color-marca:#e5242d;--color-marca-tenue:#e5242d17;--color-texto:#100f0f;
+--color-marca:#e5242d;--color-marca-tenue:#e5242d17;--color-marca-texto:#d41f27;--color-texto:#100f0f;
 --color-texto-suave:#56545a;--color-texto-fuerte:#2e2e2e;--color-fondo:#ffffff;
 --color-fondo-seccion:#f0f0f0;--boton-radio:50px;--espacio-interno:16px;
 --fuente:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;

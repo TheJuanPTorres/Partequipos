@@ -4,10 +4,9 @@ import {
   PRECARGA_MAX_MS,
   RECORTE_VIDEO,
   escalaPanel,
-  esquivarCaja,
+  colocarPanel,
   flipDesde,
   marcoVideo,
-  posicionPanel,
   siguientePrecarga,
   videoListo,
   type Caja,
@@ -434,9 +433,13 @@ function construir(
   const medio = (hueco ?? fotoOriginal)?.getBoundingClientRect().width ?? tarjeta.ancho;
   const arriba = bordeSuperior();
   const anchoVentana = document.documentElement.clientWidth;
-  const s = escalaPanel({ tarjeta, medio, ventana: anchoVentana, alto: innerHeight, arriba });
-  const ancho = tarjeta.ancho * s;
-  const alto = tarjeta.alto * s;
+  const escalaPrevista = escalaPanel({
+    tarjeta,
+    medio,
+    ventana: anchoVentana,
+    alto: innerHeight,
+    arriba,
+  });
   const m = MARGEN * escala();
   const limites = {
     izquierda: m,
@@ -444,20 +447,21 @@ function construir(
     derecha: anchoVentana - m,
     abajo: innerHeight - m,
   };
-  // Sin tapar el WhatsApp flotante (tanda 29): si lo pisaría, se aparta lo justo.
+  // Sin tapar el WhatsApp flotante (tanda 29): se aparta lo justo y, si no puede, crece menos.
   const whatsapp = document.querySelector<HTMLElement>('[data-analitica="whatsapp-flotante"]');
   const cajaWhatsapp = whatsapp?.getClientRects().length
     ? cajaDe(whatsapp.getBoundingClientRect())
     : null;
-  const pos = esquivarCaja({
-    pos: posicionPanel({ tarjeta, ancho, alto, limites }),
-    ancho,
-    alto,
+  const pos = colocarPanel({
     tarjeta,
+    escala: escalaPrevista,
     limites,
     caja: cajaWhatsapp,
     aire: 8 * escala(),
   });
+  const s = pos.escala;
+  const ancho = tarjeta.ancho * s;
+  const alto = tarjeta.alto * s;
   const final: Caja = { izquierda: pos.izquierda, arriba: pos.arriba, ancho, alto };
 
   // El panel: un marco fijo con la sombra y, dentro, la copia de la tarjeta ampliada con `zoom`.
@@ -510,6 +514,8 @@ function construir(
     transform: flipDesde(final, tarjeta),
     boxShadow: SOMBRA_TARJETA,
     transition: "none",
+    // La propia tarjeta está bajo el WhatsApp: el panel también, para no taparlo.
+    ...(pos.debajo ? { zIndex: "35" } : {}),
   });
   nodo.addEventListener("pointerenter", avisos.entrar);
   nodo.addEventListener("pointerleave", avisos.salir);

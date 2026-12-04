@@ -5,6 +5,7 @@ import {
   anchoVideo,
   avisosVideoTarjeta,
   escalaPanel,
+  colocarPanel,
   esquivarCaja,
   marcoVideo,
   flipDesde,
@@ -243,6 +244,45 @@ describe("marcoVideo", () => {
     assert.equal(ancho.ancho, 400);
     assert.equal(ancho.alto, 225);
     assert.equal(ancho.arriba, 37.5);
+  });
+});
+
+describe("colocarPanel", () => {
+  // 1440 al 200 %: ventana efectiva de 720 × 450.
+  const limites = { izquierda: 16, arriba: 70, derecha: 704, abajo: 434 };
+  const whatsapp = { izquierda: 648, arriba: 378, ancho: 56, alto: 56 };
+  const pisa = (r: { izquierda: number; arriba: number; escala: number }, t: Caja) =>
+    r.izquierda < 648 + 56 + 8 &&
+    r.izquierda + t.ancho * r.escala > 648 - 8 &&
+    r.arriba < 378 + 56 + 8 &&
+    r.arriba + t.alto * r.escala > 378 - 8;
+  it("sin pisar el WhatsApp, a su escala", () => {
+    const tarjeta = { izquierda: 100, arriba: 120, ancho: 160, alto: 200 };
+    const r = colocarPanel({ tarjeta, escala: 1.4, limites, caja: whatsapp, aire: 8 });
+    assert.equal(r.escala, 1.4);
+    assert.equal(r.debajo, false);
+  });
+  it("si apartarse destaparía la tarjeta, crece menos hasta no pisarlo (sin destaparla)", () => {
+    // Tarjeta ancha en una ventana baja: a 1,1 ni cabe a la izquierda del botón ni encima.
+    const tarjeta = { izquierda: 30, arriba: 80, ancho: 600, alto: 290 };
+    const r = colocarPanel({ tarjeta, escala: 1.1, limites, caja: whatsapp, aire: 8 });
+    assert.equal(r.debajo, false);
+    assert.ok(r.escala < 1.1 && r.escala >= 1, String(r.escala));
+    assert.ok(!pisa(r, tarjeta));
+    assert.ok(r.izquierda >= 15.5 && r.arriba >= 69.5);
+    assert.ok(r.izquierda <= 30.5 && r.izquierda + 600 * r.escala >= 629.5);
+    assert.ok(r.arriba <= 80.5 && r.arriba + 290 * r.escala >= 369.5);
+  });
+  it("si la propia tarjeta está bajo el WhatsApp, va por debajo de él", () => {
+    const tarjeta = { izquierda: 540, arriba: 250, ancho: 160, alto: 180 };
+    const r = colocarPanel({ tarjeta, escala: 1.4, limites, caja: whatsapp, aire: 8 });
+    assert.equal(r.debajo, true);
+  });
+  it("sin WhatsApp, nada cambia", () => {
+    const tarjeta = { izquierda: 540, arriba: 250, ancho: 160, alto: 180 };
+    const r = colocarPanel({ tarjeta, escala: 1.4, limites, caja: null, aire: 8 });
+    assert.equal(r.escala, 1.4);
+    assert.equal(r.debajo, false);
   });
 });
 

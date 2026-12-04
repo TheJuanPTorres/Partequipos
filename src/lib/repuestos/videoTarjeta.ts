@@ -243,6 +243,52 @@ export function esquivarCaja(e: {
 }
 
 /**
+ * Dónde y cuánto crece el panel sin tapar el WhatsApp flotante (tanda 29, T2; regla de §7.9).
+ * Primero, a su escala, apartándose lo justo (`esquivarCaja`). Si apartarse destaparía la tarjeta
+ * (pasa con poca ventana, p. ej. 1440 al 200 %), crece MENOS, de la escala prevista hacia el
+ * tamaño de la tarjeta, hasta que quepa sin pisarlo. Si ni del tamaño de la tarjeta cabe (la propia
+ * tarjeta está bajo el botón), `debajo: true`: el panel va por debajo del WhatsApp, como la tarjeta.
+ */
+export function colocarPanel(e: {
+  tarjeta: Caja;
+  escala: number;
+  limites: Limites;
+  caja: Caja | null;
+  aire: number;
+}): { escala: number; izquierda: number; arriba: number; debajo: boolean } {
+  const c = e.caja;
+  const pisa = (p: Caja) =>
+    !!c &&
+    c.ancho > 0 &&
+    c.alto > 0 &&
+    p.izquierda < c.izquierda + c.ancho + e.aire &&
+    p.izquierda + p.ancho > c.izquierda - e.aire &&
+    p.arriba < c.arriba + c.alto + e.aire &&
+    p.arriba + p.alto > c.arriba - e.aire;
+  const probar = (s: number) => {
+    const ancho = e.tarjeta.ancho * s;
+    const alto = e.tarjeta.alto * s;
+    const pos = esquivarCaja({
+      pos: posicionPanel({ tarjeta: e.tarjeta, ancho, alto, limites: e.limites }),
+      ancho,
+      alto,
+      tarjeta: e.tarjeta,
+      limites: e.limites,
+      caja: c,
+      aire: e.aire,
+    });
+    return { escala: s, ...pos, debajo: pisa({ ...pos, ancho, alto }) };
+  };
+  const pasos = 10;
+  for (let k = 0; k <= pasos; k++) {
+    const s = e.escala - ((e.escala - 1) * k) / pasos;
+    const r = probar(Math.max(1, s));
+    if (!r.debajo) return r;
+  }
+  return probar(Math.max(1, e.escala));
+}
+
+/**
  * El MARCO del vídeo dentro del hueco de la foto (tanda 29, T2): la caja que ocupa el vídeo con
  * `contain` (centrada, con las proporciones del vídeo; cuadrado si aún no se saben). El vídeo se
  * pinta `RECORTE_VIDEO` px más grande por cada lado y el marco lo recorta: así el BORDE del

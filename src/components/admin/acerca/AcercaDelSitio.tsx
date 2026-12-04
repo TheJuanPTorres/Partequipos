@@ -39,7 +39,7 @@ const fecha = new Intl.DateTimeFormat("es-CO", {
  * plantilla: lo hace ella con `DefaultTemplate` (menú, cabecera y migas).
  */
 export default async function AcercaDelSitio(props: AdminViewServerProps) {
-  const { initPageResult, params, searchParams } = props;
+  const { initPageResult, params, searchParams, viewActions } = props;
   const { req, permissions, visibleEntities, locale } = initPageResult;
   const { payload, user, i18n } = req;
   if (!user) redirect(`${payload.config.routes.admin}/login`);
@@ -60,8 +60,10 @@ export default async function AcercaDelSitio(props: AdminViewServerProps) {
       params={params}
       payload={payload}
       permissions={permissions}
+      req={req}
       searchParams={searchParams}
       user={user}
+      viewActions={viewActions}
       visibleEntities={visibleEntities}
     >
       <Gutter className="pq-acerca">

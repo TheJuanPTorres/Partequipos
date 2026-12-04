@@ -204,8 +204,8 @@ const radioDe = (el: HTMLElement | null | undefined) =>
 
 /**
  * En el PANEL, el vídeo gana sitio (tanda 29, T2; JP): la copia de la tarjeta lleva menos relleno
- * (6 px como mucho) y la franja del título más compacta (8 px como mucho arriba y abajo, sin hueco
- * sobrante), con la misma letra y el mismo botón; el hueco de la foto se queda con el alto que
+ * (6 px como mucho; 10 abajo) y la franja del título más compacta (8 px como mucho arriba y abajo,
+ * sin hueco sobrante, con su sangría de siempre a los lados), con la misma letra y el mismo botón; el hueco de la foto se queda con el alto que
  * sobra. El panel no crece más: solo cambia el reparto por dentro.
  */
 function compactar(enlace: HTMLElement, copia: HTMLElement) {
@@ -215,7 +215,7 @@ function compactar(enlace: HTMLElement, copia: HTMLElement) {
   Object.assign(copia.style, {
     paddingTop: tope(c.paddingTop, 6),
     paddingRight: tope(c.paddingRight, 6),
-    paddingBottom: tope(c.paddingBottom, 6),
+    paddingBottom: tope(c.paddingBottom, 10),
     paddingLeft: tope(c.paddingLeft, 6),
     rowGap: tope(c.rowGap, 6),
   });
@@ -232,11 +232,16 @@ function compactar(enlace: HTMLElement, copia: HTMLElement) {
   let k = huecoC.nextElementSibling as HTMLElement | null;
   while (o && k) {
     const s = getComputedStyle(o);
+    // El texto y el botón conservan su sangría a los lados: solo el vídeo va casi al borde.
+    const extraIzq = Math.max(0, px(c.paddingLeft) - Math.min(px(c.paddingLeft), 6));
+    const extraDer = Math.max(0, px(c.paddingRight) - Math.min(px(c.paddingRight), 6));
     Object.assign(k.style, {
       flex: "0 0 auto",
       marginTop: "0",
       paddingTop: tope(s.paddingTop, 8),
       paddingBottom: tope(s.paddingBottom, 8),
+      paddingLeft: `${px(s.paddingLeft) + extraIzq}px`,
+      paddingRight: `${px(s.paddingRight) + extraDer}px`,
     });
     o = o.nextElementSibling as HTMLElement | null;
     k = k.nextElementSibling as HTMLElement | null;

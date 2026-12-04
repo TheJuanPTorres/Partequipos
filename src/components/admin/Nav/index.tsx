@@ -121,7 +121,9 @@ async function urlDeFoto(req: PayloadRequest | undefined, foto: unknown): Promis
         id: foto,
         overrideAccess: false,
         req,
-        select: { url: true },
+        // Con `filename` y `_objectKey`: sin ellos la URL de un fichero subido directo sale sin
+        // su carpeta (#661).
+        select: { _objectKey: true, filename: true, url: true },
       });
       url = (doc as { url?: string | null }).url;
     } catch (error) {

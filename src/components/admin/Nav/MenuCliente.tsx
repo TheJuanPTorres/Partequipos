@@ -1,11 +1,22 @@
 "use client";
 
-import { Link } from "@payloadcms/ui";
+import { IconArrowsSort } from "@tabler/icons-react";
+import { Link, useNav, usePreferences } from "@payloadcms/ui";
 import { usePathname } from "next/navigation";
+import { useRef, useState } from "react";
 
 import { entradaActiva } from "@/lib/panel/menu";
+import {
+  aplicarOrdenMenu,
+  CLAVE_ORDEN_MENU,
+  esOrdenPorDefecto,
+  ordenDe,
+  type OrdenMenu,
+} from "@/lib/panel/ordenMenu";
 
 import { GrupoNav } from "./GrupoNav";
+import { TAMANO_ICONO } from "./iconos";
+import { OrdenarMenu } from "./OrdenarMenu";
 
 export type EntradaMenu = {
   /** Única en el menú (una colección puede salir dos veces: su lista y una entrada directa). */
@@ -44,12 +55,48 @@ export type GrupoMenu = {
  * Las etiquetas y los enlaces llegan hechos del servidor (`Nav`), así que aquí no hace falta
  * `getTranslation` ni `formatAdminURL`.
  */
-export function MenuCliente({ grupos }: { grupos: GrupoMenu[] }) {
+export function MenuCliente({
+  grupos: porDefecto,
+  ordenGuardado,
+}: {
+  grupos: GrupoMenu[];
+  ordenGuardado: OrdenMenu | null;
+}) {
   const pathname = usePathname();
+  const { navOpen } = useNav();
+  const { setPreference } = usePreferences();
+  // Orden propio de este usuario (tanda 29 t4, `ordenMenu.ts`), sobre el por defecto de `menu.ts`.
+  const [orden, setOrden] = useState<OrdenMenu | null>(ordenGuardado);
+  const [ordenando, setOrdenando] = useState(false);
+  const botonOrdenar = useRef<HTMLButtonElement>(null);
+  const grupos = aplicarOrdenMenu(porDefecto, orden);
   const activa = entradaActiva(
     pathname,
     grupos.flatMap((g) => g.entradas),
   );
+
+  if (ordenando) {
+    return (
+      <OrdenarMenu
+        alCambiar={(nuevos) => {
+          const nuevo = ordenDe(nuevos);
+          setOrden(nuevo);
+          // Sin `merge`: la preferencia es el orden entero.
+          void setPreference(CLAVE_ORDEN_MENU, nuevo);
+        }}
+        alRestaurar={() => {
+          setOrden(null);
+          void setPreference(CLAVE_ORDEN_MENU, {});
+        }}
+        alTerminar={() => {
+          setOrdenando(false);
+          requestAnimationFrame(() => botonOrdenar.current?.focus());
+        }}
+        grupos={grupos}
+        ordenPropio={!esOrdenPorDefecto(porDefecto, grupos)}
+      />
+    );
+  }
 
   return (
     <>
@@ -91,6 +138,16 @@ export function MenuCliente({ grupos }: { grupos: GrupoMenu[] }) {
           })}
         </GrupoNav>
       ))}
+      <button
+        className="pq-nav-ordenar"
+        onClick={() => setOrdenando(true)}
+        ref={botonOrdenar}
+        tabIndex={!navOpen ? -1 : 0}
+        type="button"
+      >
+        <IconArrowsSort aria-hidden="true" size={TAMANO_ICONO} />
+        Ordenar menú
+      </button>
     </>
   );
 }

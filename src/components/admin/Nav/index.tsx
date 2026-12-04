@@ -11,6 +11,7 @@ import {
   SOLO_ADMINISTRADOR,
   type GrupoDelMenu,
 } from "@/lib/panel/menu";
+import { CLAVE_ORDEN_MENU, leerOrdenMenu } from "@/lib/panel/ordenMenu";
 import { esAdministrador } from "@/lib/seguridad/acceso";
 
 import { MenuCliente, type EntradaMenu, type GrupoMenu } from "./MenuCliente";
@@ -71,7 +72,7 @@ type PreferenciaNav = {
   groups?: Record<string, { open?: boolean }>;
 };
 
-async function leerPreferenciaNav(req?: PayloadRequest): Promise<PreferenciaNav | null> {
+async function leerPreferencia(req: PayloadRequest | undefined, clave: string): Promise<unknown> {
   if (!req?.user?.collection) {
     return null;
   }
@@ -91,14 +92,14 @@ async function leerPreferenciaNav(req?: PayloadRequest): Promise<PreferenciaNav 
     sort: "-updatedAt",
     where: {
       and: [
-        { key: { equals: PREFERENCE_KEYS.NAV } },
+        { key: { equals: clave } },
         { "user.relationTo": { equals: req.user.collection } },
         { "user.value": { equals: req.user.id } },
       ],
     },
   });
 
-  return (docs?.[0]?.value as PreferenciaNav | undefined) ?? null;
+  return docs?.[0]?.value ?? null;
 }
 
 export default async function Nav(props: { req?: PayloadRequest } & ServerProps) {
@@ -141,7 +142,11 @@ export default async function Nav(props: { req?: PayloadRequest } & ServerProps)
 
   const gruposDePayload = groupNavItems(entidades, permissions, i18n);
 
-  const preferencia = await leerPreferenciaNav(req);
+  const [preferencia, ordenGuardado] = await Promise.all([
+    leerPreferencia(req, PREFERENCE_KEYS.NAV) as Promise<PreferenciaNav | null>,
+    // Orden propio del usuario (tanda 29 t4): se aplica en `MenuCliente`, sobre el de `menu.ts`.
+    leerPreferencia(req, CLAVE_ORDEN_MENU).then(leerOrdenMenu),
+  ]);
   const adminRoute = payload.config.routes.admin;
   const ruta = (path: `/${string}`) => formatAdminURL({ adminRoute, path });
   const admin = esAdministrador(user);
@@ -250,7 +255,7 @@ export default async function Nav(props: { req?: PayloadRequest } & ServerProps)
       {renderizar(beforeNav)}
       <nav className="nav__wrap">
         {renderizar(beforeNavLinks)}
-        <MenuCliente grupos={grupos} />
+        <MenuCliente grupos={grupos} ordenGuardado={ordenGuardado} />
         {renderizar(afterNavLinks)}
         <div className="nav__controls">
           <Salir />

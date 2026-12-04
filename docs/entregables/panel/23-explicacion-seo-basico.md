@@ -31,4 +31,4 @@ La web los rellena sola: el título sale del nombre de la ficha, y la descripci�
 
 ## Ajustes de todo el sitio
 
-El **Logo**, la **Imagen al compartir por defecto**, los datos de la empresa y el horario están en **Configuración › Buscadores e imágenes del sitio** y en **Empresa y sedes**.
+El **Logo**, la **Imagen al compartir por defecto**, los datos de la empresa y el horario están en **Ajustes del sitio › Buscadores e imágenes del sitio** y en **Empresa y sedes**.

@@ -10,7 +10,7 @@ Mantener la página al día sin tocar su diseño: el diseño ya está hecho, tú
 
 ## Antes de empezar
 
-- Entra a **Servicio técnico › Página de Servicio técnico**. Es una página más del panel, con su propia entrada.
+- Entra a **Página de Servicio técnico**. Es una página más del panel, con su propia entrada.
 - La página se compone de **bloques**, uno por sección, cada uno con una **ancla** que lo identifica:
 
 | Sección de la web | Bloque en el panel | Ancla |
@@ -24,8 +24,6 @@ Mantener la página al día sin tocar su diseño: el diseño ya está hecho, tú
 
 - **No cambies las anclas.** La plantilla encuentra cada sección por su ancla; si la cambias, la sección deja de aparecer.
 - El **Diseño** de la página (**Servicio técnico**) lo gestiona un administrador. No lo toques.
-
-<!-- REVISAR-MENU: «Servicio técnico › Página de Servicio técnico» cambia con el menú nuevo (tandas 29 y 30). -->
 
 ## Pasos: cambiar el texto o la foto de una sección
 

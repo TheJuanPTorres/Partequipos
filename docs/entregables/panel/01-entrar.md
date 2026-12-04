@@ -39,17 +39,32 @@ Arriba lees «Hola. Esto es lo que hay hoy en el sitio.» y dos enlaces: **Ver l
 4. **Secciones.** Una tarjeta por cada grupo del menú, con sus listas y, junto a algunas, un contador y un botón para crear.
 5. **Lo último modificado.** Lo que se cambió hace poco y quién lo cambió.
 
-<!-- CAPTURA panel-entrar-2: portada «Panel de control» a 1440 px con el menú cerrado o abierto, lo que haya en la versión final. Zona: de «Panel de control» hasta «Necesita atención» incluida, unos 900 × 520 px. Recuadros: 1 «Ver la web», 2 bloque «Mensajes», 3 bloque «Necesita atención». -->
+<!-- CAPTURA panel-entrar-2: portada «Panel de control» a 1440 px con el menú lateral desplegado. Zona: de «Panel de control» hasta «Necesita atención» incluida, unos 900 × 520 px. Recuadros: 1 «Ver la web», 2 bloque «Mensajes», 3 bloque «Necesita atención». -->
 
 <!-- CAPTURA panel-entrar-3: portada «Panel de control», parte baja. Zona: bloques «Lo más habitual» y «Secciones», unos 900 × 520 px. Recuadros: 1 «Lo más habitual», 2 una tarjeta de sección. -->
 
-<!-- REVISAR-MENU: las tandas 29 y 30 cambian el menú lateral y la portada puede cambiar con ellas. Releer este apartado y rehacer las dos capturas tras publicarlas. -->
+## El menú del panel
 
-## Qué grupos tiene el panel
+El menú está a la izquierda, en una tarjeta con dos bloques con título.
 
-El menú reúne el contenido en grupos, en este orden: **Mensajes recibidos**, **Portada**, **Maquinaria**, **Repuestos**, **Lubricantes**, **Servicio técnico**, **Blog**, **Páginas**, **Empresa y sedes**, **Fotos y archivos** y **Configuración**. Solo ves los que tu rol permite: algunas entradas técnicas de **Configuración** (redirecciones, usuarios, registro de actividad, animaciones, fuentes y apariencia del panel) son solo para administradores.
+- **Contenido:** **Solicitudes y contacto**, **Portada**, **Maquinaria**, **Repuestos**, **Lubricantes**, **Página de Servicio técnico**, **Blog**, **Páginas**, **Empresa y sedes** y **Fotos y archivos**.
+- **Configuración y sistema:** **Ajustes del sitio**, **Usuarios**, **Registro de actividad** y **Apariencia del panel**.
 
-En el resto de este manual, un camino como **Repuestos › Modelos** significa: entra al grupo **Repuestos** y, dentro, a **Modelos**.
+Un grupo con varias listas se abre como un acordeón al pulsarlo: al abrir uno, se cierra el anterior. Un grupo con una sola lista (por ejemplo **Solicitudes y contacto** o **Páginas**) es un enlace directo. Solo ves lo que tu rol permite: **Usuarios**, **Registro de actividad** y **Apariencia del panel**, y en **Ajustes del sitio** las redirecciones, las animaciones y las fuentes, son solo para administradores.
+
+En el resto de este manual, un camino como **Repuestos › Modelos** significa: abre el grupo **Repuestos** y, dentro, entra a **Modelos**. Un camino de un solo nombre, como **Usuarios**, es un enlace directo del menú.
+
+## Moverte por el menú
+
+- **Plegar y desplegar.** El botón de la parte de arriba del menú dice **Plegar menú** (o **Desplegar menú**) y se acciona también con **Ctrl + B** o con la tecla **[**, siempre que no estés escribiendo en un campo. Plegado, el menú queda como una barra de iconos con el nombre de cada grupo al pasar el ratón; al pulsar el icono de un grupo, el menú se despliega con ese grupo abierto. Tu elección se recuerda.
+- **En pantallas estrechas** el menú es un cajón que se abre desde el botón del menú y se cierra con **Esc**, tocando fuera o con su botón **Cerrar menú**.
+- **Buscar en el menú.** El campo **Buscar…** (o **Ctrl + K**) filtra los grupos y las listas mientras escribes. Si nada coincide, dice «Ninguna sección se llama …». **Esc** limpia la búsqueda.
+- **Ordenar el menú.** El botón **Ordenar menú**, al final de la lista, abre la pantalla **Ordenar el menú**: arrastra los grupos y las listas por su asa, o usa las flechas **Subir** y **Bajar**. Pulsa **Listo** al terminar, o **Restaurar orden** para volver al orden de siempre. El orden se guarda solo para tu usuario.
+- **Tu cuenta.** Abajo del menú aparece tu nombre («Hola, …»). Al pulsarlo se abre **Mi cuenta**, donde cambias tus datos y el **Tema del panel** (**Según la hora (claro de 6:00 a 18:00, hora de Bogotá)**, **Claro**, **Oscuro** o **Automático (el del sistema)**), y **Cerrar sesión**.
+
+## Los avisos
+
+Cuando guardas, publicas o algo falla, el panel muestra un aviso en una pila: los nuevos aparecen encima y se van solos, en el orden en que llegaron (los de error se quedan más tiempo). Si pasas el ratón por encima, el tiempo se detiene. Puedes cerrarlos con **Cerrar aviso**.
 
 ## Resultado esperado
 

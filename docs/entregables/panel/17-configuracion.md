@@ -2,7 +2,7 @@
 
 <!-- Registro interno: verificado contra src/globals/{Cabecera,Pie,PaginasIndice,Buscador,CorreoFormularios,Seo}.ts, src/collections/{Redirects,Users,RegistroActividad,BusquedaSinResultado}.ts, src/lib/cabecera/apartados.ts y src/lib/panel/menu.ts (SOLO_ADMINISTRADOR). Probado en el preview: PENDIENTE. -->
 
-**Configuración** reúne lo que afecta a todo el sitio: el menú y el pie, los textos de las páginas índice, el buscador, el correo de los formularios, los buscadores, las redirecciones y los usuarios. Algunas listas solo las ve un administrador.
+En el bloque **Configuración y sistema** del menú está **Ajustes del sitio**, que reúne lo que afecta a todo el sitio: el menú y el pie, los textos de las páginas índice, el buscador, el correo de los formularios, los buscadores y las redirecciones. Debajo hay tres entradas sueltas: **Usuarios**, **Registro de actividad** y **Apariencia del panel**. Algunas solo las ve un administrador.
 
 ## Para qué sirve
 
@@ -12,11 +12,9 @@ Esta guía te dice dónde está cada ajuste y cómo cambiarlo. Cada apartado es 
 
 Mira «Roles y permisos»: **Redirecciones**, **Usuarios**, **Registro de actividad**, **Animaciones**, **Fuentes** y **Apariencia del panel** son solo para administradores, y no aparecen en el menú de un editor.
 
-<!-- REVISAR-MENU: todas las rutas «Configuración › …» de esta guía cambian con el menú nuevo (tandas 29 y 30). -->
-
 ## Cabecera y menú
 
-En **Configuración › Cabecera y menú** se cambia la barra de arriba de todas las páginas.
+En **Ajustes del sitio › Cabecera y menú** se cambia la barra de arriba de todas las páginas.
 
 1. En **Enlaces del menú** (hasta 8) pulsa **Añadir enlace**. Escribe el **Texto** y el **Enlace**: una ruta del sitio (`/…/`) o una dirección `https://` de otro sitio, que se abre en pestaña nueva.
 2. Desmarca **Mostrar en el menú** para quitar un enlace sin borrarlo.
@@ -28,24 +26,24 @@ En **Configuración › Cabecera y menú** se cambia la barra de arriba de todas
 
 ## Pie de página
 
-En **Configuración › Pie de página**: **Lema de la tarjeta roja**, **Texto del botón de WhatsApp**, **Frase destacada de la empresa**, **Texto de la empresa**, **Columnas de enlaces** (cada una con **Título** y sus **Enlaces**) y **Enlaces legales**. Cada enlace de columna tiene **Texto**, **Tipo** («Página o dirección», «Teléfono de la empresa» o «Documento en el visor») y **Destino** o **Documento**. Una dirección `https://` de otro sitio se abre en pestaña nueva. La **Imagen decorativa** es una máquina recortada (PNG transparente) que asoma sobre la tarjeta roja, solo en escritorio.
+En **Ajustes del sitio › Pie de página**: **Lema de la tarjeta roja**, **Texto del botón de WhatsApp**, **Frase destacada de la empresa**, **Texto de la empresa**, **Columnas de enlaces** (cada una con **Título** y sus **Enlaces**) y **Enlaces legales**. Cada enlace de columna tiene **Texto**, **Tipo** («Página o dirección», «Teléfono de la empresa» o «Documento en el visor») y **Destino** o **Documento**. Una dirección `https://` de otro sitio se abre en pestaña nueva. La **Imagen decorativa** es una máquina recortada (PNG transparente) que asoma sobre la tarjeta roja, solo en escritorio.
 
 ## Textos de las páginas índice
 
-En **Configuración › Textos de las páginas índice** se cambian los títulos, textos, fotos de fondo y tarjetas de las páginas «Repuestos para maquinaria pesada», «Categorías técnicas», «Maquinaria pesada nueva», «Maquinaria pesada», «Maquinaria pesada usada», «Otros» de usada, «Lubricantes», «Trabaja con nosotros», el blog y «Contáctanos».
+En **Ajustes del sitio › Textos de las páginas índice** se cambian los títulos, textos, fotos de fondo y tarjetas de las páginas «Repuestos para maquinaria pesada», «Categorías técnicas», «Maquinaria pesada nueva», «Maquinaria pesada», «Maquinaria pesada usada», «Otros» de usada, «Lubricantes», «Trabaja con nosotros», el blog y «Contáctanos».
 
 - En las páginas con **Tarjetas**, cada una tiene **Título**, **Enlace**, **Foto** (horizontal, de unos 800 × 530 px) y **Mostrar en la web**. Desmarcada, la tarjeta no se pinta pero se conserva.
 - Todo campo vacío usa el texto de siempre.
 
 ## Buscador del sitio y búsquedas sin resultado
 
-- En **Configuración › Buscador del sitio (sinónimos)**, **Sinónimos propios** son palabras que para tus clientes son lo mismo. Una línea por grupo, separadas por «=» o por comas: «dientes = gets = cuchillas». Quien busque una encuentra también lo de las demás. Ya vienen incluidos los más comunes.
+- En **Ajustes del sitio › Buscador del sitio (sinónimos)**, **Sinónimos propios** son palabras que para tus clientes son lo mismo. Una línea por grupo, separadas por «=» o por comas: «dientes = gets = cuchillas». Quien busque una encuentra también lo de las demás. Ya vienen incluidos los más comunes.
 - **Guardar las búsquedas sin resultado**, marcada, guarda lo que nadie encontró y cuántas veces. Nunca guarda datos de quien busca.
-- **Configuración › Búsquedas sin resultado** muestra esa lista: **Lo que buscaron**, **Veces** y **Última vez**. Úsala para añadir sinónimos o contenido que falta.
+- **Ajustes del sitio › Búsquedas sin resultado** muestra esa lista: **Lo que buscaron**, **Veces** y **Última vez**. Úsala para añadir sinónimos o contenido que falta.
 
 ## Correo de los formularios
 
-En **Configuración › Correo de los formularios**:
+En **Ajustes del sitio › Correo de los formularios**:
 
 - **Correo para solicitudes**: a este correo llega el aviso de cada formulario. Vacío, el correo de contacto de la empresa.
 - **Correo para hojas de vida**: a este llegan las hojas de vida de «Trabaja con nosotros». Vacío, el correo para solicitudes.
@@ -56,19 +54,19 @@ Un editor puede ver esta ficha, pero no cambiarla. Los destinatarios solo cuenta
 
 ## Buscadores e imágenes del sitio (SEO general)
 
-En **Configuración › Buscadores e imágenes del sitio** están el **Logo** (PNG con fondo transparente y letras oscuras, de al menos 520 px de ancho) y la **Imagen al compartir por defecto** (opaca, de 1200 × 630 px): la que sale al compartir en redes las páginas sin imagen propia. Sin ellas se usa el logo de siempre. Mira «SEO básico».
+En **Ajustes del sitio › Buscadores e imágenes del sitio** están el **Logo** (PNG con fondo transparente y letras oscuras, de al menos 520 px de ancho) y la **Imagen al compartir por defecto** (opaca, de 1200 × 630 px): la que sale al compartir en redes las páginas sin imagen propia. Sin ellas se usa el logo de siempre. Mira «SEO básico».
 
 ## Redirecciones (solo administradores)
 
-En **Configuración › Redirecciones** cada fila lleva a quien entre por una dirección antigua (**Desde**) a la vigente (**Hacia**). El **Tipo** es 301 salvo que sea realmente temporal. **Origen** dice cómo se creó, y las automáticas no deben editarse a la ligera. Mira «Direcciones web».
+En **Ajustes del sitio › Redirecciones** cada fila lleva a quien entre por una dirección antigua (**Desde**) a la vigente (**Hacia**). El **Tipo** es 301 salvo que sea realmente temporal. **Origen** dice cómo se creó, y las automáticas no deben editarse a la ligera. Mira «Direcciones web».
 
 ## Usuarios (solo administradores)
 
-En **Configuración › Usuarios** un administrador crea cuentas y elige el **Rol**: «Administrador — control total, incluidos usuarios» o «Editor — crea y edita contenido». Dos casillas conceden permisos especiales a un editor: **Puede cambiar direcciones web ya publicadas** y **Puede usar código**.
+En **Usuarios** un administrador crea cuentas y elige el **Rol**: «Administrador — control total, incluidos usuarios» o «Editor — crea y edita contenido». Dos casillas conceden permisos especiales a un editor: **Puede cambiar direcciones web ya publicadas** y **Puede usar código**.
 
 ## Registro de actividad (solo administradores)
 
-**Configuración › Registro de actividad** dice quién cambió qué y cuándo: **Acción**, **Tipo**, **Dónde**, **Título del documento**, **Campos que cambiaron** (solo los nombres, nunca el contenido), **Usuario** y **Rol en ese momento**. No se puede editar ni borrar a mano, y lo más antiguo de un año se borra solo.
+**Registro de actividad** dice quién cambió qué y cuándo: **Acción**, **Tipo**, **Dónde**, **Título del documento**, **Campos que cambiaron** (solo los nombres, nunca el contenido), **Usuario** y **Rol en ese momento**. No se puede editar ni borrar a mano, y lo más antiguo de un año se borra solo.
 
 ## Resultado esperado y cómo comprobarlo en la web
 

@@ -26,8 +26,6 @@ Los tres atajos respetan tu rol. Un editor puede usarlos, pero **no puede elimin
 
 <!-- CAPTURA panel-duplicar-1: menú de acciones de una ficha de modelo con «Duplicar». Zona: solo el menú desplegado, unos 360 × 260 px, ampliada. Recuadro: 1 «Duplicar». -->
 
-<!-- REVISAR-MENU: el menú de acciones de la ficha puede cambiar con la tanda 29. Releer los nombres y rehacer la captura. -->
-
 Las categorías de lubricante no se pueden duplicar.
 
 ## Cambiar varias fichas a la vez

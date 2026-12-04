@@ -16,7 +16,7 @@ Cada solicitud es un cliente que quiere comprar. El panel guarda lo que escribi�
 
 ## Pasos: atender una solicitud
 
-1. Entra a **Mensajes recibidos › Solicitudes y contacto**. También puedes pulsar **Responder mensajes** en **Lo más habitual** de la portada, o el aviso «solicitudes nuevas sin atender».
+1. Entra a **Solicitudes y contacto**. También puedes pulsar **Responder mensajes** en **Lo más habitual** de la portada, o el aviso «solicitudes nuevas sin atender».
 2. Arriba de la lista, pulsa **Nuevas** para ver solo las que nadie ha atendido. Los botones son **Todas**, **Nuevas**, **Contactadas** y **Cerradas**.
 3. Abre una solicitud pulsando su nombre. Lee los datos: quién es, su correo y teléfono, qué quiere («Interesado en»), su **Mensaje** y, si salió de una ficha, el **Equipo o modelo consultado**.
 4. Contacta al cliente por tu canal habitual: teléfono, WhatsApp o correo. El panel **no** envía la respuesta por ti.
@@ -27,8 +27,6 @@ Cada solicitud es un cliente que quiere comprar. El panel guarda lo que escribi�
 <!-- CAPTURA panel-solicitudes-1: lista de Solicitudes con la barra de botones de estado. Zona: la barra («Todas · Nuevas · Contactadas · Cerradas · Descargar Excel (CSV)») y las 3 primeras filas, unos 900 × 300 px. Solo con datos de prueba (nombres y correos inventados). Recuadros: 1 botón «Nuevas», 2 columna Estado, 3 «Descargar Excel (CSV)». -->
 
 <!-- CAPTURA panel-solicitudes-2: ficha de una solicitud de prueba. Zona: la columna lateral (Tipo, Estado, Responsable, Fecha de contacto, Notas internas), unos 380 × 560 px, ampliada. Recuadros: 1 Estado, 2 Responsable, 3 Notas internas. -->
-
-<!-- REVISAR-MENU: la ruta «Mensajes recibidos › Solicitudes y contacto» y la posición de la barra lateral de la ficha cambian con las tandas 29 y 30. -->
 
 ## Qué significan los estados
 

@@ -13,11 +13,9 @@ Con esta guía creas o cambias una página sin escribir código, y sabes qué bl
 - Las fotos y vídeos que vayas a usar deben estar ya en **Fotos y archivos**.
 - Decide la **dirección web** antes de guardar por primera vez: después no se cambia sola (mira «Direcciones web»).
 
-<!-- REVISAR-MENU: «Páginas › Páginas» cambia con el menú nuevo (tandas 29 y 30). -->
-
 ## Pasos: crear una página con bloques
 
-1. Entra a **Páginas › Páginas** y pulsa **Crear**.
+1. Entra a **Páginas** y pulsa **Crear**.
 2. Escribe el **Título**. En **Cómo se construye esta página** deja «Bloques (el editor de siempre)».
 3. Si quieres, escribe una **Entradilla**: el párrafo que sale bajo el título.
 4. En **Bloques de la página**, añade un bloque y elige su tipo. Rellena sus campos. Repite con cada bloque.

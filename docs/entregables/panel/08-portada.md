@@ -14,13 +14,11 @@ La portada es la primera página que ve un cliente. Aquí aprendes a cambiar sus
 
 - Ten a mano las **fotos**: una horizontal para escritorio y, si puedes, un recorte vertical para móvil.
 - Tamaño recomendado de la foto de fondo: **2.560 × 1.440 px**, horizontal. Una foto de menos de 1.200 px de ancho se ve borrosa en pantallas grandes y el panel te avisa.
-- Entra a **Portada**. La portada es una página más, que tiene su propia entrada en el menú.
-
-<!-- REVISAR-MENU: «Portada» se encuentra hoy como entrada del grupo del mismo nombre; con las tandas 29 y 30 puede cambiar de sitio. -->
+- Entra a **Portada › Portada**. La portada es una página más, que tiene su propia entrada dentro del grupo **Portada**.
 
 ## Guía 1: cambiar una diapositiva del carrusel
 
-1. Entra a **Portada**. También sirve **Cambiar una diapositiva de la portada** en **Lo más habitual** del panel.
+1. Entra a **Portada › Portada**. También sirve **Cambiar una diapositiva de la portada** en **Lo más habitual** del panel.
 2. Busca el bloque **Hero de la portada** y dentro **Diapositivas**. Cada diapositiva es una fila; abre la que quieras cambiar.
 3. Cambia el **Título**. Se pinta en mayúsculas por diseño. Un salto de línea parte el título en varias líneas. Es obligatorio aunque lo ocultes, porque lo leen las personas que usan lector de pantalla.
 4. Cambia el **Párrafo**: es el texto del recuadro de vidrio. No se muestra en móvil.

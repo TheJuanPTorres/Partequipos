@@ -13,8 +13,6 @@ Con esta guía publicas un artículo nuevo, lo fijas arriba cuando es importante
 - Ten el texto listo y una **imagen destacada** (JPEG, PNG o WebP). Súbela antes en **Fotos y archivos › Imágenes**, con su texto alternativo, o súbela desde el propio artículo.
 - Mira «Borrador, publicar y programar» si quieres dejarlo a medias o programarlo.
 
-<!-- REVISAR-MENU: «Blog › Artículos» y «Blog › Categorías del blog» cambian con el menú nuevo (tandas 29 y 30). -->
-
 ## Pasos: publicar un artículo
 
 1. Entra a **Blog › Artículos** y pulsa **Crear**.

@@ -13,8 +13,6 @@ Los modelos cambian: se corrige un nombre, se mejora una foto, se retira uno que
 - Entra a **Repuestos › Modelos** y encuentra el modelo (mira «Buscar, filtrar y ordenar»; el buscador de modelos mira el **Nombre** y el **Código**).
 - Recuerda que un editor **no puede eliminar**. Si quieres que un modelo deje de verse, **ocúltalo**.
 
-<!-- REVISAR-MENU: «Repuestos › Modelos» cambia con el menú nuevo (tandas 29 y 30). -->
-
 ## Pasos: editar un modelo
 
 1. Abre el modelo pulsando su nombre en la lista. Arriba verás **Así se ve hoy en la web**: su estado (**Publicada** u **Oculta**), cuándo y quién lo modificó por última vez, y **Ficha completa al … %** con lo que falta.

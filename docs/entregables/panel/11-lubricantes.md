@@ -13,8 +13,6 @@ Con esta guía añades un producto a una línea, cambias su foto o su ficha téc
 - La **marca** y la **línea** del producto tienen que existir. Si falta la línea, créala primero.
 - Ten a mano: nombre y grado como los publica el fabricante, la foto del envase (de frente y con el fondo blanco o transparente) y el PDF de la ficha técnica. **No inventes especificaciones.**
 
-<!-- REVISAR-MENU: «Lubricantes › Marcas» y «Lubricantes › Líneas y productos» cambian con el menú nuevo (tandas 29 y 30). -->
-
 ## Pasos: añadir un producto a una línea
 
 1. Entra a **Lubricantes › Líneas y productos** y abre la línea («Auto liviano», por ejemplo).
@@ -72,4 +70,4 @@ En **Lubricantes › Marcas** se edita la marca:
 ## Para saber más
 
 - Los grados, nombres y especificaciones se escriben tal como los publica el fabricante.
-- La página general de lubricantes (`/lubricantes/`) tiene sus textos en **Configuración › Textos de las páginas índice**.
+- La página general de lubricantes (`/lubricantes/`) tiene sus textos en **Ajustes del sitio › Textos de las páginas índice**.

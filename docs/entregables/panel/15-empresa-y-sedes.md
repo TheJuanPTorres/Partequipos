@@ -13,8 +13,6 @@ Con esta guía cambias un teléfono o un horario, añades una sede al mapa o apa
 - Para una sede nueva necesitas su ciudad, su dirección y, si puedes, el enlace de Google Maps.
 - Los datos de la empresa se editan una sola vez y se ven en todo el sitio (cabecera, pie, Contáctanos y los datos que leen los buscadores).
 
-<!-- REVISAR-MENU: «Empresa y sedes › Sedes», «Datos de la empresa y redes» y «Trabaja con nosotros» cambian con el menú nuevo (tandas 29 y 30). -->
-
 ## Pasos: cambiar teléfono, correo, redes u horario
 
 1. Entra a **Empresa y sedes › Datos de la empresa y redes**.
@@ -25,7 +23,7 @@ Con esta guía cambias un teléfono o un horario, añades una sede al mapa o apa
 
 <!-- CAPTURA panel-empresa-1: formulario «Contacto de la empresa» con Teléfono, WhatsApp, Correo, Dirección y Ciudad. Zona: bloque «Contacto de la empresa», unos 800 × 420 px. Recuadros: 1 Teléfono, 2 WhatsApp, 3 Correo de contacto. -->
 
-> Esta misma ficha tiene también **Logo** e **Imagen al compartir por defecto**: mira «Configuración › Buscadores e imágenes del sitio».
+> Esta misma ficha tiene también **Logo** e **Imagen al compartir por defecto**: mira «Ajustes del sitio › Buscadores e imágenes del sitio».
 
 ## Pasos: añadir una sede
 

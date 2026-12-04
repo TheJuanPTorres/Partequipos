@@ -13,8 +13,6 @@ Con esta guía añades un equipo al catálogo, lo completas y lo muestras u ocul
 - La **marca** y el **tipo de equipo** del equipo tienen que existir ya. Los hay en **Maquinaria › Marcas (nuevas)** y **Maquinaria › Tipos de máquina**. Si falta alguno, créalo primero.
 - Ten a mano: nombre, código del fabricante, fotos (JPEG, PNG o WebP), descripción y los datos técnicos **oficiales** del fabricante. No inventes datos: si no hay dato oficial, se deja fuera.
 
-<!-- REVISAR-MENU: las rutas «Maquinaria › Marcas (nuevas)», «Tipos de máquina» y «Máquinas nuevas» cambian con el menú de las tandas 29 y 30. -->
-
 ## Pasos: añadir un equipo
 
 1. Entra a **Maquinaria › Máquinas nuevas** y pulsa **Crear**. También sirve **Añadir una máquina nueva** en **Lo más habitual** de la portada del panel.

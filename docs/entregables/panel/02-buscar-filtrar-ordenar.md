@@ -13,8 +13,6 @@ Con cientos de modelos y decenas de máquinas, no se trata de recorrer la lista 
 - Entra a la sección que quieras, por ejemplo **Repuestos › Modelos**.
 - Verás una tabla con una fila por elemento. El nombre de cada fila abre su ficha.
 
-<!-- REVISAR-MENU: la ruta «Repuestos › Modelos» se sustituirá por la del menú final de las tandas 29 y 30. -->
-
 ## Buscar por texto
 
 1. Escribe en el cuadro de búsqueda que hay encima de la tabla. Su ayuda dice qué campos mira, por ejemplo **Buscar por Nombre o Código** en los modelos.

@@ -13,8 +13,6 @@ Con esta guía subes un archivo una sola vez para usarlo donde quieras, lo miras
 - Formatos y tamaños: mira «Imágenes: formatos y tamaños». En resumen, imágenes JPEG, PNG o WebP; documentos en PDF; vídeos MP4 o WebM.
 - Ten pensado el **texto alternativo** de cada imagen: describe lo que se ve.
 
-<!-- REVISAR-MENU: «Fotos y archivos › Imágenes / Documentos / Vídeos» cambia con el menú nuevo (tandas 29 y 30). -->
-
 ## Pasos: subir una imagen
 
 1. Entra a **Fotos y archivos › Imágenes** y pulsa **Crear**.

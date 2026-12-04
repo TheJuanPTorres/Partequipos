@@ -15,8 +15,6 @@ Los repuestos se ordenan en tres niveles: **marca** → **tipo de equipo** → *
 - Para añadir un modelo, la marca y el tipo ya tienen que existir. Si falta alguno, créalo aquí primero y vuelve a «Repuestos: añadir un modelo».
 - Un editor puede crear y editar; **no puede eliminar**.
 
-<!-- REVISAR-MENU: las rutas «Repuestos › Marcas», «Tipos de equipo» y «Categorías técnicas» cambian con el menú nuevo (tandas 29 y 30). -->
-
 ## Marcas de repuestos
 
 **Repuestos › Marcas** reúne las marcas de maquinaria para las que se venden repuestos.

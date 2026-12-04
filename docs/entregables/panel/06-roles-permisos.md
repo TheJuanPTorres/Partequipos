@@ -10,9 +10,7 @@ Si algo «no te deja» o «no aparece», casi siempre es el rol. Aquí lo ves de
 
 ## Antes de empezar
 
-Tu rol está en tu perfil. Un administrador lo cambia en **Configuración › Usuarios**; un editor no puede cambiárselo a sí mismo.
-
-<!-- REVISAR-MENU: la ruta «Configuración › Usuarios» cambia con el menú nuevo (tandas 29 y 30). -->
+Tu rol está en tu perfil. Un administrador lo cambia en **Usuarios**; un editor no puede cambiárselo a sí mismo.
 
 ## Qué puede hacer cada rol
 

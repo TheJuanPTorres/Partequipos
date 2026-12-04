@@ -51,7 +51,7 @@ const EJEMPLO = "Excavadora Caterpillar 320D";
 const MARCA = "Caterpillar";
 const TIPO = /^Excavadoras? · Caterpillar$/i;
 const nombreUsado = `QA-${sello}`;
-const extra = process.argv.filter((x) => /^--borrar=d+$/.test(x)).map((x) => x.split("=")[1]);
+const extra = process.argv.filter((x) => /^--borrar=\d+$/.test(x)).map((x) => x.split("=")[1]);
 const base = (process.argv[2] ?? "").replace(/\/$/, "");
 if (!base) fallar("Uso: npm run entregables:capturas -- <url del preview>");
 const { hostname, origin } = new URL(base);

@@ -35,7 +35,7 @@ Con esta guía cambias un teléfono o un horario, añades una sede al mapa o apa
 6. Arrastra las sedes en la lista, o usa **Orden** (menor primero), para ordenarlas.
 7. Guarda.
 
-<!-- CAPTURA panel-empresa-2: ficha de una sede con Nombre, Ciudad, Departamento, Latitud, Longitud y una línea de negocio abierta. Zona: unos 900 × 560 px. Recuadros: 1 Nombre, 2 Latitud y Longitud, 3 Líneas de negocio, 4 Tipo de sede. -->
+![Ficha de una sede con Nombre, Ciudad, Departamento, Latitud, Longitud y una línea de negocio abierta](capturas/panel-empresa-2.jpg)
 
 ## Trabaja con nosotros
 

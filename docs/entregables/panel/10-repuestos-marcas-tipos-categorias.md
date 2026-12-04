@@ -59,7 +59,7 @@ El campo **Cuelga de** casi siempre se deja vacío: solo sirve para conservar un
 
 El campo **Cuelga de** es para una página dentro de otra categoría (por ejemplo, una marca de filtros dentro de «Filtración»). Sale bajo ella en el menú y en su página, y no en el índice.
 
-<!-- CAPTURA panel-categorias-1: ficha de una categoría técnica de prueba. Zona: Nombre, Imagen de la tarjeta, Icono y «En la portada», unos 900 × 480 px. Recuadros: 1 Imagen de la tarjeta, 2 Icono, 3 «En la portada». -->
+![Ficha de una categoría técnica](capturas/panel-categorias-1.jpg)
 
 ## Los textos de las páginas de repuestos
 

@@ -45,6 +45,8 @@
  * - Modo `vista-rapida` (tanda 28 t1): la miniatura de una fila abre la ventana con sus fotos y
  *   datos (usadas, nuevas, modelos, marcas y artículos); teclado, «Siguiente», foco y 403 sin
  *   sesión; solo lee.
+ * - Modo `orden-menu` (JP, 2026-12-04): «Ordenar el menú» en tres zonas, a 1440×900, 1366×768, 1280×720,
+ *   720×450 y en el cajón a 390; cambia el orden y lo restaura.
  * - Modo `sinonimo` (#631): «Crear sinónimo» desde «Búsquedas sin resultado», por efecto; crea una
  *   búsqueda de prueba y devuelve «Sinónimos propios» a como estaba.
  * - No escribe nada en el panel, salvo el modo `arrastrar`, que cambia el orden y lo devuelve: solo navega y lee. En modo `ficha` pulsa
@@ -246,6 +248,10 @@ try {
       isMobile: ancho.movil,
       hasTouch: ancho.movil,
       locale: "es-CO",
+      // Modo `barra`: vídeo de la pasada, para ver las animaciones (tanda 30, T3 v2).
+      ...(MODO === "barra" || MODO === "orden-menu"
+        ? { recordVideo: { dir: path.join(salida, `video-${ancho.nombre}`), size: ancho.viewport } }
+        : {}),
     });
     // El token solo a ese origen, nunca a terceros (`derivacion.mjs`).
     await instalarDerivacion(contexto, origin, bypass);
@@ -254,6 +260,26 @@ try {
     await contexto.addCookies([
       { name: "payload-theme", value: OSCURO ? "dark" : "light", url: origin },
     ]);
+    // Desde la tanda 29 t5 el tema lo decide la elección del usuario (`TemaPanel`, por defecto
+    // «Según la hora»), que pisaría la cookie: se le dice al navegador la misma que la cookie, en
+    // cada carga (el modo `acceso` cambia la cookie entre pasadas).
+    await contexto.addInitScript(() => {
+      const tema = /(?:^|; )payload-theme=(light|dark)/.exec(document.cookie)?.[1];
+      if (tema) window.localStorage.setItem("pq-tema", tema === "dark" ? "oscuro" : "claro");
+    });
+    /*
+     * Y la elección guardada en la CUENTA manda sobre las dos (`TemaPanel`): con «Según la hora»,
+     * de noche, la pasada «claro» pintaba en oscuro (pasada de C, 2026-12-04). Se responde aquí la
+     * lectura de esa preferencia con el tema de la pasada, sin escribir nada en la cuenta. Se
+     * registra DESPUÉS de la derivación, así que corre antes; lo demás sigue a la derivación.
+     */
+    await contexto.route(`${origin}/api/payload-preferences/pq-tema*`, (ruta) => {
+      if (ruta.request().method() !== "GET") return ruta.fallback();
+      return ruta.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({ key: "pq-tema", value: OSCURO ? "oscuro" : "claro" }),
+      });
+    });
     let pagina = await contexto.newPage();
     const errores = [];
     // Rutas que el propio script pide A PROPÓSITO para ver que el servidor las niega (sin
@@ -1718,6 +1744,132 @@ try {
      * - que Monaco se sirve desde el mismo origen y que no hay NINGUNA infracción de la CSP.
      * Falla (código 1) si algo de eso no se cumple. Solo páginas de prueba (QA- o PRUEBA) del preview.
      */
+    /*
+     * Modo `tema [página con código]` (tanda 29 t5): «Tema del panel» en la cuenta. Elige cada
+     * opción y comprueba `data-theme` (Claro → light, Oscuro → dark, Automático → el del sistema
+     * emulado, «Según la hora» → el de la hora de Bogotá); que el selector de Payload no se ve;
+     * y, con una página con campos de código (id o dirección), que Monaco pinta `vs-dark` en
+     * oscuro y `vs` en claro. Captura la cuenta en los dos temas. Deja la elección en «Según la
+     * hora» (el valor por defecto).
+     */
+    if (MODO === "tema") {
+      await contexto.addInitScript(() => window.localStorage.removeItem("pq-tema"));
+      const tema = () => pagina.evaluate(() => document.documentElement.dataset.theme);
+      const elegir = async (etiqueta) => {
+        await pagina.getByRole("radio", { name: etiqueta, exact: true }).check();
+        await pagina.waitForTimeout(800);
+        return tema();
+      };
+      await pagina.goto(`${base}/admin/account`, { waitUntil: "networkidle" });
+      await pagina.waitForSelector(".pq-selector-tema", { timeout: 30_000 });
+      const hBogota = Number(
+        new Intl.DateTimeFormat("en-US", {
+          timeZone: "America/Bogota",
+          hour: "numeric",
+          hourCycle: "h23",
+        }).format(new Date()),
+      );
+      const esperadoHora = hBogota >= 6 && hBogota < 18 ? "light" : "dark";
+      const r = {
+        alEntrar: await tema(),
+        selectorPayloadVisible: await pagina
+          .locator(".payload-settings #field-theme")
+          .isVisible()
+          .catch(() => false),
+        leyenda: await pagina.locator(".pq-selector-tema legend").textContent(),
+      };
+      r.claro = await elegir("Claro");
+      await pagina.screenshot({
+        path: path.join(salida, `tema-cuenta-claro-${ancho.nombre}.png`),
+        fullPage: true,
+      });
+      r.oscuro = await elegir("Oscuro");
+      await pagina.screenshot({
+        path: path.join(salida, `tema-cuenta-oscuro-${ancho.nombre}.png`),
+        fullPage: true,
+      });
+      await pagina.emulateMedia({ colorScheme: "dark" });
+      r.autoSistemaOscuro = await elegir("Automático (el del sistema)");
+      await pagina.emulateMedia({ colorScheme: "light" });
+      await pagina.waitForTimeout(800);
+      r.autoSistemaClaro = await tema();
+      r.hora = await elegir("Según la hora (claro de 6:00 a 18:00, hora de Bogotá)");
+      r.esperadoHora = esperadoHora;
+      // Se guarda: tras recargar sigue «Según la hora» marcado.
+      await pagina.waitForTimeout(1500);
+      await pagina.reload({ waitUntil: "networkidle" });
+      await pagina.waitForSelector(".pq-selector-tema", { timeout: 30_000 });
+      await pagina.waitForTimeout(1500);
+      r.marcadaTrasRecargar = await pagina
+        .locator(".pq-selector-tema input:checked")
+        .evaluate((i) => i.value)
+        .catch(() => null);
+      if (process.argv[4]) {
+        // Monaco en los dos temas: Claro y Oscuro, y vuelta a «Según la hora».
+        const ruta = /^\d+$/.test(process.argv[4])
+          ? `/admin/collections/paginas/${process.argv[4]}`
+          : null;
+        let destino = ruta;
+        if (!destino) {
+          const res = await pagina.evaluate(
+            async (u) => (await fetch(u, { credentials: "include" })).json(),
+            `${base}/api/paginas?where[slug][equals]=${encodeURIComponent(process.argv[4])}&depth=0&draft=true&limit=1`,
+          );
+          destino = `/admin/collections/paginas/${res?.docs?.[0]?.id}`;
+        }
+        for (const [etiqueta, clase] of [
+          ["Oscuro", "vs-dark"],
+          ["Claro", "vs"],
+        ]) {
+          await pagina.goto(`${base}/admin/account`, { waitUntil: "networkidle" });
+          await pagina.waitForSelector(".pq-selector-tema", { timeout: 30_000 });
+          await elegir(etiqueta);
+          await pagina.goto(`${base}${destino}`, { waitUntil: "networkidle" });
+          await pagina.waitForTimeout(2500);
+          // Payload pinta los campos de más abajo solo al acercarse (§27): se recorre la página.
+          await pagina.evaluate(async () => {
+            for (let y = 0; y < document.body.scrollHeight; y += 500) {
+              window.scrollTo(0, y);
+              await new Promise((ok) => setTimeout(ok, 120));
+            }
+          });
+          await pagina.waitForTimeout(2000);
+          const monaco = await pagina.evaluate(() =>
+            [...document.querySelectorAll(".monaco-editor")].map((m) =>
+              m.classList.contains("vs-dark") ? "vs-dark" : m.classList.contains("vs") ? "vs" : "?",
+            ),
+          );
+          r[`monaco${etiqueta}`] = monaco;
+          const editor = pagina.locator(".monaco-editor").first();
+          if (await editor.count()) {
+            await editor.scrollIntoViewIfNeeded();
+            await pagina.screenshot({
+              path: path.join(salida, `tema-monaco-${clase}-${ancho.nombre}.png`),
+            });
+          }
+          r[`monaco${etiqueta}Bien`] = monaco.length > 0 && monaco.every((c) => c === clase);
+        }
+        await pagina.goto(`${base}/admin/account`, { waitUntil: "networkidle" });
+        await pagina.waitForSelector(".pq-selector-tema", { timeout: 30_000 });
+        await elegir("Según la hora (claro de 6:00 a 18:00, hora de Bogotá)");
+        await pagina.waitForTimeout(1500);
+      }
+      const bien =
+        !r.selectorPayloadVisible &&
+        r.claro === "light" &&
+        r.oscuro === "dark" &&
+        r.autoSistemaOscuro === "dark" &&
+        r.autoSistemaClaro === "light" &&
+        r.hora === esperadoHora &&
+        r.marcadaTrasRecargar === "hora" &&
+        (!process.argv[4] || (r.monacoOscuroBien && r.monacoClaroBien));
+      decir(`  tema: ${JSON.stringify(r)}`);
+      decir(`${bien ? "✓" : "✗"} tema (${ancho.nombre})`);
+      hallazgos.push({ pantalla: "tema", ancho: ancho.nombre, ...r, bien, errores });
+      await contexto.close();
+      continue;
+    }
+
     if (MODO === "codigo") {
       if (!process.argv[4])
         fallar(
@@ -2962,6 +3114,771 @@ try {
     }
 
     /*
+     * Modo `emergentes` (tanda 30, T2): la pila de avisos emergentes. NO GUARDA NADA: abre el
+     * formulario de una pregunta frecuente nueva con `?pq-avisos-prueba=N`, y la pila lanza N avisos
+     * de error de prueba (solo en un preview). 7 avisos seguidos: deben verse 5, apilados sin
+     * solaparse (el más viejo abajo) y 2 en cola. Comprueba también la pausa con el ratón encima,
+     * que al irse el primero entra uno de la cola, el botón «Cerrar aviso», el contraste del texto y,
+     * en móvil, que no tapan los botones de guardar. En la pasada de escritorio repite la medida a
+     * 768, 1024, 720 × 450 (1440 al 200 %), 1920 y 2560.
+     */
+    if (MODO === "emergentes") {
+      const RUTA = "/admin/collections/preguntas-frecuentes/create";
+      const conContraste = (m) => ({
+        ...m,
+        items: m.items.map(({ colTitulo, colCerrar, fondo, ...x }) => ({
+          ...x,
+          contrasteTitulo: colTitulo ? contraste(colTitulo, fondo) : null,
+          contrasteCerrar: colCerrar ? contraste(colCerrar, fondo) : null,
+        })),
+      });
+      const medir = async () =>
+        conContraste(
+          await pagina.evaluate(() => {
+            // Canales de color pintados en un lienzo; el contraste se calcula fuera, con
+            // `contraste` (src/lib/qa/contraste.mjs), que tiene sus pruebas.
+            const canales = (color) => {
+              const c = document.createElement("canvas").getContext("2d");
+              c.clearRect(0, 0, 1, 1);
+              c.fillStyle = color;
+              c.fillRect(0, 0, 1, 1);
+              return [...c.getImageData(0, 0, 1, 1).data];
+            };
+            const items = [...document.querySelectorAll(".pq-emergente")].map((li) => {
+              const r = li.getBoundingClientRect();
+              const caja = li.querySelector(".pq-emergente__caja");
+              const titulo = li.querySelector(".pq-emergente__titulo");
+              const cerrar = li.querySelector(".pq-emergente__cerrar");
+              const fondo = caja ? canales(getComputedStyle(caja).backgroundColor) : null;
+              return {
+                id: li.dataset.avisoId,
+                tipo: li.dataset.tipo,
+                top: Math.round(r.top),
+                bottom: Math.round(r.bottom),
+                derecha: Math.round(window.innerWidth - r.right),
+                texto: titulo?.textContent?.trim().slice(0, 60),
+                colTitulo: titulo ? canales(getComputedStyle(titulo).color) : null,
+                colCerrar: cerrar ? canales(getComputedStyle(cerrar).color) : null,
+                fondo,
+              };
+            });
+            const ordenados = [...items].sort((a, b) => a.top - b.top);
+            let solapes = 0;
+            for (let i = 1; i < ordenados.length; i++)
+              if (ordenados[i].top < ordenados[i - 1].bottom - 1) solapes++;
+            // El más viejo (id menor) debe ser el de más abajo.
+            const porLlegada = [...items].sort((a, b) => Number(a.id) - Number(b.id));
+            const viejoAbajo = porLlegada.every(
+              (x, i) => i === 0 || x.bottom <= porLlegada[i - 1].top + 1,
+            );
+            const botones = [
+              ...document.querySelectorAll(
+                "#action-save, #action-publish, #action-save-draft, .doc-controls__controls button",
+              ),
+            ]
+              .filter((b) => b.offsetParent !== null)
+              .map((b) => b.getBoundingClientRect());
+            const tapados = botones.filter((b) =>
+              items.some(
+                (x) => x.top < b.bottom && x.bottom > b.top && b.right > window.innerWidth - 400,
+              ),
+            ).length;
+            const payload = document.querySelector(".payload-toast-container");
+            return {
+              ventana: `${window.innerWidth}×${window.innerHeight}`,
+              visibles: items.length,
+              enCola: document.querySelector(".pq-emergentes__cola")?.textContent?.trim() ?? null,
+              solapes,
+              viejoAbajo,
+              botonesTapados: tapados,
+              sonnerDePayloadVisible: payload
+                ? getComputedStyle(payload).display !== "none"
+                : false,
+              dentroDeLaVentana: items.every((x) => x.top >= 0 && x.derecha >= 0),
+              regionUrgente:
+                document
+                  .querySelector('[role="alert"][aria-live="assertive"]')
+                  ?.textContent?.slice(0, 80) ?? null,
+              items,
+            };
+          }),
+        );
+      // Payload valida en el navegador: un formulario vacío no saca avisos. Los lanza la propia pila
+      // con `?pq-avisos-prueba=N`, que solo funciona en un preview y no escribe nada.
+      const lanzar = async (n) => {
+        await pagina.goto(`${base}${RUTA}?pq-avisos-prueba=${n}`, { waitUntil: "networkidle" });
+        await pagina.mouse.move(5, 5);
+        await pagina.waitForTimeout(n * 150 + 900);
+      };
+      const foto = (nombre) =>
+        pagina.screenshot({ path: path.join(salida, `${nombre}-${ancho.nombre}.png`) });
+
+      await lanzar(7);
+      await foto("emergentes-7");
+      hallazgos.push({ pantalla: "emergentes-7", ancho: ancho.nombre, ...(await medir()) });
+
+      // Pausa: con el ratón encima 10 s, no se va ninguno (el error dura 8 s).
+      const pila = pagina.locator(".pq-emergentes");
+      await pila.hover();
+      await pagina.waitForTimeout(10000);
+      hallazgos.push({ pantalla: "emergentes-pausa-10s", ancho: ancho.nombre, ...(await medir()) });
+      await pagina.mouse.move(5, 5);
+      // Fuera: a los ~8,5 s los de la primera tanda se van y entran los de la cola.
+      await pagina.waitForTimeout(8700);
+      await foto("emergentes-tras-8s");
+      hallazgos.push({ pantalla: "emergentes-tras-8s", ancho: ancho.nombre, ...(await medir()) });
+
+      // «Cerrar aviso» con el teclado sobre el de abajo.
+      await lanzar(3);
+      const antes = (await medir()).visibles;
+      const cerrar = pagina.locator(".pq-emergente .pq-emergente__cerrar").first();
+      await cerrar.focus();
+      await foto("emergentes-foco-cerrar");
+      await pagina.keyboard.press("Enter");
+      await pagina.waitForTimeout(500);
+      const despues = await medir();
+      hallazgos.push({
+        pantalla: "emergentes-cerrar",
+        ancho: ancho.nombre,
+        antes,
+        despues: despues.visibles,
+        enCola: despues.enCola,
+      });
+
+      if (!ancho.movil) {
+        const OTROS = [
+          { width: 768, height: 1024 },
+          { width: 1024, height: 768 },
+          { width: 720, height: 450 },
+          { width: 1920, height: 1080 },
+          { width: 2560, height: 1440 },
+        ];
+        for (const v of OTROS) {
+          await pagina.setViewportSize(v);
+          await lanzar(6);
+          await pagina.screenshot({
+            path: path.join(salida, `emergentes-${v.width}x${v.height}.png`),
+          });
+          hallazgos.push({
+            pantalla: `emergentes-${v.width}x${v.height}`,
+            ancho: ancho.nombre,
+            ...(await medir()),
+          });
+        }
+        await pagina.setViewportSize(ancho.viewport);
+      }
+      hallazgos.push({ pantalla: "consola", ancho: ancho.nombre, errores });
+      hallazgos.push({ pantalla: "peticiones-fallidas", ancho: ancho.nombre, fallidas });
+      await contexto.close();
+      continue;
+    }
+
+    /*
+     * Modo `redes` (tanda 29 t3): «Redes sociales» de «SEO y datos de la empresa». Arrastra la
+     * segunda fila por su asa por encima de la primera y lee el orden de las direcciones antes y
+     * después. NO guarda: sale de la página sin pulsar «Guardar».
+     */
+    if (MODO === "redes") {
+      await pagina.goto(`${base}/admin/globals/seo`, { waitUntil: "networkidle" });
+      await pagina.waitForSelector('input[name^="empresa.redes."]', { timeout: 30_000 });
+      await pagina.waitForTimeout(1500);
+      const leer = () =>
+        pagina.evaluate(() =>
+          [...document.querySelectorAll('input[name^="empresa.redes."][name$=".url"]')].map(
+            (i) => i.value,
+          ),
+        );
+      const antes = await leer();
+      // Las dos primeras filas a la vista antes de medir: fuera de pantalla no hay asa que coger.
+      await pagina.evaluate(() =>
+        document
+          .querySelector('input[name="empresa.redes.0.url"]')
+          ?.closest(".array-field")
+          ?.scrollIntoView({ block: "start" }),
+      );
+      await pagina.waitForTimeout(500);
+      const asas = await pagina.evaluate(() => {
+        const campo = document
+          .querySelector('input[name="empresa.redes.0.url"]')
+          ?.closest(".array-field");
+        const filas = campo ? [...campo.querySelectorAll(".array-field__draggable-rows > *")] : [];
+        return {
+          campo: !!campo,
+          clases: campo?.className ?? "",
+          filas: filas.length,
+          asas: filas.map((f) => {
+            const asa = f.querySelector(".collapsible__drag");
+            if (!asa) return null;
+            const r = asa.getBoundingClientRect();
+            const encima = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+            const cs = getComputedStyle(asa);
+            return {
+              caja: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)],
+              display: cs.display,
+              visible: cs.visibility,
+              encima: encima ? `${encima.tagName}.${encima.className}` : null,
+              dentro: !!encima && asa.contains(encima),
+              atributos: [...asa.attributes].map((a) => `${a.name}=${a.value}`).join(" "),
+            };
+          }),
+        };
+      });
+      decir(`  redes antes: ${JSON.stringify(antes)}`);
+      decir(`  asas: ${JSON.stringify(asas)}`);
+      const asa = pagina.locator(".array-field__draggable-rows > * .collapsible__drag");
+      if ((await asa.count()) >= 2) {
+        const a = await asa.nth(1).boundingBox();
+        const b = await asa.nth(0).boundingBox();
+        await pagina.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+        await pagina.mouse.down();
+        // dnd-kit se activa tras 5 px de movimiento: primero un paso corto, luego el recorrido.
+        await pagina.mouse.move(a.x + a.width / 2, a.y + a.height / 2 - 8, { steps: 4 });
+        for (let i = 1; i <= 20; i++)
+          await pagina.mouse.move(
+            a.x + a.width / 2,
+            a.y + a.height / 2 + ((b.y - 4 - a.y - a.height / 2) * i) / 20,
+          );
+        await pagina.waitForTimeout(300);
+        await pagina.mouse.up();
+        await pagina.waitForTimeout(1000);
+      }
+      const despues = await leer();
+      decir(`  redes después de arrastrar: ${JSON.stringify(despues)}`);
+      await pagina.screenshot({ path: path.join(salida, `redes-${ancho.nombre}.png`) });
+      hallazgos.push({ pantalla: "redes", ancho: ancho.nombre, antes, asas, despues, errores });
+      await contexto.close();
+      continue;
+    }
+
+    /*
+     * Modo `barra` (tanda 30, T3 v2): el menú lateral con el modelo de Figma. Graba un VÍDEO de
+     * la pasada (carpeta `video/`). A 1440: desplegada; acordeón (un grupo abierto); desplazamiento
+     * al pasar el ratón; buscador (Ctrl+K, resultados, Esc); flechas; la píldora sobre la activa
+     * tras navegar; menú del usuario (foco dentro, Esc); plegar con Ctrl+B; globo; clic en el icono
+     * de un grupo (despliega con ese grupo); sigue plegada al recargar; 1024 (empieza plegada y,
+     * desplegada, va encima), 1920, 2560 y 720×450. En 768 y en móvil: el cajón (foco atrapado, Esc,
+     * toque en el fondo y deslizar). Solo escribe las preferencias del menú (plegado y grupo
+     * abierto) y lo deja desplegado.
+     */
+    /*
+     * Modo `orden-menu` (JP, 2026-12-04; `orden` ya era el del #379): «Ordenar el menú» en tres zonas. En escritorio, a 1440×900,
+     * 1366×768, 1280×720 y 720×450 (1440 al 200 %): entrando con la barra PLEGADA, que se despliega
+     * sola; la flecha desactivada con su globo; la cabecera fija, la lista con scroll propio sin
+     * solaparse con la tarjeta del usuario; el desplazamiento automático al arrastrar cerca del
+     * borde de abajo; y que «Bajar» deja a la vista lo movido. «Restaurar orden» al final y «Listo»
+     * devuelve la barra plegada. En móvil, lo mismo dentro del cajón. Además, el modo normal con
+     * todos los grupos largos: scroll solo en el centro.
+     */
+    if (MODO === "orden-menu") {
+      const foto = (nombre) =>
+        pagina.screenshot({ path: path.join(salida, `${nombre}-${ancho.nombre}.png`) });
+      const medirOrden = () =>
+        pagina.evaluate(() => {
+          const rect = (el) => {
+            if (!el) return null;
+            const r = el.getBoundingClientRect();
+            return [Math.round(r.top), Math.round(r.bottom)];
+          };
+          const lista =
+            document.querySelector(".pq-orden-menu__lista") ??
+            document.querySelector(".pq-barra__lista");
+          const marco = lista?.parentElement;
+          const pie = document.querySelector(".pq-barra__pie");
+          const cabeza =
+            document.querySelector(".pq-orden-menu__cabeza") ??
+            document.querySelector(".pq-barra__cabecera");
+          const alternar = document.querySelector(".pq-barra__alternar");
+          const rl = lista?.getBoundingClientRect();
+          const rp = pie?.getBoundingClientRect();
+          return {
+            ventana: `${innerWidth}×${innerHeight}`,
+            ordenando: !!document.querySelector(".pq-orden-menu"),
+            plegada: !!document.querySelector(".pq-barra--plegada"),
+            flechaDesactivada: alternar?.getAttribute("aria-disabled") ?? null,
+            flechaEtiqueta: alternar?.getAttribute("aria-label") ?? null,
+            globo: document.querySelector(".pq-barra-globo:not([hidden])")?.textContent ?? null,
+            listo: !!document.querySelector(".pq-orden-menu__listo"),
+            restaurar: !!document.querySelector(".pq-orden-menu__restaurar"),
+            cabeza: rect(cabeza),
+            lista: rect(lista),
+            pie: rect(pie),
+            // La lista nunca entra en la tarjeta del usuario.
+            solapaPie: !!(rl && rp && rl.bottom > rp.top + 0.5),
+            listaConScroll: lista ? lista.scrollHeight > lista.clientHeight + 1 : null,
+            scrollTop: lista ? Math.round(lista.scrollTop) : null,
+            sombraArriba: marco?.getAttribute("data-sombra-arriba") ?? null,
+            sombraAbajo: marco?.getAttribute("data-sombra-abajo") ?? null,
+            // La tarjeta del menú cabe en la ventana (la PÁGINA sí puede ser más larga).
+            menuDesborda: (() => {
+              const t = document.querySelector(".pq-barra__tarjeta")?.getBoundingClientRect();
+              return t ? t.bottom > innerHeight + 1 || t.top < -1 : null;
+            })(),
+          };
+        });
+      const anotar = async (pantalla, extra = {}) =>
+        hallazgos.push({ pantalla, ancho: ancho.nombre, ...(await medirOrden()), ...extra });
+      const plegar = async (quiero) => {
+        const ya = (await pagina.locator(".pq-barra--plegada").count()) > 0;
+        if (ya !== quiero) {
+          await pagina.locator(".pq-barra__alternar").click();
+          await pagina.waitForTimeout(500);
+        }
+      };
+      const enLista = (selector) =>
+        pagina.evaluate((sel) => {
+          const el = document.activeElement?.closest(sel);
+          const l = document.querySelector(".pq-orden-menu__lista");
+          if (!el || !l) return null;
+          const a = el.getBoundingClientRect();
+          const b = l.getBoundingClientRect();
+          return a.top >= b.top - 1 && a.bottom <= b.bottom + 1;
+        }, selector);
+
+      await pagina.goto(`${base}/admin/collections/equipos-nuevos`, { waitUntil: "networkidle" });
+      await pagina.waitForTimeout(1500);
+
+      const vistas = ancho.movil
+        ? [ancho.viewport]
+        : [
+            { width: 1440, height: 900 },
+            { width: 1366, height: 768 },
+            { width: 1280, height: 720 },
+            { width: 720, height: 450 },
+          ];
+      for (const v of vistas) {
+        const nombre = `${v.width}x${v.height}`;
+        await pagina.setViewportSize(v);
+        await pagina.waitForTimeout(600);
+        const cajon = v.width < 1024;
+        if (cajon) {
+          await pagina
+            .locator(".app-header__mobile-nav-toggler, .template-default__nav-toggler")
+            .filter({ visible: true })
+            .first()
+            .click();
+          await pagina.waitForTimeout(500);
+        } else if (v.width >= 1280) {
+          await plegar(true);
+        }
+        // Modo normal: todos los grupos que caben abiertos de uno en uno; el más largo.
+        if (!cajon && v.width >= 1280) await plegar(false);
+        await anotar(`normal-${nombre}`);
+        await foto(`normal-${nombre}`);
+        if (!cajon && v.width >= 1280) await plegar(true);
+
+        // Entrar en «Ordenar» (plegada, desde su icono).
+        await pagina.locator(".pq-nav-ordenar").click();
+        await pagina.waitForTimeout(600);
+        await anotar(`ordenando-${nombre}`);
+        await foto(`ordenando-${nombre}`);
+        if (!cajon) {
+          await pagina.locator(".pq-barra__alternar").hover();
+          await pagina.waitForTimeout(300);
+          await anotar(`ordenando-flecha-${nombre}`);
+          await pagina.locator(".pq-barra__alternar").click({ force: true });
+          await pagina.waitForTimeout(400);
+          await anotar(`ordenando-flecha-pulsada-${nombre}`);
+          await pagina.keyboard.press("Control+KeyB");
+          await pagina.waitForTimeout(400);
+          await anotar(`ordenando-ctrl-b-${nombre}`);
+          await pagina.mouse.move(v.width - 20, v.height / 2);
+        }
+
+        // Teclado: «Bajar» el primer grupo hasta el final; tiene que seguir a la vista.
+        const grupos = await pagina.locator(".pq-orden-menu__fila--grupo").count();
+        const bajar = pagina
+          .locator(".pq-orden-menu__fila--grupo")
+          .first()
+          .locator("button")
+          .nth(1);
+        await bajar.focus();
+        for (let i = 0; i < grupos - 1; i++) {
+          await pagina.keyboard.press("Enter");
+          await pagina.waitForTimeout(120);
+        }
+        await pagina.waitForTimeout(300);
+        await anotar(`ordenando-teclado-${nombre}`, {
+          movidoALaVista: await enLista(".pq-orden-menu__fila"),
+        });
+        await foto(`ordenando-teclado-${nombre}`);
+
+        // Arrastre: una fila hasta el borde de abajo de la lista; se desplaza sola.
+        await pagina.evaluate(() => {
+          const l = document.querySelector(".pq-orden-menu__lista");
+          if (l) l.scrollTop = 0;
+        });
+        await pagina.waitForTimeout(200);
+        const antes = await pagina.evaluate(
+          () => document.querySelector(".pq-orden-menu__lista")?.scrollTop ?? null,
+        );
+        const fila = pagina.locator(".pq-orden-menu__fila--grupo").first();
+        const caja = await fila.boundingBox();
+        const lista = await pagina.locator(".pq-orden-menu__lista").boundingBox();
+        // Con ratón también en el cajón (720×450). En el móvil táctil el arrastre nativo no existe:
+        // allí la vía son «Subir» y «Bajar» (medidas en `ordenando-teclado`).
+        let autodesplazo = ancho.movil ? "no aplica: táctil, sin arrastre nativo" : null;
+        if (caja && lista && !ancho.movil) {
+          await pagina.mouse.move(caja.x + 20, caja.y + caja.height / 2);
+          await pagina.mouse.down();
+          await pagina.mouse.move(caja.x + 20, caja.y + caja.height / 2 + 12, { steps: 3 });
+          for (let i = 0; i < 12; i++) {
+            await pagina.mouse.move(caja.x + 22 + (i % 2), lista.y + lista.height - 8, {
+              steps: 2,
+            });
+            await pagina.waitForTimeout(80);
+          }
+          const durante = await pagina.evaluate(
+            () => document.querySelector(".pq-orden-menu__lista")?.scrollTop ?? null,
+          );
+          await pagina.keyboard.press("Escape");
+          await pagina.mouse.up();
+          autodesplazo = { antes, durante };
+        }
+        await pagina.waitForTimeout(300);
+        await anotar(`ordenando-arrastre-${nombre}`, { autodesplazo });
+
+        // «Restaurar orden» (deshace lo movido) y «Listo».
+        await pagina.locator(".pq-orden-menu__restaurar").click();
+        await pagina.waitForTimeout(400);
+        await pagina.locator(".pq-orden-menu__listo").click();
+        await pagina.waitForTimeout(600);
+        await anotar(`listo-${nombre}`);
+        if (cajon) {
+          await pagina.keyboard.press("Escape");
+          await pagina.waitForTimeout(400);
+        }
+      }
+      // La cuenta queda desplegada.
+      if (!ancho.movil) {
+        await pagina.setViewportSize(ancho.viewport);
+        await pagina.waitForTimeout(500);
+        await plegar(false);
+      }
+
+      hallazgos.push({ pantalla: "consola", ancho: ancho.nombre, errores });
+      hallazgos.push({ pantalla: "peticiones-fallidas", ancho: ancho.nombre, fallidas });
+      await contexto.close();
+      continue;
+    }
+
+    if (MODO === "barra") {
+      const conContraste = ({ colores, ...resto }) => ({
+        ...resto,
+        contraste: Object.fromEntries(
+          Object.entries(colores).map(([k, c]) => [k, c ? contraste(c.texto, c.fondo) : null]),
+        ),
+      });
+      const medir = async () =>
+        conContraste(
+          await pagina.evaluate(() => {
+            // Canales de color pintados en un lienzo; el contraste se calcula fuera, con
+            // `contraste` (src/lib/qa/contraste.mjs), que tiene sus pruebas.
+            const canales = (color) => {
+              const c = document.createElement("canvas").getContext("2d");
+              c.clearRect(0, 0, 1, 1);
+              c.fillStyle = color;
+              c.fillRect(0, 0, 1, 1);
+              return [...c.getImageData(0, 0, 1, 1).data];
+            };
+            const par = (el) => {
+              if (!el) return null;
+              let fondo = null;
+              for (let e = el; e && !fondo; e = e.parentElement) {
+                const c = canales(getComputedStyle(e).backgroundColor);
+                if (c[3] >= 250) fondo = c;
+              }
+              return { texto: canales(getComputedStyle(el).color), fondo };
+            };
+            const rect = (el) => {
+              if (!el) return null;
+              const r = el.getBoundingClientRect();
+              return [
+                Math.round(r.left),
+                Math.round(r.top),
+                Math.round(r.width),
+                Math.round(r.height),
+              ];
+            };
+            const nav = document.querySelector(".nav");
+            const tarjeta = document.querySelector(".pq-barra__tarjeta");
+            const boton = document.querySelector(".pq-barra__alternar");
+            const activa = [...document.querySelectorAll('[data-activa="true"]')].find(
+              (e) => e.offsetParent !== null,
+            );
+            const pildora = document.querySelector(".pq-barra__pildora");
+            const globo = document.querySelector(".pq-barra-globo");
+            const main = document.querySelector(".template-default__wrap");
+            const buscar = document.getElementById("pq-barra-buscar");
+            const menuUsuario = document.querySelector(".pq-usuario__menu");
+            const foco = document.activeElement;
+            const r = nav?.getBoundingClientRect();
+            return {
+              ventana: `${window.innerWidth}×${window.innerHeight}`,
+              plegada: !!document.querySelector(".pq-barra--plegada"),
+              flotante: !!document.querySelector(".pq-barra--flotante"),
+              anchoMenu: r ? Math.round(r.width) : null,
+              tarjeta: rect(tarjeta),
+              menuVisible: r ? r.right > 0 && getComputedStyle(nav).visibility !== "hidden" : false,
+              inert: nav?.hasAttribute("inert") ?? null,
+              botonEtiqueta: boton?.getAttribute("aria-label"),
+              botonExpanded: boton?.getAttribute("aria-expanded"),
+              gruposAbiertos: [
+                ...document.querySelectorAll('.nav-group__toggle[aria-expanded="true"]'),
+              ].map((b) => b.dataset.grupo),
+              secciones: [...document.querySelectorAll(".pq-barra__titulo-seccion")].map(
+                (t) => t.textContent,
+              ),
+              itemsVisibles: [...document.querySelectorAll("[data-nav-foco]")].filter(
+                (e) => e.offsetParent !== null,
+              ).length,
+              activa: activa?.textContent?.trim().slice(0, 40) ?? null,
+              pildoraSobreActiva:
+                activa && pildora
+                  ? JSON.stringify(rect(activa)) === JSON.stringify(rect(pildora)) &&
+                    getComputedStyle(pildora).opacity === "1"
+                  : null,
+              buscador: buscar ? buscar.value : null,
+              globo: globo && !globo.hidden ? globo.textContent : null,
+              menuUsuario: menuUsuario
+                ? [...menuUsuario.querySelectorAll("[role=menuitem]")].map((o) => o.textContent)
+                : null,
+              usuarioExpanded: document
+                .querySelector(".pq-usuario__boton")
+                ?.getAttribute("aria-expanded"),
+              tarjetaUsuario:
+                document.querySelector(".pq-usuario__boton")?.textContent?.trim().slice(0, 60) ??
+                null,
+              fondoCajon: !!document.querySelector(".pq-barra-fondo--visible"),
+              foco: foco
+                ? `${foco.tagName.toLowerCase()}${foco.id ? "#" + foco.id : ""} ${(
+                    foco.getAttribute("aria-label") ||
+                    foco.textContent ||
+                    ""
+                  )
+                    .trim()
+                    .slice(0, 30)}`
+                : null,
+              focoEnMenu: !!(foco && nav?.contains(foco)),
+              desbordeX: document.documentElement.scrollWidth - window.innerWidth,
+              editorVisible: main ? Math.round(main.getBoundingClientRect().width) : null,
+              colores: {
+                titulo: par(document.querySelector(".nav-group__label")),
+                entrada: par(document.querySelector(".nav__link .nav__link-label")),
+                tituloSeccion: par(document.querySelector(".pq-barra__titulo-seccion")),
+                rol: par(document.querySelector(".pq-usuario__rol")),
+                buscador: par(document.getElementById("pq-barra-buscar")),
+                activa: par(activa?.querySelector(".nav__link-label")),
+              },
+            };
+          }),
+        );
+      const anotar = async (pantalla) =>
+        hallazgos.push({ pantalla, ancho: ancho.nombre, ...(await medir()) });
+      const foto = (nombre) =>
+        pagina.screenshot({ path: path.join(salida, `${nombre}-${ancho.nombre}.png`) });
+      const desplazamiento = (selector) =>
+        pagina.evaluate((sel) => getComputedStyle(document.querySelector(sel)).transform, selector);
+      const quitarFoco = () => pagina.evaluate(() => document.activeElement?.blur());
+      await pagina.goto(`${base}/admin/collections/equipos-nuevos`, { waitUntil: "networkidle" });
+      await pagina.waitForTimeout(1500);
+
+      if (!ancho.movil) {
+        // Desplegada (si la cuenta la tenía plegada, se despliega primero).
+        if (await pagina.locator(".pq-barra--plegada").count()) {
+          await pagina.locator(".pq-barra__alternar").click();
+          await pagina.waitForTimeout(500);
+        }
+        await pagina.mouse.move(900, 500);
+        await foto("barra-desplegada");
+        await anotar("barra-desplegada");
+
+        // Acordeón: abrir otro grupo cierra el anterior.
+        await pagina.locator('.nav-group__toggle[aria-expanded="false"]').first().click();
+        await pagina.waitForTimeout(400);
+        await anotar("barra-acordeon");
+
+        // Desplazamiento al pasar el ratón (3 px, 200 ms).
+        const enlace = pagina.locator(".nav-group__toggle").first();
+        await enlace.hover();
+        await pagina.waitForTimeout(300);
+        hallazgos.push({
+          pantalla: "barra-hover",
+          ancho: ancho.nombre,
+          transform: await desplazamiento(".nav-group__toggle:hover > .pq-nav__cuerpo"),
+        });
+        await pagina.mouse.move(900, 500);
+
+        // Buscador: Ctrl+K, escribir, flechas y Esc.
+        await quitarFoco();
+        await pagina.keyboard.press("Control+KeyK");
+        await pagina.waitForTimeout(200);
+        await pagina.keyboard.type("marcas");
+        await pagina.waitForTimeout(300);
+        await foto("barra-buscador");
+        await anotar("barra-buscador");
+        await pagina.keyboard.press("ArrowDown");
+        await pagina.keyboard.press("ArrowDown");
+        await anotar("barra-buscador-flechas");
+        await pagina.locator("#pq-barra-buscar").focus();
+        await pagina.keyboard.press("Escape");
+        await pagina.waitForTimeout(200);
+        await anotar("barra-buscador-esc");
+
+        // Navegar a otra sección: la píldora se desliza a la nueva activa.
+        await pagina.locator('.nav-group__toggle[data-grupo="Blog"]').click();
+        await pagina.waitForTimeout(300);
+        await pagina.locator("#nav-articulos").click();
+        await pagina.waitForURL(/articulos/);
+        await pagina.waitForTimeout(900);
+        await anotar("barra-pildora-tras-navegar");
+
+        // Menú del usuario.
+        await pagina.locator(".pq-usuario__boton").click();
+        await pagina.waitForTimeout(250);
+        await foto("barra-menu-usuario");
+        await anotar("barra-menu-usuario");
+        await pagina.keyboard.press("ArrowDown");
+        await pagina.keyboard.press("Escape");
+        await pagina.waitForTimeout(200);
+        await anotar("barra-menu-usuario-esc");
+
+        // Plegar con Ctrl+B.
+        await quitarFoco();
+        await pagina.keyboard.press("Control+KeyB");
+        await pagina.waitForTimeout(500);
+        await pagina.mouse.move(900, 500);
+        await foto("barra-plegada");
+        await anotar("barra-plegada");
+        await pagina.locator(".pq-barra__grupo-icono").nth(1).hover();
+        await pagina.waitForTimeout(300);
+        await foto("barra-globo");
+        await anotar("barra-globo");
+        await pagina.keyboard.press("Escape");
+        await pagina.mouse.move(900, 500);
+
+        // Clic en el icono de un grupo: despliega con ese grupo abierto.
+        const grupoIcono = pagina.locator(".pq-barra__grupo-icono").nth(2);
+        const grupoPedido = await grupoIcono.getAttribute("data-grupo");
+        await grupoIcono.click();
+        await pagina.waitForTimeout(500);
+        hallazgos.push({ pantalla: "barra-icono-de-grupo", ancho: ancho.nombre, grupoPedido });
+        await anotar("barra-icono-de-grupo");
+
+        // Plegada otra vez, y sigue plegada al recargar.
+        await pagina.locator(".pq-barra__alternar").click();
+        await pagina.waitForTimeout(500);
+        await pagina.reload({ waitUntil: "networkidle" });
+        await pagina.waitForTimeout(1200);
+        await anotar("barra-plegada-recarga");
+
+        // 1024: empieza plegada; desplegada va encima del contenido; Esc la pliega.
+        await pagina.locator(".pq-barra__alternar").click();
+        await pagina.waitForTimeout(500);
+        await pagina.setViewportSize({ width: 1024, height: 768 });
+        await pagina.reload({ waitUntil: "networkidle" });
+        await pagina.waitForTimeout(1200);
+        await pagina.mouse.move(900, 500);
+        await pagina.screenshot({ path: path.join(salida, "barra-1024-plegada.png") });
+        await anotar("barra-1024-inicio");
+        await pagina.locator(".pq-barra__alternar").click();
+        await pagina.waitForTimeout(500);
+        await pagina.screenshot({ path: path.join(salida, "barra-1024-desplegada.png") });
+        await anotar("barra-1024-desplegada");
+        await pagina.keyboard.press("Escape");
+        await pagina.waitForTimeout(400);
+        await anotar("barra-1024-esc");
+
+        for (const v of [
+          { width: 1920, height: 1080 },
+          { width: 2560, height: 1440 },
+          { width: 720, height: 450 },
+        ]) {
+          await pagina.setViewportSize(v);
+          await pagina.waitForTimeout(500);
+          await pagina.screenshot({ path: path.join(salida, `barra-${v.width}x${v.height}.png`) });
+          await anotar(`barra-${v.width}x${v.height}`);
+        }
+        await pagina.setViewportSize(ancho.viewport);
+        await pagina.waitForTimeout(600);
+        await anotar("barra-desplegada-final");
+        await pagina.setViewportSize({ width: 768, height: 1024 });
+        await pagina.waitForTimeout(600);
+      }
+
+      // Cajón (móvil, y 768 en la pasada de escritorio).
+      const togglerCajon = pagina
+        .locator(".app-header__mobile-nav-toggler, .template-default__nav-toggler")
+        .filter({ visible: true })
+        .first();
+      await pagina.screenshot({ path: path.join(salida, `cajon-cerrado-${ancho.nombre}.png`) });
+      await anotar("cajon-cerrado");
+      await togglerCajon.click();
+      await pagina.waitForTimeout(500);
+      await foto("cajon-abierto");
+      await anotar("cajon-abierto");
+      // Trampa de foco: Tab desde el último elemento vuelve al primero, dentro del menú.
+      await pagina.locator(".pq-usuario__boton").focus();
+      await pagina.keyboard.press("Tab");
+      await anotar("cajon-tab-desde-el-ultimo");
+      // Diagnóstico del Esc: cada cambio de clase del menú durante 600 ms (¿se cierra y se reabre?).
+      await pagina.evaluate(() => {
+        const nav = document.querySelector(".nav");
+        const t0 = performance.now();
+        window.__pqClasesNav = [];
+        const mo = new MutationObserver(() =>
+          window.__pqClasesNav.push(
+            `${Math.round(performance.now() - t0)}ms abierto=${nav.classList.contains("nav--nav-open")}`,
+          ),
+        );
+        mo.observe(nav, { attributes: true, attributeFilter: ["class"] });
+        setTimeout(() => mo.disconnect(), 600);
+      });
+      await pagina.keyboard.press("Escape");
+      await pagina.waitForTimeout(700);
+      await anotar("cajon-esc");
+      hallazgos.push({
+        pantalla: "cajon-esc-clases",
+        ancho: ancho.nombre,
+        cambios: await pagina.evaluate(() => window.__pqClasesNav),
+      });
+      // Si el Esc no lo cerró, se cierra con su botón para que el resto de pasos se midan.
+      if (await pagina.locator(".nav.nav--nav-open").count()) {
+        await pagina.locator(".pq-barra__alternar").click();
+        await pagina.waitForTimeout(500);
+      }
+      await togglerCajon.click();
+      await pagina.waitForTimeout(500);
+      const vp = pagina.viewportSize();
+      await pagina.mouse.click(vp.width - 10, vp.height / 2);
+      await pagina.waitForTimeout(500);
+      await anotar("cajon-toque-fondo");
+      // Deslizar a la izquierda.
+      await togglerCajon.click();
+      await pagina.waitForTimeout(500);
+      await pagina.evaluate(() => {
+        const t = document.querySelector(".pq-barra");
+        const toque = (x) => new Touch({ identifier: 1, target: t, clientX: x, clientY: 300 });
+        t.dispatchEvent(
+          new TouchEvent("touchstart", {
+            bubbles: true,
+            touches: [toque(260)],
+            changedTouches: [toque(260)],
+          }),
+        );
+        t.dispatchEvent(
+          new TouchEvent("touchend", { bubbles: true, touches: [], changedTouches: [toque(120)] }),
+        );
+      });
+      await pagina.waitForTimeout(500);
+      await anotar("cajon-deslizar");
+
+      hallazgos.push({ pantalla: "consola", ancho: ancho.nombre, errores });
+      hallazgos.push({ pantalla: "peticiones-fallidas", ancho: ancho.nombre, fallidas });
+      await contexto.close();
+      continue;
+    }
+
+    /*
      * Modo `pestanas` (2026-11-19, #507): las fichas con pestañas (Contenido · Fotos · Buscadores y
      * redes · Avanzado), solo a 1440: un equipo usado (maquinaria) y una línea de lubricantes.
      * Pulsa cada pestaña, la captura y anota qué pestañas ve la cuenta (un editor no ve
@@ -3012,6 +3929,92 @@ try {
       }
       hallazgos.push({ pantalla: "consola", ancho: ancho.nombre, errores });
       hallazgos.push({ pantalla: "peticiones-fallidas", ancho: ancho.nombre, fallidas });
+      await contexto.close();
+      continue;
+    }
+
+    /*
+     * Modo `menu-orden` (tanda 29 t4; puesto al día con el menú del #673): que el orden del menú
+     * se GUARDA por usuario. Con el teclado, en el editor «Ordenar el menú»: baja el primer grupo
+     * con su «Bajar» (Enter), comprueba el anuncio `aria-live`, pulsa «Listo», recarga y relee el
+     * orden en el editor; después «Restaurar orden», «Listo», recarga y comprueba que vuelve al de
+     * antes (dos recargas). El orden se lee en el propio editor, así no depende de que la barra
+     * esté plegada. Las vistas, el scroll y el arrastre los mide `orden-menu`. Escribe solo la
+     * preferencia de orden del editor, y la deja vacía.
+     */
+    if (MODO === "menu-orden") {
+      const abrirEditor = async () => {
+        if (ancho.movil || ancho.viewport.width < 1024) {
+          await pagina
+            .locator(".app-header__mobile-nav-toggler, .template-default__nav-toggler")
+            .filter({ visible: true })
+            .first()
+            .click();
+          await pagina.waitForTimeout(500);
+        }
+        await pagina.locator(".pq-nav-ordenar").click();
+        await pagina.waitForSelector(".pq-orden-menu", { timeout: 10_000 });
+        await pagina.waitForTimeout(400);
+      };
+      const ordenEnEditor = () =>
+        pagina.evaluate(() =>
+          [...document.querySelectorAll(".pq-orden-menu__fila--grupo .pq-orden-menu__nombre")].map(
+            (n) => n.textContent.trim(),
+          ),
+        );
+      const listoYRecargar = async () => {
+        await pagina.getByRole("button", { name: "Listo" }).click();
+        // El guardado va en orden y con `keepalive`, pero se le da margen antes de recargar.
+        await pagina.waitForTimeout(1500);
+        await pagina.reload({ waitUntil: "networkidle" });
+        await abrirEditor();
+        return ordenEnEditor();
+      };
+      await pagina.goto(`${base}/admin`, { waitUntil: "networkidle" });
+      await abrirEditor();
+      const focoTitulo = await pagina.evaluate(() => document.activeElement?.id);
+      const antes = await ordenEnEditor();
+      const primero = antes[0];
+      // «Bajar» del GRUPO: un grupo y una entrada pueden llamarse igual («Portada»).
+      await pagina
+        .locator(".pq-orden-menu__fila--grupo")
+        .filter({ has: pagina.locator(".pq-orden-menu__nombre", { hasText: primero }) })
+        .first()
+        .getByRole("button", { name: `Bajar ${primero}`, exact: true })
+        .focus();
+      await pagina.keyboard.press("Enter");
+      await pagina.waitForTimeout(800);
+      const anuncio = await pagina.locator(".pq-orden-menu [role=status]").textContent();
+      const enEditor = await ordenEnEditor();
+      await pagina.screenshot({ path: path.join(salida, `menu-orden-${ancho.nombre}.png`) });
+      const trasRecargar = await listoYRecargar();
+      await pagina.getByRole("button", { name: "Restaurar orden" }).click();
+      await pagina.waitForTimeout(800);
+      const anuncioRestaurar = await pagina.locator(".pq-orden-menu [role=status]").textContent();
+      const final = await listoYRecargar();
+      await pagina.reload({ waitUntil: "networkidle" });
+      await abrirEditor();
+      const finalOtraVez = await ordenEnEditor();
+      await pagina.getByRole("button", { name: "Listo" }).click();
+      const res = {
+        antes,
+        focoTitulo,
+        anuncio,
+        enEditor,
+        trasRecargar,
+        anuncioRestaurar,
+        final,
+        finalOtraVez,
+      };
+      decir(`  menu-orden: ${JSON.stringify(res)}`);
+      const bien =
+        enEditor[1] === primero &&
+        trasRecargar[1] === primero &&
+        /posición 2/.test(anuncio ?? "") &&
+        JSON.stringify(final) === JSON.stringify(antes) &&
+        JSON.stringify(finalOtraVez) === JSON.stringify(antes);
+      decir(`${bien ? "✓" : "✗"} menu-orden (${ancho.nombre})`);
+      hallazgos.push({ pantalla: "menu-orden", ancho: ancho.nombre, ...res, bien, errores });
       await contexto.close();
       continue;
     }

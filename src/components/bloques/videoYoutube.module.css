@@ -24,7 +24,7 @@
 
 .antetitulo {
   margin: 0;
-  color: var(--color-marca);
+  color: var(--color-marca-texto);
 }
 
 .titulo {

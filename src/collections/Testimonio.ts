@@ -145,7 +145,7 @@ export const Testimonio: CollectionConfig = {
           ),
         admin: {
           description:
-            "La frase de la persona. Es opcional solo en un vídeo que el cliente ya publicó en su canal (casilla de abajo).",
+            "La frase de la persona. Es opcional solo en un vídeo ya publicado en el canal de YouTube de Partequipos (casilla de abajo).",
         },
       },
       { name: "foto", type: "upload", relationTo: "media", label: "Foto" },
@@ -175,7 +175,7 @@ export const Testimonio: CollectionConfig = {
       {
         name: "videoDelCliente",
         type: "checkbox",
-        label: "Vídeo ya publicado por el cliente en su canal de YouTube",
+        label: "Vídeo ya publicado en el canal de YouTube de Partequipos",
         defaultValue: false,
         validate: (valor: unknown, { siblingData }: { siblingData: { youtube?: string } }) =>
           validarVideoDelCliente(valor, !!videoDeYouTube(siblingData?.youtube)),
@@ -248,7 +248,7 @@ export const Testimonio: CollectionConfig = {
           components: { Cell: "/components/admin/celdas/CeldaPublicado" },
           position: "sidebar",
           description:
-            "Solo se puede marcar con la autorización de uso marcada, o con la casilla del vídeo ya publicado por el cliente.",
+            "Solo se puede marcar con la autorización de uso marcada, o con la casilla del vídeo ya publicado en el canal de Partequipos.",
         },
       },
       { name: "orden", type: "number", label: "Orden", admin: { position: "sidebar" } },

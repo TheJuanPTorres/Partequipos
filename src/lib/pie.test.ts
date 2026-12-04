@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
-  ORDEN_REDES,
   PIE_INICIAL,
   columnasDelPie,
   hrefTelefono,
@@ -81,8 +80,8 @@ describe("pie: redes", () => {
   });
 });
 
-describe("pie: orden de las redes (ux-9)", () => {
-  it("LinkedIn, X, Facebook, TikTok, YouTube y después Instagram, se escriban como se escriban", () => {
+describe("pie: orden de las redes (el del panel, tanda 29 t3)", () => {
+  it("salen en el orden en que están en el panel, sea cual sea", () => {
     const urls = [
       "https://www.youtube.com/@partequipos",
       "https://www.instagram.com/partequipos_sas/",
@@ -93,15 +92,12 @@ describe("pie: orden de las redes (ux-9)", () => {
     ];
     assert.deepEqual(
       redesDelPie(urls).map((r) => r.nombre),
-      ["LinkedIn", "X", "Facebook", "TikTok", "YouTube", "Instagram"],
+      ["YouTube", "Instagram", "Facebook", "TikTok", "X", "LinkedIn"],
     );
-    assert.deepEqual([...ORDEN_REDES].slice(0, 5), [
-      "LinkedIn",
-      "X",
-      "Facebook",
-      "TikTok",
-      "YouTube",
-    ]);
+    assert.deepEqual(
+      redesDelPie([...urls].reverse()).map((r) => r.nombre),
+      ["LinkedIn", "X", "TikTok", "Facebook", "Instagram", "YouTube"],
+    );
   });
 
   it("sin repetidas (sale la primera) y sin las que el pie no pinta", () => {
@@ -170,7 +166,7 @@ describe("pie: enlaces externos, documento en el visor y WhatsApp (2026-10-22)",
     );
     assert.deepEqual(
       r.map((x) => x.nombre),
-      ["LinkedIn", "YouTube", "WhatsApp"],
+      ["YouTube", "LinkedIn", "WhatsApp"],
     );
     assert.equal(r.at(-1)?.url, "https://wa.me/573170000000");
     assert.equal(redesDelPie(["https://www.youtube.com/@x"], "").length, 1);

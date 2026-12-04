@@ -131,7 +131,7 @@ export const RepuestosMarca: GlobalConfig = {
     {
       name: "queIncluyeDisenoPropio",
       type: "checkbox",
-      label: "«Qué incluye»: diseño propio de Partequipos (no es de Andrés)",
+      label: "«Qué incluye»: diseño alternativo (ya no se usa)",
       defaultValue: false,
       /*
        * YA NO SE USA (2026-10-22): las páginas de categoría técnica pasan a la plantilla 4007 de
@@ -200,12 +200,12 @@ export const RepuestosMarca: GlobalConfig = {
           defaultValue: "provisional",
           required: true,
           options: [
-            { label: "Plantilla de Andrés (4086)", value: "provisional" },
-            { label: "Diseño propio (sin plantilla de Andrés)", value: "propio" },
+            { label: "Diseño actual", value: "provisional" },
+            { label: "Diseño alternativo", value: "propio" },
           ],
           admin: {
             description:
-              "«Plantilla de Andrés»: la ficha 4086 (cabecera partida y las categorías del tipo en baldosas), la del sitio publicado. «Diseño propio»: el diseño nuestro, sin aprobar para el sitio publicado.",
+              "Ya no tiene efecto: las páginas de modelo usan siempre el diseño actual (cabecera partida y las categorías del tipo en baldosas).",
           },
         }),
         // Solo lo usaba el diseño propio, retirado el 2026-11-18 (limpieza, paso 1).

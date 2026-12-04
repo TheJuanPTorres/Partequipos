@@ -135,26 +135,45 @@ try {
 
   // 01 · menú Repuestos y lista de Modelos (zona: menú y cabecera de la lista)
   await p.goto(`${base}/admin/collections/modelos-repuesto`, { waitUntil: "networkidle" });
-  // Con el menú lateral cerrado solo hay un botón de tres rayas: se abre antes de capturar.
-  const menu = p.locator('a[href$="/collections/modelos-repuesto"]').first();
-  if (!(await menu.isVisible().catch(() => false))) {
+  // Con el menú lateral cerrado solo hay un botón de tres rayas: se abre y se espera a que termine
+  // la transición. Los enlaces se buscan solo entre los VISIBLES (hay otros repetidos u ocultos).
+  const visible = (selector) => p.locator(selector).locator("visible=true").first();
+  const enlaceMenu = () => visible('a[href$="/collections/modelos-repuesto"]');
+  if ((await enlaceMenu().count()) === 0) {
     await p
       .getByRole("button", { name: /menú|menu|navegaci/i })
       .first()
       .click()
       .catch(() => {});
+    await p.waitForTimeout(1500);
+  }
+  // «Modelos» está dentro del grupo Repuestos: si sigue sin verse, se despliega el grupo.
+  if ((await enlaceMenu().count()) === 0) {
+    await p
+      .getByText("Repuestos", { exact: true })
+      .first()
+      .click()
+      .catch(() => {});
     await p.waitForTimeout(800);
   }
+  await enlaceMenu()
+    .scrollIntoViewIfNeeded()
+    .catch(() => {});
+  await p.waitForTimeout(500);
   const visibles = [];
+  let fondo = 460;
   for (const [loc, n] of [
-    [p.locator('a[href$="/collections/modelos-repuesto"]').first(), 1],
-    [p.locator('a[href$="/collections/modelos-repuesto/create"]').first(), 2],
+    [enlaceMenu(), 1],
+    [visible('a[href$="/collections/modelos-repuesto/create"]'), 2],
   ]) {
-    if (await loc.isVisible().catch(() => false)) visibles.push({ loc, n });
-    else decir(`· sin recuadro ${n}: elemento no visible`);
+    const caja = await loc.boundingBox().catch(() => null);
+    if (caja) {
+      visibles.push({ loc, n });
+      fondo = Math.max(fondo, Math.ceil(caja.y + caja.height + 40));
+    } else decir(`· sin recuadro ${n}: elemento no visible`);
   }
   await capturar(p, "repuestos-modelo-01-lista", visibles, {
-    clip: { x: 0, y: 0, width: 1000, height: 460 },
+    clip: { x: 0, y: 0, width: 1000, height: Math.min(fondo, 900) },
   });
 
   // 02 · formulario vacío

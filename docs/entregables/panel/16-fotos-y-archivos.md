@@ -46,8 +46,6 @@ Dentro de la ventana de vista previa:
 - **Abrir su ficha en el panel** abre su formulario.
 - **Dónde se usa** lista las fichas que lo usan (con su lista y enlace). Si no lo usa ninguna, dice «No se usa en ninguna ficha». Si hay muchas, muestra las primeras y avisa de que hay más.
 
-![Ventana «Vista previa» de una imagen con la sección «Dónde se usa»](capturas/panel-archivos-2.jpg)
-
 > Mira siempre **Dónde se usa** antes de cambiar o sustituir un archivo: lo que cambies se verá en todos esos sitios.
 
 ## Pasos: sustituir una imagen

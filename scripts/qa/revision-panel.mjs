@@ -3103,63 +3103,63 @@ try {
      * la preferencia del menú plegado de la cuenta, y la devuelve a «desplegado».
      */
     if (MODO === "barra") {
-      const medir = () =>
-        pagina.evaluate(() => {
-          const lienzo = document.createElement("canvas").getContext("2d");
-          const rgb = (c) => {
-            lienzo.clearRect(0, 0, 1, 1);
-            lienzo.fillStyle = "#000";
-            lienzo.fillStyle = c;
-            lienzo.fillRect(0, 0, 1, 1);
-            return [...lienzo.getImageData(0, 0, 1, 1).data].slice(0, 3);
-          };
-          const lum = ([r, g, b]) => {
-            const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-            return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
-          };
-          const fondoDe = (el) => {
-            for (let e = el; e; e = e.parentElement) {
-              const c = getComputedStyle(e).backgroundColor;
-              if (c && !/rgba\(0, 0, 0, 0\)|transparent/.test(c)) return c;
-            }
-            return "#fff";
-          };
-          const contraste = (el) => {
-            if (!el) return null;
-            const [x, y] = [lum(rgb(getComputedStyle(el).color)), lum(rgb(fondoDe(el)))].sort(
-              (m, n) => n - m,
-            );
-            return Math.round(((x + 0.05) / (y + 0.05)) * 100) / 100;
-          };
-          const nav = document.querySelector(".nav");
-          const r = nav?.getBoundingClientRect();
-          const boton = document.querySelector(".pq-barra__alternar");
-          const activa = document.querySelector(".nav__link--activa");
-          const globo = document.querySelector(".pq-barra-globo");
-          const main = document.querySelector(".template-default__wrap");
-          return {
-            ventana: `${window.innerWidth}×${window.innerHeight}`,
-            plegada: !!document.querySelector(".pq-barra--plegada"),
-            anchoMenu: r ? Math.round(r.width) : null,
-            menuVisible: r ? r.right > 0 && getComputedStyle(nav).visibility !== "hidden" : false,
-            inert: nav?.hasAttribute("inert") ?? null,
-            botonEtiqueta: boton?.getAttribute("aria-label"),
-            botonExpanded: boton?.getAttribute("aria-expanded"),
-            entradas: document.querySelectorAll(".nav__link").length,
-            iconos: document.querySelectorAll(".nav__link .nav__link-icono svg").length,
-            activa: activa?.textContent?.trim().slice(0, 40) ?? null,
-            contrasteActiva: contraste(activa?.querySelector(".nav__link-label") ?? activa),
-            contrasteRol: contraste(document.querySelector(".pq-usuario__rol")),
-            contrasteTitulo: contraste(document.querySelector(".nav-group__toggle")),
-            tarjeta:
-              document.querySelector(".pq-usuario")?.textContent?.trim().slice(0, 60) ?? null,
-            globo: globo && !globo.hidden ? globo.textContent : null,
-            fondoCajon: !!document.querySelector(".pq-barra-fondo--visible"),
-            foco: document.activeElement?.className?.toString().slice(0, 60) ?? null,
-            desbordeX: document.documentElement.scrollWidth - window.innerWidth,
-            editorVisible: main ? Math.round(main.getBoundingClientRect().width) : null,
-          };
-        });
+      const conContraste = ({ colActiva, colRol, colTitulo, ...resto }) => ({
+        ...resto,
+        contrasteActiva: colActiva ? contraste(colActiva.texto, colActiva.fondo) : null,
+        contrasteRol: colRol ? contraste(colRol.texto, colRol.fondo) : null,
+        contrasteTitulo: colTitulo ? contraste(colTitulo.texto, colTitulo.fondo) : null,
+      });
+      const medir = async () =>
+        conContraste(
+          await pagina.evaluate(() => {
+            // Canales de color pintados en un lienzo; el contraste se calcula fuera, con
+            // `contraste` (src/lib/qa/contraste.mjs), que tiene sus pruebas.
+            const canales = (color) => {
+              const c = document.createElement("canvas").getContext("2d");
+              c.clearRect(0, 0, 1, 1);
+              c.fillStyle = color;
+              c.fillRect(0, 0, 1, 1);
+              return [...c.getImageData(0, 0, 1, 1).data];
+            };
+            const par = (el) => {
+              if (!el) return null;
+              let fondo = null;
+              for (let e = el; e && !fondo; e = e.parentElement) {
+                const c = canales(getComputedStyle(e).backgroundColor);
+                if (c[3] >= 250) fondo = c;
+              }
+              return { texto: canales(getComputedStyle(el).color), fondo };
+            };
+            const nav = document.querySelector(".nav");
+            const r = nav?.getBoundingClientRect();
+            const boton = document.querySelector(".pq-barra__alternar");
+            const activa = document.querySelector(".nav__link--activa");
+            const globo = document.querySelector(".pq-barra-globo");
+            const main = document.querySelector(".template-default__wrap");
+            return {
+              ventana: `${window.innerWidth}×${window.innerHeight}`,
+              plegada: !!document.querySelector(".pq-barra--plegada"),
+              anchoMenu: r ? Math.round(r.width) : null,
+              menuVisible: r ? r.right > 0 && getComputedStyle(nav).visibility !== "hidden" : false,
+              inert: nav?.hasAttribute("inert") ?? null,
+              botonEtiqueta: boton?.getAttribute("aria-label"),
+              botonExpanded: boton?.getAttribute("aria-expanded"),
+              entradas: document.querySelectorAll(".nav__link").length,
+              iconos: document.querySelectorAll(".nav__link .nav__link-icono svg").length,
+              activa: activa?.textContent?.trim().slice(0, 40) ?? null,
+              colActiva: par(activa?.querySelector(".nav__link-label") ?? activa),
+              colRol: par(document.querySelector(".pq-usuario__rol")),
+              colTitulo: par(document.querySelector(".nav-group__toggle")),
+              tarjeta:
+                document.querySelector(".pq-usuario")?.textContent?.trim().slice(0, 60) ?? null,
+              globo: globo && !globo.hidden ? globo.textContent : null,
+              fondoCajon: !!document.querySelector(".pq-barra-fondo--visible"),
+              foco: document.activeElement?.className?.toString().slice(0, 60) ?? null,
+              desbordeX: document.documentElement.scrollWidth - window.innerWidth,
+              editorVisible: main ? Math.round(main.getBoundingClientRect().width) : null,
+            };
+          }),
+        );
       const foto = (nombre) =>
         pagina.screenshot({ path: path.join(salida, `${nombre}-${ancho.nombre}.png`) });
       await pagina.goto(`${base}/admin/collections/equipos-nuevos`, { waitUntil: "networkidle" });

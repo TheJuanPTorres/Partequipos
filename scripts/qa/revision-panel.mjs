@@ -3017,6 +3017,113 @@ try {
     }
 
     /*
+     * Modo `menu-orden` (tanda 29 t4): «Ordenar menú» del menú lateral, CON EL TECLADO. Abre el
+     * editor, baja el primer grupo con «Bajar…» (Enter), comprueba el anuncio `aria-live`, que
+     * el orden cambia y que se guarda (recarga y relee), y lo RESTAURA con «Restaurar orden»
+     * (comprueba que vuelve al de antes). «Listo» devuelve el foco a «Ordenar menú». Captura el
+     * editor a este ancho y, a 1440, también a 768 y con zoom al 200 % (ventana de 720 × 450).
+     * Escribe solo la preferencia de orden del editor, y la deja vacía.
+     */
+    if (MODO === "menu-orden") {
+      const abrirMenu = async () => {
+        const toggler = pagina
+          .locator(
+            ancho.movil ? ".app-header__mobile-nav-toggler" : ".template-default__nav-toggler",
+          )
+          .first();
+        if (!(await pagina.locator(".nav--nav-open").count()))
+          await toggler.click().catch(() => {});
+        await pagina.waitForTimeout(1000);
+      };
+      const gruposMenu = () =>
+        pagina.evaluate(() =>
+          [...document.querySelectorAll(".nav-group__label")].map((g) => g.textContent.trim()),
+        );
+      await pagina.goto(`${base}/admin`, { waitUntil: "networkidle" });
+      await abrirMenu();
+      const antes = await gruposMenu();
+      const boton = pagina.getByRole("button", { name: "Ordenar menú" });
+      await boton.scrollIntoViewIfNeeded();
+      await boton.focus();
+      await pagina.keyboard.press("Enter");
+      await pagina.waitForSelector(".pq-orden-menu", { timeout: 10_000 });
+      const focoTitulo = await pagina.evaluate(() => document.activeElement?.id);
+      await pagina.screenshot({ path: path.join(salida, `menu-orden-${ancho.nombre}.png`) });
+      if (!ancho.movil) {
+        for (const [nombre, vp] of [
+          ["768", { width: 768, height: 1024 }],
+          ["1440-zoom200", { width: 720, height: 450 }],
+        ]) {
+          await pagina.setViewportSize(vp);
+          await pagina.waitForTimeout(800);
+          const desborde = await pagina.evaluate(() => {
+            const s = document.querySelector(".pq-orden-menu");
+            return s ? s.scrollWidth - s.clientWidth : null;
+          });
+          decir(`  ${nombre}: desbordamiento horizontal del editor ${desborde} px`);
+          await pagina.screenshot({ path: path.join(salida, `menu-orden-${nombre}.png`) });
+          hallazgos.push({ pantalla: "menu-orden", ancho: nombre, desborde });
+        }
+        await pagina.setViewportSize(ancho.viewport);
+        await pagina.waitForTimeout(500);
+      }
+      const primero = antes[0];
+      await pagina.getByRole("button", { name: `Bajar ${primero}`, exact: true }).focus();
+      await pagina.keyboard.press("Enter");
+      await pagina.waitForTimeout(800);
+      const anuncio = await pagina.locator(".pq-orden-menu [role=status]").textContent();
+      const enEditor = await pagina.evaluate(() =>
+        [...document.querySelectorAll(".pq-orden-menu__fila--grupo .pq-orden-menu__nombre")].map(
+          (n) => n.textContent.trim(),
+        ),
+      );
+      const focoTrasMover = await pagina.evaluate(() =>
+        document.activeElement?.getAttribute("aria-label"),
+      );
+      await pagina.waitForTimeout(1500);
+      await pagina.reload({ waitUntil: "networkidle" });
+      await abrirMenu();
+      const trasRecargar = await gruposMenu();
+      await pagina.getByRole("button", { name: "Ordenar menú" }).click();
+      await pagina.getByRole("button", { name: "Restaurar orden" }).click();
+      await pagina.waitForTimeout(800);
+      const anuncioRestaurar = await pagina.locator(".pq-orden-menu [role=status]").textContent();
+      await pagina.getByRole("button", { name: "Listo" }).click();
+      await pagina.waitForTimeout(500);
+      const focoTrasListo = await pagina.evaluate(() =>
+        document.activeElement?.textContent?.trim(),
+      );
+      await pagina.waitForTimeout(1500);
+      await pagina.reload({ waitUntil: "networkidle" });
+      await abrirMenu();
+      const final = await gruposMenu();
+      const res = {
+        antes,
+        focoTitulo,
+        anuncio,
+        enEditor,
+        focoTrasMover,
+        trasRecargar,
+        anuncioRestaurar,
+        focoTrasListo,
+        final,
+      };
+      decir(`  menu-orden: ${JSON.stringify(res)}`);
+      const bien =
+        focoTitulo === "pq-orden-menu-titulo" &&
+        enEditor[1] === primero &&
+        trasRecargar[1] === primero &&
+        /posición 2/.test(anuncio ?? "") &&
+        focoTrasMover === `Bajar ${primero}` &&
+        focoTrasListo === "Ordenar menú" &&
+        JSON.stringify(final) === JSON.stringify(antes);
+      decir(`${bien ? "✓" : "✗"} menu-orden (${ancho.nombre})`);
+      hallazgos.push({ pantalla: "menu-orden", ancho: ancho.nombre, ...res, bien, errores });
+      await contexto.close();
+      continue;
+    }
+
+    /*
      * Modo `arrastrar` (2026-11-09, #441): la lista de «Categorías de maquinaria nueva» tal como
      * entra el editor (desde el menú, sin `?sort`), con su asa por fila. A 1440, ARRASTRA la
      * última fila al principio, comprueba por su efecto que el índice de tipos y «Por tipo de

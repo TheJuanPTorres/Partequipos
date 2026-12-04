@@ -152,6 +152,47 @@ export const VISTAS_RAPIDAS: Record<string, Definicion> = {
     datos: (d) => [["Enlace a otra web", texto(d.enlaceExterno)]],
     cuelgan: [{ etiqueta: "Líneas", coleccion: "categorias-lubricante", campo: "marca" }],
   },
+  "tipos-equipo": {
+    tipo: "Tipo de repuestos",
+    titulo: "etiqueta",
+    fotos: "imagen",
+    datos: (d) => [
+      ["Marca", nombreDe(d.marca)],
+      ["Cuelga de", nombreDe(d.tipoPadre)],
+      ["Series", Array.isArray(d.series) && d.series.length ? String(d.series.length) : null],
+    ],
+    cuelgan: [{ etiqueta: "Modelos", coleccion: "modelos-repuesto", campo: "tipo" }],
+  },
+  sedes: {
+    tipo: "Sede",
+    titulo: "nombre",
+    fotos: "foto",
+    datos: (d) => [
+      ["Ciudad", texto(d.ciudad)],
+      ["Departamento", texto(d.departamento)],
+      [
+        "Tipo de sede",
+        d.tipo === "principal" ? "Principal" : d.tipo === "secundaria" ? "Secundaria" : null,
+      ],
+      [
+        "Líneas de contacto",
+        Array.isArray(d.lineas) && d.lineas.length ? String(d.lineas.length) : null,
+      ],
+    ],
+  },
+  testimonios: {
+    tipo: "Testimonio",
+    titulo: "nombre",
+    fotos: "foto",
+    estado: (d) =>
+      d.publicado ? { texto: "Publicado", tono: "bien" } : { texto: "Sin publicar", tono: "aviso" },
+    datos: (d) => [
+      ["Empresa", texto(d.empresa)],
+      ["Ciudad", texto(d.ciudad)],
+      ["Vídeo", d.video || texto(d.youtube) ? "Sí" : "No"],
+      ["Autorización de uso", siNo(d.autorizacionUso)],
+    ],
+  },
   "tipos-maquinaria": {
     tipo: "Tipo de maquinaria nueva",
     titulo: "nombre",

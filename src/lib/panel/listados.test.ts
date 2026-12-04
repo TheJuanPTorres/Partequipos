@@ -77,7 +77,7 @@ describe("listados del panel (PR 5)", () => {
   });
 
   it("una colección fuera de la tabla no cambia", () => {
-    const original = { slug: "sedes", fields: [] } as unknown as CollectionConfig;
+    const original = { slug: "redirects", fields: [] } as unknown as CollectionConfig;
     assert.equal(conListados([original])[0], original);
   });
 });

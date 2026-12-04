@@ -19,7 +19,9 @@ import JSZip from "jszip";
 import { convert } from "pandoc-wasm";
 
 const raiz = path.resolve(import.meta.dirname, "..", "..");
-const fuente = path.join(raiz, "docs", "entregables");
+// ENTREGABLES_FUENTE: carpeta con documentos.json y el Markdown (para documentos que NO van al repositorio,
+// p. ej. Desktop/partequipos-cierre/entregables/privado/fuente).
+const fuente = process.env.ENTREGABLES_FUENTE ?? path.join(raiz, "docs", "entregables");
 const salida =
   process.env.ENTREGABLES_SALIDA ??
   path.join(os.homedir(), "Desktop", "partequipos-cierre", "entregables");

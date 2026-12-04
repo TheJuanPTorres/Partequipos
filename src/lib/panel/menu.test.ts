@@ -2,6 +2,11 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
+  AJUSTES_DEL_SITIO,
+  repartirConfiguracion,
+  SECCION_CONTENIDO,
+  SECCION_SISTEMA,
+  seccionDeGrupo,
   ENTRADAS_DIRECTAS,
   ETIQUETAS_DEL_MENU,
   entradaActiva,
@@ -109,5 +114,50 @@ describe("menú nuevo (organización del panel, PR 1)", () => {
     assert.equal(entradaActiva("/admin/collections/marcas-lubricante", entradas), null);
     assert.equal(entradaActiva("/admin/globals/seo", entradas), "empresa");
     assert.equal(entradaActiva("/admin", entradas), null);
+  });
+});
+
+describe("menú lateral en dos bloques (tanda 30 T3 v2)", () => {
+  const e = (clave: string) => ({ clave, label: clave });
+  it("reparte «Configuración» en «Ajustes del sitio» y tres sueltas, en su sitio", () => {
+    const grupos = [
+      { nombre: "Blog", entradas: [e("coleccion-articulos")] },
+      {
+        nombre: "Configuración",
+        entradas: [
+          e("global-cabecera"),
+          e("coleccion-users"),
+          e("coleccion-redirects"),
+          e("global-apariencia-panel"),
+          e("coleccion-registro-actividad"),
+        ],
+      },
+    ];
+    const r = repartirConfiguracion(grupos);
+    assert.deepEqual(
+      r.map((g) => [g.nombre, g.entradas.map((x) => x.clave)]),
+      [
+        ["Blog", ["coleccion-articulos"]],
+        [AJUSTES_DEL_SITIO, ["global-cabecera", "coleccion-redirects"]],
+        ["Usuarios", ["coleccion-users"]],
+        ["Registro de actividad", ["coleccion-registro-actividad"]],
+        ["Apariencia del panel", ["global-apariencia-panel"]],
+      ],
+    );
+  });
+  it("un editor (sin lo técnico) solo ve «Ajustes del sitio»", () => {
+    const r = repartirConfiguracion([{ nombre: "Configuración", entradas: [e("global-pie")] }]);
+    assert.deepEqual(
+      r.map((g) => g.nombre),
+      [AJUSTES_DEL_SITIO],
+    );
+  });
+  it("bloque de cada grupo", () => {
+    assert.equal(seccionDeGrupo("Maquinaria"), SECCION_CONTENIDO);
+    assert.equal(seccionDeGrupo(AJUSTES_DEL_SITIO), SECCION_SISTEMA);
+    assert.equal(seccionDeGrupo("Usuarios"), SECCION_SISTEMA);
+    for (const g of GRUPOS_DEL_MENU.filter((x) => x !== "Configuración")) {
+      assert.equal(seccionDeGrupo(g), SECCION_CONTENIDO, g);
+    }
   });
 });

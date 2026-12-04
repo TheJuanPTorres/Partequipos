@@ -56,7 +56,11 @@ export const LISTADOS: Record<string, Listado> = {
   "marcas-usada": { columnas: ["logo", "nombre"], busqueda: ["nombre"] },
   "marcas-lubricante": { columnas: ["logo", "nombre"], busqueda: ["nombre"] },
   // «Nombre · Marca» (`etiqueta`): hay un tipo con el mismo nombre por marca, y así también se busca por marca.
-  "tipos-equipo": { columnas: ["etiqueta", "marca", "tipoPadre"], busqueda: ["etiqueta"] },
+  // Tanda 29, T1: con la foto de la tarjeta delante (miniatura con vista rápida), como el resto.
+  "tipos-equipo": {
+    columnas: ["imagen", "etiqueta", "marca", "tipoPadre"],
+    busqueda: ["etiqueta"],
+  },
   "tipos-maquinaria": { columnas: ["imagen", "nombre", "marca"], busqueda: ["nombre"] },
   "categorias-maquinaria": { columnas: ["imagen", "nombre"], busqueda: ["nombre"] },
   "categorias-usada": {
@@ -85,6 +89,11 @@ export const LISTADOS: Record<string, Listado> = {
     ],
     // Teléfono y producto (tanda 29 t6): un comercial busca por ellos cuando le llaman.
     busqueda: ["nombre", "correo", "empresa", "mensaje", "telefono", "referenciaTexto"],
+  },
+  sedes: { columnas: ["foto", "nombre", "tipo", "orden"], busqueda: ["nombre"] },
+  testimonios: {
+    columnas: ["foto", "nombre", "empresa", "autorizacionUso", "publicado"],
+    busqueda: ["nombre", "empresa"],
   },
   media: { columnas: ["filename", "alt", "width", "updatedAt"], busqueda: ["filename", "alt"] },
   paginas: { columnas: ["titulo", "slug", "diseno"], busqueda: ["titulo"] },

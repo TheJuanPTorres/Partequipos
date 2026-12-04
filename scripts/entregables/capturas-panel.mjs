@@ -562,6 +562,7 @@ try {
     });
   });
   await paso("panel-nueva-2", async () => {
+    await abrirFila(p, "equipos-nuevos");
     const fila = lista(p, /Ficha técnica/i);
     await abrirPrimeraFila(p, fila);
     await captura(p, "panel-nueva-2", {
@@ -684,7 +685,7 @@ try {
 
   // 14 · páginas
   await paso("panel-paginas-1", async () => {
-    await abrirFila(p, "paginas");
+    await abrirFila(p, "paginas", /Nosotros/i);
     const bl = lista(p, /Bloques de la página/i);
     await abrirPrimeraFila(p, bl);
     await captura(p, "panel-paginas-1", {

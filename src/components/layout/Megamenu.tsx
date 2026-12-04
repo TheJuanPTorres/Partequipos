@@ -248,8 +248,8 @@ function Tarjetas({ tarjetas, alElegir }: { tarjetas: TarjetaMenu[]; alElegir: (
               /*
                * Las páginas que cuelgan de esta categoría (Filtros Donaldson bajo Filtración,
                * 2026-10-26): un botón DENTRO de la baldosa, bajo su nombre, con el icono y el
-               * nombre de la marca. La foto cede su alto, así la baldosa mide lo mismo que las
-               * demás. Dos enlaces hermanos (no uno dentro de otro): teclado y lectores, como el
+               * nombre de la marca. La foto mide lo mismo que las demás y el botón va
+               * debajo. Dos enlaces hermanos (no uno dentro de otro): teclado y lectores, como el
                * resto del menú.
                */
               <div className={estilos.tarjetaMarco}>

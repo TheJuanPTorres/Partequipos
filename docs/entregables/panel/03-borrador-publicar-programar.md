@@ -44,7 +44,8 @@ Para retirar algo de la web sin borrarlo, pulsa **Despublicar**. Para publicar o
 4. Confirma. Aparece «Programado con éxito.»
 5. En el mismo cuadro, la lista **Próximos eventos** enseña lo programado y deja quitarlo.
 
-La publicación sale con unos minutos de retraso sobre la hora elegida. Antes de contar con ella para algo importante, pregunta al equipo técnico si la ejecución automática de lo programado está activa. Mientras tanto, si es urgente, publícalo a mano.
+<!-- REVISAR-CRON: hoy no hay ejecución automática de lo programado en main (#632, a la espera de la decisión de JP). Cuando se decida, ajustar este párrafo y la fila de errores. -->
+Puedes dejar programada una publicación, pero **no cuentes con que salga sola a la hora elegida**: si es importante, publícala tú a mano a esa hora. El equipo técnico te avisará cuando la publicación automática esté en marcha.
 
 <!-- CAPTURA panel-borrador-2: desplegable junto a «Publicar» con «Programar publicación» y el cuadro con la fecha y la hora. Zona: solo el cuadro, unos 560 × 380 px. Recuadros: 1 «Programar publicación», 2 campo de fecha y hora. -->
 
@@ -59,7 +60,7 @@ La publicación sale con unos minutos de retraso sobre la hora elegida. Antes de
 | --- | --- | --- |
 | Publicaste y la web no cambia | La página tarda unos segundos en actualizarse | Espera y recarga con Ctrl + F5 |
 | Guardaste un borrador y alguien no lo ve | Solo quien tiene sesión en el panel lo ve | Es lo esperado: publícalo cuando esté listo |
-| Lo programado no salió a la hora | La ejecución automática de lo programado no estaba activa o tardó | Publícalo a mano y avisa al equipo técnico |
+| Lo programado no salió a la hora | La publicación automática de lo programado aún no está en marcha | Publícalo a mano y avisa al equipo técnico |
 | Programaste y lo que salió no era lo último | Se publica lo último **guardado** | Guarda el borrador antes de programar |
 | Publicaste algo a medias en una ficha de producto | Las fichas no tienen borrador: **Guardar** publica | Desmarca **Mostrar en la web** hasta que esté lista |
 

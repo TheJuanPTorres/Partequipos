@@ -1,5 +1,6 @@
 # A quién acudir
 
+<!-- CONTACTO-SOPORTE: pendiente de JP (canal y horario de soporte). -->
 <!-- Registro interno: sin nombres ni datos de contacto personales; el contacto de soporte se completa antes de la entrega con el que acuerde dirección. -->
 
 | Si necesitas… | Acude a… |

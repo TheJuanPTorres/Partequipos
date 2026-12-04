@@ -3056,16 +3056,22 @@ try {
         ]) {
           await pagina.setViewportSize(vp);
           await pagina.waitForTimeout(800);
+          // Payload cierra el menú al cambiar de tamaño: se reabre (el editor sigue abierto dentro).
+          await abrirMenu();
+          const visible = await pagina.locator(".pq-orden-menu").isVisible();
           const desborde = await pagina.evaluate(() => {
             const s = document.querySelector(".pq-orden-menu");
             return s ? s.scrollWidth - s.clientWidth : null;
           });
-          decir(`  ${nombre}: desbordamiento horizontal del editor ${desborde} px`);
+          decir(
+            `  ${nombre}: editor visible ${visible} · desbordamiento horizontal ${desborde} px`,
+          );
           await pagina.screenshot({ path: path.join(salida, `menu-orden-${nombre}.png`) });
-          hallazgos.push({ pantalla: "menu-orden", ancho: nombre, desborde });
+          hallazgos.push({ pantalla: "menu-orden", ancho: nombre, visible, desborde });
         }
         await pagina.setViewportSize(ancho.viewport);
         await pagina.waitForTimeout(500);
+        await abrirMenu();
       }
       const primero = antes[0];
       await pagina.getByRole("button", { name: `Bajar ${primero}`, exact: true }).focus();

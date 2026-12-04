@@ -20,7 +20,7 @@ const leerImagen = cache(
         id,
         depth: 0,
         // `filename` hace falta: `url` es virtual y sale de él (sin él, llega null).
-        select: { url: true, filename: true, width: true, height: true },
+        select: { url: true, filename: true, _objectKey: true, width: true, height: true },
       });
     } catch {
       return null;

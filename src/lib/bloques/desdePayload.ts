@@ -236,6 +236,10 @@ function vistaSinAncla(b: BloqueDoc, videos: ReadonlyMap<number, Video>): VistaB
       return b.html?.trim()
         ? { blockType: b.blockType, id: b.id, html: b.html, css: b.css ?? "" }
         : null;
+    case "widget":
+      return b.nombre
+        ? { blockType: b.blockType, id: b.id, ancla: b.ancla, nombre: b.nombre }
+        : null;
   }
 }
 

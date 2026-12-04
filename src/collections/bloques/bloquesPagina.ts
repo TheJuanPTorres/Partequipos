@@ -6,6 +6,7 @@ import { validarColor } from "../../lib/fields/tipografiaTitulo";
 import { validarEnlace } from "../../lib/fields/reglasPortada";
 import { validarYouTube } from "../../lib/fields/youtube";
 import { camposDeCodigo } from "../../lib/fields/codigoField";
+import { nombreWidgetValido } from "../../lib/widgets/aislado";
 import { BloqueDocumentoVisor } from "./documentoVisor";
 
 /**
@@ -563,6 +564,32 @@ export const BloqueHtml: Block = {
   fields: [ancla, ...camposDeCodigo()],
 };
 
+/**
+ * BLOQUE «WIDGET» (tanda 28, tarea 2): coloca uno de los «Widgets interactivos» de la página (su
+ * JavaScript corre aislado: `src/lib/widgets/aislado.ts`). Solo lo añaden, cambian, mueven o
+ * quitan el administrador y quien tenga «Puede usar JavaScript» (`widgetsDePagina`).
+ */
+export const BloqueWidget: Block = {
+  slug: "widget",
+  interfaceName: "BloqueWidget",
+  labels: { singular: "Widget", plural: "Widgets" },
+  fields: [
+    ancla,
+    {
+      name: "nombre",
+      type: "text",
+      label: "Nombre del widget",
+      required: true,
+      validate: (v: unknown) =>
+        nombreWidgetValido(v) || "Solo minúsculas, números y guiones (hasta 40).",
+      admin: {
+        description:
+          "El nombre de uno de los «Widgets interactivos» de esta página (al final del formulario).",
+      },
+    },
+  ],
+};
+
 export const BLOQUES_PAGINA: Block[] = [
   BloqueCabeceraVideo,
   BloquePresentacionImagen,
@@ -576,6 +603,7 @@ export const BLOQUES_PAGINA: Block[] = [
   BloqueProcesoPasos,
   BloqueDocumentoVisor,
   BloqueHtml,
+  BloqueWidget,
 ];
 
 /**
@@ -593,9 +621,14 @@ export const BLOQUES_RETIRADOS: readonly string[] = ["franjaMarquee"];
  *
  * El bloque «HTML» solo se ofrece a quien puede usar código (`conCodigo`); si la página ya lo
  * lleva, se deja en la lista por la misma razón (el gancho `codigoDePagina` impide igualmente que
- * quien no tiene el permiso lo añada, lo cambie o lo quite).
+ * quien no tiene el permiso lo añada, lo cambie o lo quite). Igual el bloque «Widget» con
+ * «Puede usar JavaScript» (`conJavascript`, gancho `widgetsDePagina`).
  */
-export function bloquesElegibles(bloques: unknown, conCodigo = true): true | string[] {
+export function bloquesElegibles(
+  bloques: unknown,
+  conCodigo = true,
+  conJavascript = true,
+): true | string[] {
   const tipos = Array.isArray(bloques)
     ? bloques.map((b) =>
         typeof b === "object" && b !== null ? ((b as { blockType?: string }).blockType ?? "") : "",
@@ -603,7 +636,11 @@ export function bloquesElegibles(bloques: unknown, conCodigo = true): true | str
     : [];
   if (tipos.some((t) => BLOQUES_RETIRADOS.includes(t))) return true;
   const sinHtml = !conCodigo && !tipos.includes(BloqueHtml.slug);
+  const sinWidget = !conJavascript && !tipos.includes(BloqueWidget.slug);
   return BLOQUES_PAGINA.map((b) => b.slug).filter(
-    (slug) => !BLOQUES_RETIRADOS.includes(slug) && !(sinHtml && slug === BloqueHtml.slug),
+    (slug) =>
+      !BLOQUES_RETIRADOS.includes(slug) &&
+      !(sinHtml && slug === BloqueHtml.slug) &&
+      !(sinWidget && slug === BloqueWidget.slug),
   );
 }

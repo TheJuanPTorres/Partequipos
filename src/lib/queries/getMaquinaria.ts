@@ -271,6 +271,7 @@ const categoriasUsadaEnCache = unstable_cache(
         media: {
           url: true,
           filename: true,
+          _objectKey: true,
           alt: true,
           width: true,
           height: true,
@@ -322,7 +323,14 @@ const marcasUsadaEnCache = unstable_cache(
         "marcas-maquinaria": { slug: true, nombre: true, mostrarEnWeb: true, enlaceExterno: true },
         marcas: { slug: true, nombre: true },
         // `filename` hace falta: sin él, la URL del logo sale null (Payload la calcula con él).
-        media: { url: true, filename: true, alt: true, width: true, height: true },
+        media: {
+          url: true,
+          filename: true,
+          _objectKey: true,
+          alt: true,
+          width: true,
+          height: true,
+        },
       },
     });
     return docs;
@@ -415,6 +423,7 @@ const inventarioUsadosEnCache = unstable_cache(
             select: {
               url: true,
               filename: true,
+              _objectKey: true,
               alt: true,
               width: true,
               height: true,
@@ -684,6 +693,7 @@ const listadoNuevaEnCache = unstable_cache(
             select: {
               url: true,
               filename: true,
+              _objectKey: true,
               alt: true,
               width: true,
               height: true,
@@ -699,7 +709,7 @@ const listadoNuevaEnCache = unstable_cache(
             depth: 0,
             limit: 0,
             pagination: false,
-            select: { url: true, filename: true },
+            select: { url: true, filename: true, _objectKey: true },
           })
         : Promise.resolve({ docs: [] as { id: number; url?: string | null }[] }),
     ]);

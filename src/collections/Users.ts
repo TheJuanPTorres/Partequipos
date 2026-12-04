@@ -133,5 +133,33 @@ export const Users: CollectionConfig = {
       },
       access: { create: campoSoloAdmin, update: campoSoloAdmin },
     },
+    /*
+     * PERMISO DE JAVASCRIPT (tanda 28, tarea 2): los «Widgets interactivos» de las páginas y el
+     * bloque «Widget». Separado de «Puede usar código». El administrador lo tiene siempre; solo un
+     * administrador cambia este campo.
+     */
+    {
+      name: "puedeUsarJavascript",
+      type: "checkbox",
+      defaultValue: false,
+      label: "Puede usar JavaScript",
+      admin: {
+        position: "sidebar",
+        description:
+          "Permite crear y editar los «Widgets interactivos» de las páginas (HTML, CSS y JavaScript que corren aislados en su propio recuadro) y colocar el bloque «Widget». Dalo solo a quien sepa JavaScript.",
+      },
+      access: { create: campoSoloAdmin, update: campoSoloAdmin },
+    },
+    /*
+     * TEMA DEL PANEL (tanda 29 t5): campo `ui`, sin columna. Solo se pinta en la cuenta del propio
+     * usuario; la elección va a sus preferencias de Payload (`src/lib/panel/tema.ts`).
+     */
+    {
+      name: "temaPanel",
+      type: "ui",
+      admin: {
+        components: { Field: "/components/admin/tema/SelectorTema#SelectorTema" },
+      },
+    },
   ],
 };

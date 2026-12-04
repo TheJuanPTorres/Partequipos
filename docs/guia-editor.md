@@ -794,6 +794,65 @@ de su caja):
 </table>
 ```
 
+### 5.11 ter Página sin la cabecera o sin el pie del sitio
+
+En la columna de la derecha de una página (no en la portada) hay dos casillas, marcadas por
+defecto:
+
+- **«Mostrar la cabecera del sitio»**: desmarcada, la página se ve sin el logo ni el menú, como
+  una landing de campaña. Siguen el enlace «Saltar al contenido» (para teclado y lectores de
+  pantalla) y el botón flotante de WhatsApp.
+- **«Mostrar el pie del sitio»**: desmarcada, en lugar del pie queda una línea con © y el enlace a
+  la política de tratamiento de datos, que por ley tiene que estar.
+
+Valen en modo Código y en modo Bloques.
+
+### 5.11 quater Widgets interactivos (JavaScript aislado)
+
+Solo los crean el administrador y quien tenga el permiso **«Puede usar JavaScript»** (distinto de
+«Puede usar código»; lo da un administrador en Usuarios).
+
+**Qué son.** Piezas con su propio HTML, CSS y JavaScript que corren **aisladas** en un recuadro:
+contadores, cuentas atrás, carruseles, calculadoras, animaciones. Se crean al final de la página,
+en **«Widgets interactivos»**, con:
+
+- **Nombre**: minúsculas, números y guiones (p. ej. `cuenta-atras`);
+- **Título para lectores de pantalla**: qué es, en pocas palabras;
+- **HTML**, **CSS** y **JavaScript**;
+- **Alto inicial**: el alto mientras carga. Después el recuadro se ajusta solo a su contenido.
+
+**Cómo se colocan.** En el HTML de la página (modo Código o bloque «HTML»):
+
+```html
+<pt-widget nombre="cuenta-atras"></pt-widget>
+```
+
+o con el bloque **«Widget»** (modo Bloques), escribiendo su nombre. Si no hay ningún widget con
+ese nombre, no se pinta nada.
+
+**Lo que NO pueden hacer**, porque el recuadro está aislado:
+
+- cambiar el resto de la página;
+- leer la sesión ni las cookies;
+- llamar a la web ni a ningún otro sitio;
+- abrir ventanas, enviar formularios ni sacar diálogos;
+- cargar scripts, fuentes o imágenes de otros sitios. Las imágenes y vídeos, solo de «Fotos y
+  archivos»: usa su botón «Copiar dirección».
+
+**Colores y letra.** Dentro del recuadro están los colores del sitio (`var(--color-marca)`,
+`var(--color-texto)`, `var(--color-texto-suave)`, `var(--color-fondo-seccion)`…). La letra es la
+del sistema: la del sitio no se puede cargar en un recuadro aislado.
+
+**Dos límites que conviene saber:**
+
+- un enlace del widget, o su JavaScript, puede llevar **su propio recuadro** a otra web. Sigue
+  aislado, pero el visitante la vería dentro de la página: no enlaces fuera desde un widget;
+- en pantallas de más de 1600 px, el resto de la web crece en proporción, pero **el contenido del
+  widget no**: diséñalo para que se vea bien a cualquier ancho.
+
+**Accesibilidad.** Lo que se mueve solo necesita un botón de pausa, y los botones tienen que
+funcionar con teclado (por ejemplo, un carrusel con «Anterior», «Pausar» y «Siguiente»).
+
 ### 5.12 El buscador del sitio: lo que nadie encontró
 
 **Configuración → Búsquedas sin resultado** lista lo que los visitantes buscaron

@@ -1,11 +1,23 @@
-import { escalaPanel, flipDesde, posicionPanel, type Caja } from "@/lib/repuestos/videoTarjeta";
+import {
+  ESPERA_VIDEO_MS,
+  MARGEN_PRECARGA,
+  PRECARGA_MAX_MS,
+  escalaPanel,
+  flipDesde,
+  posicionPanel,
+  siguientePrecarga,
+  videoListo,
+  type Caja,
+} from "@/lib/repuestos/videoTarjeta";
+
+import { diag } from "./diagnostico";
 
 import estilos from "./panelVideo.module.css";
 
 /**
  * EL EFECTO CON VÍDEO (tanda 27, t6, versión 3, Juan Pablo, 2026-12-02). Lo carga
- * `ActivadorVideoTarjetas` cuando se cumple la intención (o a los 150 ms de ella, para precargar el
- * vídeo); antes no viaja ni este código ni el vídeo. Las decisiones (cuándo abrir y cerrar) son de
+ * `ActivadorVideoTarjetas` tras el evento `load` (para precargar los vídeos, `iniciarPrecarga`) o
+ * con la intención; antes no viaja ni este código ni el vídeo. Las decisiones (cuándo abrir y cerrar) son de
  * la máquina de estados `lib/repuestos/panelVideo.ts`; aquí solo el DOM.
  *
  * CON RATÓN: el panel es LA MISMA TARJETA, MÁS GRANDE. Es una copia del enlace de la tarjeta de cada
@@ -13,10 +25,15 @@ import estilos from "./panelVideo.module.css";
  * con `zoom` (una sola escala, `escalaPanel`: el hueco de la foto pasa a medir `anchoVideo`). Así:
  * - el primer fotograma coincide con la tarjeta (misma foto, encaje, texto y posición, opacidad 1)
  *   y la tarjeta de debajo se oculta mientras tanto: no hay imagen doble;
+ * - NO crece hasta que su vídeo puede reproducirse; si tarda más de 1,5 s, crece con la foto y el
+ *   vídeo entra al estar listo, desde el segundo 0 (tanda 28, t3);
  * - crece con FLIP (traslación y escala a la vez, en línea recta) hasta `transform: none`, con el
  *   texto nítido, y la sombra crece a la par;
- * - con el tamaño ≥ 90 % y el vídeo listo, la foto se funde con el vídeo;
- * - al cerrar, vídeo → foto y encoge por el mismo camino; al terminar vuelve la tarjeta.
+ * - al empezar a crecer, sobre el hueco de la foto se pone una capa blanca con el vídeo parado en su
+ *   primer fotograma, con `contain` (nunca se recorta); con el vídeo listo empieza a sonar desde
+ *   el 0, ya mientras crece, así que no se nota el cambio;
+ * - al cerrar, la capa se va (vuelve la foto) y encoge por el mismo camino; al terminar vuelve la
+ *   tarjeta.
  * Mientras está abierto, las demás tarjetas de la cuadrícula se atenúan (`ATENUAR`).
  *
  * EN TÁCTIL: sin panel, el vídeo dentro del hueco de la foto de la propia tarjeta.
@@ -28,11 +45,11 @@ const CURVA = "cubic-bezier(0.33, 0, 0.2, 1)";
 const CURVA_PANEL = "cubic-bezier(0.22, 1, 0.36, 1)";
 const CRECER_MS = 320;
 const ENCOGER_MS = 220;
-/** Foto → vídeo al abrir y vídeo → foto al cerrar. */
+/** Encoger en un cambio directo a otra tarjeta (tanda 28, t3). */
+const ENCOGER_CAMBIO_MS = 160;
+/** La capa del vídeo, si llega tarde, y vídeo → foto al cerrar. */
 const FUNDIDO_MS = 200;
 const FUNDIDO_CERRAR_MS = 120;
-/** El vídeo sustituye a la foto con el panel a este tamaño (del final) o más. */
-const TAMANO_FUNDIDO = 0.9;
 /** Opacidad de las demás tarjetas mientras hay un panel (un solo valor, para poder quitarlo). */
 const ATENUAR = 0.65;
 const ATENUAR_MS = 200;
@@ -43,17 +60,25 @@ const SOMBRA_PANEL = "0 16px 36px -14px rgb(20 17 15 / 0.32), 0 4px 12px rgb(20 
 
 const escala = () => Math.max(1, innerWidth / 1600);
 
-/** Vídeos precargados (o sonando), por tarjeta. */
+/**
+ * Vídeos precargados (o sonando), por tarjeta. Con ratón se CONSERVAN al cerrar el panel (en pausa y
+ * fuera del DOM): la segunda vez, el vídeo ya está y el efecto es instantáneo.
+ */
 const videos = new Map<HTMLElement, HTMLVideoElement>();
+/** Un panel que espera a que su vídeo esté listo antes de crecer. */
+let espera: { li: HTMLElement; cancelar: () => void } | null = null;
 let panel: {
   li: HTMLElement;
   nodo: HTMLDivElement;
   enlace: HTMLElement;
-  foto: HTMLElement | null;
+  /** La capa blanca con el vídeo, sobre el hueco de la foto. */
+  capa: HTMLElement | null;
   video: HTMLVideoElement | null;
   atenuadas: HTMLElement[];
   /** La caja del panel abierto, sin transformar. */
   final: Caja;
+  /** Quita las escuchas que este panel puso en el vídeo (el vídeo se reutiliza). */
+  quitarEscuchas: () => void;
 } | null = null;
 
 function crearVideo(url: string): HTMLVideoElement {
@@ -67,8 +92,35 @@ function crearVideo(url: string): HTMLVideoElement {
   v.setAttribute("playsinline", "");
   v.setAttribute("aria-hidden", "true");
   v.setAttribute("tabindex", "-1");
+  v.addEventListener("error", () =>
+    diag("error del vídeo", url, v.error?.code, v.error?.message ?? ""),
+  );
   v.src = url;
   return v;
+}
+
+/** Reproduce desde el segundo 0; si el navegador la bloquea o falla, lo deja en el diagnóstico. */
+function reproducirDesdeCero(v: HTMLVideoElement) {
+  try {
+    v.currentTime = 0;
+  } catch {
+    /* sin datos aún */
+  }
+  v.play().catch((e: unknown) =>
+    diag("play() rechazado", e instanceof Error ? `${e.name}: ${e.message}` : e),
+  );
+}
+
+/** Al cerrar: en pausa, fuera del DOM y al principio, listo para la próxima vez. */
+function guardar(v: HTMLVideoElement) {
+  v.pause();
+  v.remove();
+  v.removeAttribute("style");
+  try {
+    v.currentTime = 0;
+  } catch {
+    /* sin datos aún */
+  }
 }
 
 function soltar(v: HTMLVideoElement) {
@@ -78,22 +130,114 @@ function soltar(v: HTMLVideoElement) {
   v.remove();
 }
 
-/** A los 150 ms de la intención: el vídeo empieza a descargarse (sin reproducirse). */
-export function precargar(li: HTMLElement) {
-  if (videos.has(li) || !li.dataset.tarjetaVideo) return;
+/** El vídeo empieza a descargarse (sin reproducirse). Lo devuelve, nuevo o el que ya había. */
+export function precargar(li: HTMLElement): HTMLVideoElement | null {
+  const ya = videos.get(li);
+  if (ya || !li.dataset.tarjetaVideo) return ya ?? null;
   const v = crearVideo(li.dataset.tarjetaVideo);
   v.preload = "auto";
   v.load();
   videos.set(li, v);
+  return v;
 }
 
-/** La intención se canceló: se suelta lo precargado. */
+/**
+ * Con la INTENCIÓN (o un cambio directo a esta tarjeta): además de precargar, el vídeo se pone a
+ * sonar fuera de la vista. Chrome «duerme» los vídeos en pausa al rato, y despertarlos al abrir
+ * retrasaba el arranque 0,3–0,5 s; así, al abrir el panel ya está despierto (vuelve al 0 al abrir).
+ */
+export function preparar(li: HTMLElement) {
+  const v = precargar(li);
+  if (!v || !v.paused || v.isConnected) return;
+  v.play().catch((e: unknown) =>
+    diag("play() rechazado al preparar", e instanceof Error ? `${e.name}: ${e.message}` : e),
+  );
+  // Si no llega a abrirse, a la pausa (no se queda sonando de fondo).
+  window.setTimeout(() => {
+    if (!v.isConnected) v.pause();
+  }, 2000);
+}
+
+/**
+ * La intención se canceló. Lo precargado se CONSERVA (antes se soltaba, y una tarjeta en la que se
+ * entraba y salía deprisa volvía a empezar la descarga cada vez).
+ */
 export function descartar(li: HTMLElement) {
-  if (panel?.li === li) return;
+  diag("intención cancelada", li.dataset.tarjetaNombre);
   const v = videos.get(li);
-  if (!v) return;
-  videos.delete(li);
-  soltar(v);
+  if (v && !v.isConnected) v.pause();
+}
+
+// --- Precarga tras el `load`: de uno en uno, primero lo que se ve ----------------------------------
+const pendientes = new Set<HTMLElement>();
+let precargando = false;
+let observador: IntersectionObserver | null = null;
+
+function siguiente() {
+  if (precargando) return;
+  const lista = [...pendientes];
+  const i = siguientePrecarga(
+    lista.map((li) => {
+      const r = li.getBoundingClientRect();
+      return { arriba: r.top, alto: r.height };
+    }),
+    innerHeight,
+  );
+  if (i < 0) return;
+  const li = lista[i]!;
+  pendientes.delete(li);
+  if (videos.has(li)) return siguiente();
+  const v = precargar(li);
+  if (!v) return siguiente();
+  precargando = true;
+  const inicio = performance.now();
+  const hecho = (motivo: string) => {
+    if (!precargando) return;
+    precargando = false;
+    window.clearTimeout(tope);
+    v.removeEventListener("canplaythrough", alListo);
+    v.removeEventListener("error", alError);
+    diag(
+      `precarga ${motivo}`,
+      li.dataset.tarjetaNombre,
+      `${Math.round(performance.now() - inicio)} ms`,
+    );
+    siguiente();
+  };
+  const alListo = () => hecho("lista");
+  const alError = () => hecho("con error");
+  const tope = window.setTimeout(() => hecho("sin terminar (sigue de fondo)"), PRECARGA_MAX_MS);
+  v.addEventListener("canplaythrough", alListo);
+  v.addEventListener("error", alError);
+  if (v.readyState >= 4) hecho("ya estaba");
+}
+
+/** Tras el `load`: vigila las tarjetas; las visibles y las cercanas entran en la cola. */
+export function iniciarPrecarga(tarjetas: HTMLElement[]) {
+  if (observador) return;
+  observador = new IntersectionObserver(
+    (entradas) => {
+      for (const e of entradas) {
+        if (!e.isIntersecting) continue;
+        const li = e.target as HTMLElement;
+        observador?.unobserve(li);
+        if (!videos.has(li)) pendientes.add(li);
+      }
+      siguiente();
+    },
+    { rootMargin: MARGEN_PRECARGA },
+  );
+  tarjetas.forEach((t) => observador!.observe(t));
+}
+
+/** El cursor entra en una cuadrícula: sus vídeos pasan delante (la cola los ordena por cercanía). */
+export function adelantar(tarjetas: HTMLElement[]) {
+  for (const li of tarjetas) {
+    if (videos.has(li)) continue;
+    observador?.unobserve(li);
+    pendientes.add(li);
+  }
+  siguiente();
 }
 
 /** Lo de arriba que no se puede tapar: la cabecera fija, si se ve. */
@@ -120,7 +264,11 @@ function copiaDe(enlace: HTMLElement): HTMLElement {
   const copia = enlace.cloneNode(true) as HTMLElement;
   for (const n of [copia, ...copia.querySelectorAll<HTMLElement>("*")]) {
     n.removeAttribute("id");
-    n.removeAttribute("data-video-hueco");
+    // El hueco de la foto, marcado para colocar el vídeo en la copia.
+    if (n.hasAttribute("data-video-hueco")) {
+      n.removeAttribute("data-video-hueco");
+      n.setAttribute("data-panel-hueco", "");
+    }
     if (n.tabIndex >= 0) n.tabIndex = -1;
   }
   // La misma imagen que ya se ve (sin `srcset`: elegiría otra al ampliarse y parpadearía).
@@ -136,33 +284,77 @@ function copiaDe(enlace: HTMLElement): HTMLElement {
   return copia;
 }
 
-/** El tamaño actual del panel respecto al final (la escala de su `transform`). */
-function tamanoActual(nodo: HTMLElement): number {
-  const t = getComputedStyle(nodo).transform;
-  if (!t || t === "none") return 1;
-  return new DOMMatrixReadOnly(t).a;
-}
-
 export type Avisos = {
   /** El cursor entra o sale del panel. */
   entrar: () => void;
   salir: () => void;
   /** Terminó la animación de abrir. */
   abierto: () => void;
+  /** El cursor (o el foco) dejó la tarjeta mientras se esperaba el vídeo: no se abre. */
+  cancelado: () => void;
 };
 
 export function abrir(li: HTMLElement, teclado: boolean, avisos: Avisos) {
-  if (panel) cerrar(panel.li, () => {});
+  if (panel) cerrar(panel.li, true, () => {});
+  espera?.cancelar();
+  const video = precargar(li);
+  if (!video || videoListo(video.readyState)) {
+    construir(li, teclado, avisos, video);
+    return;
+  }
+  // Esperar al vídeo (como mucho ESPERA_VIDEO_MS) con la tarjeta como está.
+  const inicio = performance.now();
+  diag("esperando al vídeo", li.dataset.tarjetaNombre, `readyState ${video.readyState}`);
+  const listo = () => {
+    if (videoListo(video.readyState)) seguir("listo");
+  };
+  const salir = (e: Event) => {
+    const hacia = (e as FocusEvent | PointerEvent).relatedTarget;
+    if (hacia instanceof Node && li.contains(hacia)) return;
+    if (e.type === "pointerout" && (e as PointerEvent).pointerType !== "mouse") return;
+    terminar();
+    diag("intención cancelada mientras se esperaba el vídeo", li.dataset.tarjetaNombre);
+    avisos.cancelado();
+  };
+  const terminar = () => {
+    window.clearTimeout(tope);
+    for (const ev of ["canplay", "canplaythrough", "loadeddata"])
+      video.removeEventListener(ev, listo);
+    li.removeEventListener("pointerout", salir);
+    li.removeEventListener("focusout", salir);
+    if (espera?.li === li) espera = null;
+  };
+  const seguir = (motivo: string) => {
+    terminar();
+    diag(
+      motivo === "listo" ? "vídeo listo" : "el vídeo tarda: crece con la foto",
+      li.dataset.tarjetaNombre,
+      `${Math.round(performance.now() - inicio)} ms`,
+    );
+    construir(li, teclado, avisos, video);
+  };
+  const tope = window.setTimeout(() => seguir("tarda"), ESPERA_VIDEO_MS);
+  for (const ev of ["canplay", "canplaythrough", "loadeddata"]) video.addEventListener(ev, listo);
+  li.addEventListener("pointerout", salir);
+  li.addEventListener("focusout", salir);
+  espera = { li, cancelar: terminar };
+}
+
+function construir(
+  li: HTMLElement,
+  teclado: boolean,
+  avisos: Avisos,
+  video: HTMLVideoElement | null,
+) {
   const enlace = li.querySelector<HTMLAnchorElement>("a[href]");
   if (!enlace) return;
-  precargar(li);
-  const video = videos.get(li) ?? null;
   const hueco = li.querySelector<HTMLElement>("[data-video-hueco]");
   const fotoOriginal = hueco?.querySelector<HTMLImageElement>("img") ?? null;
 
   // Medir la tarjeta y el hueco del vídeo (la caja de la foto, o el hueco si no tiene).
   const tarjeta = cajaDe(enlace.getBoundingClientRect());
-  const medio = (fotoOriginal ?? hueco)?.getBoundingClientRect().width ?? tarjeta.ancho;
+  // El vídeo va en el hueco: es el hueco el que pasa a medir `anchoVideo`.
+  const medio = (hueco ?? fotoOriginal)?.getBoundingClientRect().width ?? tarjeta.ancho;
   const arriba = bordeSuperior();
   const anchoVentana = document.documentElement.clientWidth;
   const s = escalaPanel({ tarjeta, medio, ventana: anchoVentana, alto: innerHeight, arriba });
@@ -195,29 +387,42 @@ export function abrir(li: HTMLElement, teclado: boolean, avisos: Avisos) {
     margin: "0",
     zoom: String(s),
   });
-  const foto = copia.querySelector<HTMLElement>("img");
+  // EL VÍDEO, en una capa BLANCA sobre el HUECO de la foto (la caja que la tarjeta recorta), con
+  // `contain`: nunca se corta ninguna pieza (tanda 28, t3; antes iba en la caja de la foto, que en la
+  // portada es más grande que el hueco y lo recortaba arriba y abajo). Mientras crece, la capa
+  // aparece con el PRIMER FOTOGRAMA del propio vídeo (parado en el 0): al empezar a sonar no cambia
+  // nada a la vista. Si el vídeo no ha llegado, la capa espera y entra en cuanto esté.
+  let capa: HTMLElement | null = null;
   if (video) {
-    // El vídeo ocupa la caja de la foto (o el hueco, si la tarjeta no tiene foto).
-    const caja = foto?.parentElement ?? copia.querySelector<HTMLElement>("span");
-    if (caja) {
-      if (getComputedStyle(fotoOriginal?.parentElement ?? enlace).position === "static")
-        caja.style.position = "relative";
-      // Encaje como la foto; los vídeos son de fondo blanco: con `multiply` se funden con el hueco.
+    const huecoCopia =
+      copia.querySelector<HTMLElement>("[data-panel-hueco]") ??
+      copia.querySelector<HTMLElement>("img")?.parentElement ??
+      null;
+    if (huecoCopia) {
+      if (getComputedStyle(hueco ?? enlace).position === "static")
+        huecoCopia.style.position = "relative";
+      capa = document.createElement("span");
+      Object.assign(capa.style, {
+        position: "absolute",
+        inset: "0",
+        display: "block",
+        background: "#fff",
+        opacity: "0",
+        pointerEvents: "none",
+      });
       Object.assign(video.style, {
         position: "absolute",
         inset: "0",
         width: "100%",
         height: "100%",
         objectFit: "contain",
-        mixBlendMode: "multiply",
-        opacity: "0",
-        transition: `opacity ${FUNDIDO_MS}ms ${CURVA}`,
+        background: "#fff",
         pointerEvents: "none",
       });
-      caja.appendChild(video);
+      capa.appendChild(video);
+      huecoCopia.appendChild(capa);
     }
   }
-  if (foto) foto.style.transition = `opacity ${FUNDIDO_MS}ms ${CURVA}`;
   nodo.appendChild(copia);
   Object.assign(nodo.style, {
     left: `${final.izquierda}px`,
@@ -244,33 +449,48 @@ export function abrir(li: HTMLElement, teclado: boolean, avisos: Avisos) {
     n.style.transition = `opacity ${ATENUAR_MS}ms ${CURVA}`;
     n.style.opacity = String(ATENUAR);
   }
-  panel = { li, nodo, enlace, foto, video, atenuadas, final };
+  panel = { li, nodo, enlace, capa, video, atenuadas, final, quitarEscuchas: () => {} };
 
-  // Foto → vídeo: con el panel al 90 % o más y el vídeo reproduciéndose.
-  let sonando = false;
-  let fundido = false;
-  const fundir = () => {
-    if (fundido || panel?.nodo !== nodo || !video || !sonando) return;
-    if (tamanoActual(nodo) < TAMANO_FUNDIDO) return;
-    fundido = true;
-    video.style.opacity = "1";
-    if (foto) foto.style.opacity = "0";
+  // 1) La capa con el primer fotograma: en cuanto haya imagen (`readyState` ≥ 2); si ya la hay al
+  //    abrir, aparece a la vez que empieza a crecer el panel. 2) Con la capa puesta y el vídeo listo
+  //    (≥ 3), se reproduce DESDE EL SEGUNDO 0, ya mientras crece (antes esperaba al 90 % del
+  //    tamaño y, recorriendo una fila deprisa, el panel se cerraba antes de sonar).
+  let mostrada = false;
+  let arrancado = false;
+  const mostrar = (ms: number) => {
+    if (mostrada || panel?.nodo !== nodo || !video || !capa || video.readyState < 2) return;
+    mostrada = true;
+    capa.style.transition = `opacity ${ms}ms ${CURVA}`;
+    capa.style.opacity = "1";
   };
+  const arrancar = () => {
+    if (arrancado || panel?.nodo !== nodo || !video) return;
+    if (!mostrada || !videoListo(video.readyState)) return;
+    arrancado = true;
+    // Si aún sonaba (se reabrió antes de terminar el cierre anterior), vuelve al 0.
+    if (!video.paused) video.pause();
+    reproducirDesdeCero(video);
+  };
+  const alDatos = () => {
+    mostrar(FUNDIDO_MS);
+    arrancar();
+  };
+  const EVENTOS_LISTO = ["loadeddata", "canplay", "canplaythrough"];
   if (video) {
-    video.addEventListener("playing", () => {
-      sonando = true;
-      fundir();
-    });
+    if (!video.paused) video.pause();
     try {
-      video.currentTime = 0;
+      if (video.currentTime !== 0) video.currentTime = 0;
     } catch {
       /* sin datos aún */
     }
-    void video.play().catch(() => {});
+    for (const ev of EVENTOS_LISTO) video.addEventListener(ev, alDatos);
   }
+  panel.quitarEscuchas = () => {
+    for (const ev of EVENTOS_LISTO) video?.removeEventListener(ev, alDatos);
+  };
   const vigilar = () => {
-    if (fundido || panel?.nodo !== nodo) return;
-    fundir();
+    if (arrancado || panel?.nodo !== nodo) return;
+    arrancar();
     requestAnimationFrame(vigilar);
   };
 
@@ -280,6 +500,9 @@ export function abrir(li: HTMLElement, teclado: boolean, avisos: Avisos) {
     nodo.style.transition = `transform ${CRECER_MS}ms ${CURVA_PANEL}, box-shadow ${CRECER_MS}ms ${CURVA_PANEL}`;
     nodo.style.transform = "none";
     nodo.style.boxShadow = SOMBRA_PANEL;
+    // La capa con el primer fotograma, ya puesta en el primer fotograma del crecimiento (un fundido
+    // con la foto dejaba ver las dos imágenes a la vez).
+    mostrar(0);
     requestAnimationFrame(vigilar);
     window.setTimeout(() => {
       if (panel?.nodo === nodo) avisos.abierto();
@@ -298,31 +521,30 @@ export function dentroDelPanel(x: number, y: number): boolean {
 export const esDelPanel = (n: EventTarget | null) =>
   !!panel && n instanceof Node && panel.nodo.contains(n);
 
-export function cerrar(li: HTMLElement, cerrado: () => void) {
+/** Cerrar el panel. `rapido`: cambio directo a otra tarjeta (sin esperar al fundido, más deprisa). */
+export function cerrar(li: HTMLElement, rapido: boolean, cerrado: () => void) {
+  if (espera?.li === li) espera.cancelar();
   if (!panel || panel.li !== li) {
     cerrado();
     return;
   }
-  const { nodo, enlace, foto, video, atenuadas, final } = panel;
+  const { nodo, enlace, capa, video, atenuadas, final, quitarEscuchas } = panel;
   panel = null;
-  videos.delete(li);
+  quitarEscuchas();
   nodo.style.pointerEvents = "none";
   for (const n of atenuadas) n.style.opacity = "";
 
-  // 1) Vídeo → foto (solo si el vídeo llegó a verse).
-  const conVideo = !!video && video.style.opacity === "1";
-  if (video && conVideo) {
-    video.style.transition = `opacity ${FUNDIDO_CERRAR_MS}ms ${CURVA}`;
-    video.style.opacity = "0";
-    if (foto) {
-      foto.style.transition = `opacity ${FUNDIDO_CERRAR_MS}ms ${CURVA}`;
-      foto.style.opacity = "1";
-    }
+  // 1) Vídeo → foto: la capa se va (solo si llegó a verse).
+  const conVideo = !!capa && capa.style.opacity === "1";
+  if (capa && conVideo) {
+    capa.style.transition = `opacity ${FUNDIDO_CERRAR_MS}ms ${CURVA}`;
+    capa.style.opacity = "0";
   }
+  const encoger = rapido ? ENCOGER_CAMBIO_MS : ENCOGER_MS;
   // 2) Encoge por el mismo camino hasta la caja de la tarjeta (medida ahora).
   window.setTimeout(
     () => {
-      nodo.style.transition = `transform ${ENCOGER_MS}ms ${CURVA_PANEL}, box-shadow ${ENCOGER_MS}ms ${CURVA_PANEL}`;
+      nodo.style.transition = `transform ${encoger}ms ${CURVA_PANEL}, box-shadow ${encoger}ms ${CURVA_PANEL}`;
       nodo.style.transform = flipDesde(final, cajaDe(enlace.getBoundingClientRect()));
       nodo.style.boxShadow = SOMBRA_TARJETA;
       window.setTimeout(() => {
@@ -330,12 +552,14 @@ export function cerrar(li: HTMLElement, cerrado: () => void) {
         enlace.style.opacity = "";
         enlace.style.transition = "";
         for (const n of atenuadas) n.style.transition = "";
-        if (video) soltar(video);
+        // Salvo que la misma tarjeta se haya vuelto a abrir y el vídeo ya esté en el panel nuevo.
+        if (video && panel?.video !== video) guardar(video);
         nodo.remove();
         cerrado();
-      }, ENCOGER_MS + 10);
+      }, encoger + 10);
     },
-    conVideo ? FUNDIDO_CERRAR_MS : 0,
+    // En un cambio, encoge a la vez que se va la capa (sin esperar al fundido).
+    conVideo && !rapido ? FUNDIDO_CERRAR_MS : 0,
   );
 }
 
@@ -354,7 +578,9 @@ export function reproducirEnHueco(li: HTMLElement) {
     inset: "0",
     width: "100%",
     height: "100%",
-    objectFit: "cover",
+    // Entero y sobre blanco, como en el panel (tanda 28, t3): nunca se recorta.
+    objectFit: "contain",
+    background: "#fff",
     opacity: "0",
     transition: `opacity 260ms ${CURVA}`,
     pointerEvents: "none",
@@ -375,9 +601,20 @@ export function pararEnHueco(li: HTMLElement) {
   window.setTimeout(() => soltar(v), 280);
 }
 
-/** Pestaña oculta o desmontaje: todo fuera. */
+/** Pestaña oculta: todo en pausa (lo precargado se conserva). */
 export function pararTodo() {
-  if (panel) cerrar(panel.li, () => {});
+  espera?.cancelar();
+  if (panel) cerrar(panel.li, true, () => {});
+  for (const v of videos.values()) v.pause();
+}
+
+/** Desmontaje (otra página): todo fuera, también lo precargado. */
+export function liberarTodo() {
+  pararTodo();
+  observador?.disconnect();
+  observador = null;
+  pendientes.clear();
+  precargando = false;
   for (const li of [...videos.keys()]) {
     const v = videos.get(li)!;
     videos.delete(li);

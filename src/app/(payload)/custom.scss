@@ -4580,3 +4580,138 @@ html[data-theme="dark"] {
     transform: none;
   }
 }
+
+/* -------------------------------------------------------------------------
+ * «ACERCA DEL SITIO» (tanda 31, T8; `components/admin/acerca/`). Solo el Administrador.
+ * ----------------------------------------------------------------------- */
+.pq-acerca {
+  max-width: 880px;
+  padding-block: 24px 48px;
+  color: var(--pq-foreground);
+
+  &__titulo {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 500;
+    line-height: 36px;
+    letter-spacing: -0.025em;
+  }
+
+  &__entradilla,
+  &__nota {
+    margin: 4px 0 0;
+    color: var(--pq-muted-foreground);
+    font-size: 14px;
+  }
+
+  &__seccion {
+    margin-top: 32px;
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 28px;
+    }
+  }
+
+  &__datos {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 6px 24px;
+    margin: 8px 0 0;
+
+    dt {
+      color: var(--pq-muted-foreground);
+    }
+
+    dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__par {
+    display: contents;
+  }
+
+  &__servicios {
+    display: grid;
+    gap: 8px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.pq-incidencia {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--pq-border);
+  border-radius: var(--pq-radius, 8px);
+
+  &__titulo {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  &__intro,
+  &__ayuda,
+  &__estado {
+    margin: 0;
+    color: var(--pq-muted-foreground);
+    font-size: 13px;
+  }
+
+  &__campo {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+
+    label {
+      font-weight: 600;
+    }
+
+    textarea,
+    select {
+      width: 100%;
+      min-width: 0;
+      padding: 8px;
+      border: 1px solid var(--pq-campo-borde);
+      border-radius: var(--pq-radius, 8px);
+      background: var(--pq-background);
+      color: var(--pq-foreground);
+      font: inherit;
+    }
+
+    textarea:focus-visible,
+    select:focus-visible {
+      outline: var(--accessibility-outline);
+      outline-offset: 2px;
+    }
+  }
+
+  &__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    .btn {
+      margin: 0;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .pq-acerca__datos {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+
+    dd {
+      margin-bottom: 8px;
+    }
+  }
+}

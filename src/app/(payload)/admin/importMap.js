@@ -86,6 +86,7 @@ import { default as default_45bafba0e5836e37b7c2606d5d305236 } from '../../../co
 import { ManejadorSubidaDirecta as ManejadorSubidaDirecta_50ab0ed780cf9cdd6f7f88ce54f9a956 } from '../../../components/admin/ManejadorSubidaDirecta'
 import { default as default_f96219a7d8f8d4b4be2a5fe5a468a16d } from '../../../components/admin/acceso/Acceso'
 import { default as default_c67881d3814123d86ea324bd8f04842d } from '../../../components/admin/portada/Portada'
+import { default as default_a503bd58de533dc652c45cf053afa445 } from '../../../components/admin/acerca/AcercaDelSitio'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
 
@@ -179,6 +180,7 @@ export const importMap = {
   "/components/admin/ManejadorSubidaDirecta#ManejadorSubidaDirecta": ManejadorSubidaDirecta_50ab0ed780cf9cdd6f7f88ce54f9a956,
   "/components/admin/acceso/Acceso#default": default_f96219a7d8f8d4b4be2a5fe5a468a16d,
   "/components/admin/portada/Portada#default": default_c67881d3814123d86ea324bd8f04842d,
+  "/components/admin/acerca/AcercaDelSitio#default": default_a503bd58de533dc652c45cf053afa445,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e
 }

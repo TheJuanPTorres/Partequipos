@@ -3481,7 +3481,8 @@ html[data-theme="dark"] :is(.auth-fields, .where-builder, .group-by-builder, .up
     width: 28px;
     height: 28px;
     margin: -4px 0 -4px auto;
-    color: var(--pq-muted-foreground);
+    /* El color del texto: el gris atenuado daba 4,27 sobre el fondo teñido del error en claro. */
+    color: var(--pq-foreground);
 
     @media (pointer: coarse) {
       width: 36px;

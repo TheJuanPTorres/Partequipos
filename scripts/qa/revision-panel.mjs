@@ -1524,6 +1524,174 @@ try {
       continue;
     }
 
+    /*
+     * Modo `archivo-eliminado` (tanda 30, T1): `panel:revision -- <preview> archivo-eliminado
+     * <testimonio> <media>`. Con el editor (que no puede eliminar archivos), en la ficha de un
+     * testimonio cuya foto es <media>:
+     * - una petición DELETE de esa imagen enseña ANTES el aviso «Se usa en N sitios» con la lista;
+     *   «Cancelar» y Escape no envían nada (Payload recibe «No se eliminó…»);
+     * - «Quitar de todos y eliminar» sí la envía (el editor recibe 403: la foto se queda);
+     * - el aviso de archivo eliminado (`pq:archivos-eliminados`) vacía el campo al instante.
+     * No escribe nada: el borrado real lo hace un administrador o el script del preview.
+     */
+    if (MODO === "archivo-eliminado") {
+      const idTestimonio = Number(process.argv[4]);
+      const idMedia = Number(process.argv[5]);
+      if (!idTestimonio || !idMedia) throw new Error("Uso: archivo-eliminado <testimonio> <media>");
+      const borrados = [];
+      pagina.on("request", (r) => {
+        if (r.method() === "DELETE") borrados.push(new URL(r.url()).pathname);
+      });
+      await pagina.goto(`${base}/admin/collections/testimonios/${idTestimonio}`, {
+        waitUntil: "networkidle",
+      });
+      const campoFoto = () =>
+        pagina.evaluate(() => {
+          const f =
+            document.querySelector("#field-foto")?.closest(".field-type") ??
+            document.querySelector('[class*="field-type upload"]');
+          return {
+            conArchivo: Boolean(f?.querySelector(".upload-relationship-details, .upload--has-one")),
+            texto: (f?.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 120),
+          };
+        });
+      const antes = await campoFoto();
+      await pagina.screenshot({ path: path.join(salida, `archivo-antes-${ancho.nombre}.png`) });
+
+      const lanzar = () =>
+        pagina.evaluate((id) => {
+          window.__pqBorrado = fetch(`/api/media/${id}`, {
+            method: "DELETE",
+            credentials: "include",
+            headers: { "content-type": "application/json" },
+          }).then(async (r) => ({ status: r.status, cuerpo: await r.json().catch(() => null) }));
+        }, idMedia);
+      const resultado = () => pagina.evaluate(() => window.__pqBorrado);
+      const aviso = () =>
+        pagina.evaluate(() => {
+          const m = document.querySelector(".pq-eliminar-en-uso");
+          if (!m) return null;
+          const c = m.getBoundingClientRect();
+          return {
+            titulo: m.querySelector("h1,h2,h3")?.textContent?.trim(),
+            sitios: [...m.querySelectorAll(".pq-eliminar-en-uso__lista li")].map((li) =>
+              li.textContent.replace(/\s+/g, " ").trim().slice(0, 100),
+            ),
+            enlaces: [...m.querySelectorAll(".pq-eliminar-en-uso__lista a")].map(
+              (a) => new URL(a.href).pathname,
+            ),
+            botones: [...m.querySelectorAll("button")].map((b) => b.textContent.trim()),
+            cabeEnVentana:
+              c.left >= 0 && c.top >= 0 && c.right <= innerWidth + 1 && c.bottom <= innerHeight + 1,
+            focoDentro: m.contains(document.activeElement),
+          };
+        });
+      const esperarAviso = async () => {
+        try {
+          await pagina
+            .locator(".pq-eliminar-en-uso")
+            .first()
+            .waitFor({ state: "visible", timeout: 15000 });
+        } catch (error) {
+          await pagina.screenshot({
+            path: path.join(salida, `archivo-sin-aviso-${ancho.nombre}.png`),
+          });
+          const pista = await pagina.evaluate(async () => ({
+            fetchEnvuelto: !/native code/.test(String(window.fetch)),
+            borrado: await Promise.race([
+              window.__pqBorrado,
+              new Promise((r) => setTimeout(() => r("pendiente"), 500)),
+            ]),
+            usos: await fetch(
+              `/api/media/usos/?ids=${new URL(location.href).pathname.split("/").pop()}`,
+            ).then((x) => x.status),
+          }));
+          throw new Error(
+            `sin aviso: ${JSON.stringify(pista)} · DELETE enviados ${borrados.length} · ${error}`,
+          );
+        }
+        await pagina.waitForTimeout(400);
+      };
+
+      // 1. Cancelar.
+      await lanzar();
+      await esperarAviso();
+      const visto = await aviso();
+      await pagina.screenshot({ path: path.join(salida, `archivo-aviso-${ancho.nombre}.png`) });
+      await pagina.getByRole("button", { name: "Cancelar", exact: true }).click();
+      const trasCancelar = await resultado();
+      const enviadosTrasCancelar = borrados.length;
+
+      // 2. Escape.
+      await lanzar();
+      await esperarAviso();
+      await pagina.keyboard.press("Escape");
+      const trasEscape = await resultado();
+      const enviadosTrasEscape = borrados.length;
+
+      // 3. Confirmar: se envía (el editor recibe 403).
+      await lanzar();
+      await esperarAviso();
+      await pagina.getByRole("button", { name: "Quitar de todos y eliminar" }).click();
+      const trasConfirmar = await resultado();
+      const enviadosTrasConfirmar = borrados.length;
+      await pagina.waitForTimeout(600);
+      const fotoTras403 = await campoFoto();
+
+      // 4. El aviso de archivo eliminado vacía el campo, sin recargar.
+      await pagina.evaluate((id) => {
+        window.dispatchEvent(
+          new CustomEvent("pq:archivos-eliminados", { detail: { slug: "media", ids: [id] } }),
+        );
+      }, idMedia);
+      await pagina.waitForTimeout(800);
+      const despues = await campoFoto();
+      const avisoInfo = await pagina.evaluate(() =>
+        [...document.querySelectorAll("[data-sonner-toast], .pq-emergente, [role='status']")]
+          .map((t) => t.textContent.trim())
+          .filter((t) => t.includes("archivo eliminado"))
+          .slice(0, 2),
+      );
+      await pagina.screenshot({ path: path.join(salida, `archivo-vaciado-${ancho.nombre}.png`) });
+
+      const r = {
+        ancho: ancho.nombre,
+        antes,
+        aviso: visto,
+        cancelar: {
+          status: trasCancelar?.status,
+          mensaje: trasCancelar?.cuerpo?.errors?.[0]?.message,
+          enviados: enviadosTrasCancelar,
+        },
+        escape: { status: trasEscape?.status, enviados: enviadosTrasEscape },
+        confirmar: {
+          status: trasConfirmar?.status,
+          enviados: enviadosTrasConfirmar,
+          fotoSigue: fotoTras403.conArchivo,
+        },
+        despues,
+        avisoInfo,
+      };
+      r.bien =
+        antes.conArchivo &&
+        !!visto &&
+        visto.sitios.length >= 1 &&
+        visto.cabeEnVentana &&
+        trasCancelar?.status === 400 &&
+        enviadosTrasCancelar === 0 &&
+        trasEscape?.status === 400 &&
+        enviadosTrasEscape === 0 &&
+        enviadosTrasConfirmar === 1 &&
+        fotoTras403.conArchivo &&
+        !despues.conArchivo;
+      hallazgos.push({ pantalla: "archivo-eliminado", ...r });
+      decir(`${r.bien ? "✓" : "✗"} archivo eliminado (${ancho.nombre}): ${JSON.stringify(r)}`);
+      hallazgos.push({ pantalla: "consola", ancho: ancho.nombre, errores });
+      hallazgos.push({ pantalla: "peticiones-fallidas", ancho: ancho.nombre, fallidas });
+      await contexto.close();
+      continue;
+    }
+
     if (MODO === "abrir") {
       const colecciones = (process.argv[4] ?? "marcas-maquinaria,solicitudes")
         .split(",")

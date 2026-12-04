@@ -111,7 +111,7 @@ export default function AvisoEliminarArchivo({ children }: { children?: ReactNod
   const { config } = useConfig();
   const { openModal, closeModal, isModalOpen } = useModal();
   const [pregunta, setPregunta] = useState<Pregunta | null>(null);
-  const abierta = useRef(false);
+  const vista = useRef(false);
 
   useEffect(() => {
     estado.api = config.routes.api;
@@ -126,10 +126,7 @@ export default function AvisoEliminarArchivo({ children }: { children?: ReactNod
   }, []);
 
   useEffect(() => {
-    if (pregunta) {
-      openModal(SLUG_MODAL);
-      abierta.current = true;
-    }
+    if (pregunta) openModal(SLUG_MODAL);
   }, [pregunta, openModal]);
 
   const responder = useCallback(
@@ -138,7 +135,7 @@ export default function AvisoEliminarArchivo({ children }: { children?: ReactNod
         p?.responder(seguir);
         return null;
       });
-      abierta.current = false;
+      vista.current = false;
       closeModal(SLUG_MODAL);
     },
     [closeModal],
@@ -146,8 +143,10 @@ export default function AvisoEliminarArchivo({ children }: { children?: ReactNod
 
   // Cerrada con Escape o fuera del recuadro: es «Cancelar».
   const visible = isModalOpen(SLUG_MODAL);
+  // Solo después de haberse VISTO abierta (en el primer pintado aún no lo está).
   useEffect(() => {
-    if (!visible && abierta.current && pregunta) responder(false);
+    if (visible) vista.current = true;
+    else if (vista.current && pregunta) responder(false);
   }, [visible, pregunta, responder]);
 
   return (

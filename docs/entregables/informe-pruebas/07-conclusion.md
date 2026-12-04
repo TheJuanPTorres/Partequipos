@@ -17,9 +17,9 @@
 
 ## 7.2 Qué no se puede afirmar todavía
 
-- Que cumple WCAG 2.1 AA: la comprobación automática encontró 4 reglas incumplidas; 3 están
-  corregidas y queda el contraste del rojo de la marca en 5 de las 14 páginas. Falta además la
-  evaluación completa (teclado, lector de pantalla).
+- Que cumple WCAG 2.1 AA: la comprobación automática encontró 4 reglas incumplidas y las 4 están
+  corregidas (la última, el contraste, el 2026-12-04), pero falta la evaluación completa (teclado,
+  lector de pantalla).
 - Que el rendimiento en el móvil es bueno: en las 4 páginas medidas el LCP pasa de 2,5 s (4,57 s en
   la portada). En escritorio sí: las 4, por encima de 95.
 - Que funciona en Safari y en Firefox.
@@ -42,5 +42,5 @@ Condiciones para pasar a «apto»:
 1. Medir sobre la versión congelada lo que aquí dice «No probado».
 2. Configurar y probar el correo y el reto contra robots.
 3. Cerrar o aceptar por escrito los puntos del QA externo que queden abiertos.
-4. Decidir el contraste del rojo de la marca: oscurecerlo en esos textos o aceptarlo por escrito.
+4. ~~Decidir el contraste del rojo de la marca.~~ Hecho el 2026-12-04 (#671).
 5. Hacer la prueba con usuarios del capítulo 6 y resolver lo que salga con gravedad alta.

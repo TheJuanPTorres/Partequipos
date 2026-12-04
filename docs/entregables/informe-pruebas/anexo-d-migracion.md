@@ -131,10 +131,10 @@ No se migró, a propósito:
 
 ## D.5 Sin página ni redirección (2)
 
-| Dirección                                                                  | Estado el 2026-12-04 | Qué es                                                                                                       |
-| -------------------------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `/maquinaria-pesada/test/`                                                 | 404                  | Página de prueba del sitio actual. No se migra ni se redirige, a propósito                                   |
-| `/maquinaria-pesada/maquinaria-pesada-nueva/marcas/dynapac/compactadores/` | 404                  | Tipo «paraguas» de Dynapac. **Abierto:** en el cruce de la vista previa respondía; en el sitio publicado, no |
+| Dirección                                                                  | Estado el 2026-12-04 | Qué es                                                                                                    |
+| -------------------------------------------------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------- |
+| `/maquinaria-pesada/test/`                                                 | 404                  | Página de prueba del sitio actual. No se migra ni se redirige, a propósito                                |
+| `/maquinaria-pesada/maquinaria-pesada-nueva/marcas/dynapac/compactadores/` | 404                  | Tipo «paraguas» de Dynapac. **Abierto:** corrección preparada (runbook de Dynapac), pendiente de ejecutar |
 
 ## D.6 Límites
 

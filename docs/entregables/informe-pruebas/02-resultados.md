@@ -115,17 +115,17 @@ WCAG-EM del W3C, con este esquema:
 
 Lo medido hoy, que es solo una parte del punto 4:
 
-| Comprobación                                                                            | Resultado                                                    |
-| --------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| El megamenú se abre con el teclado, el foco entra en él, Esc lo cierra y el foco vuelve | Pasa (W02)                                                   |
-| El menú móvil anuncia si está abierto y se cierra con Esc                               | Pasa (W03)                                                   |
-| Las ventanas de «Cotizar» y de productos se cierran con Esc                             | Pasa (W12, W13)                                              |
-| La confirmación del formulario recibe el foco                                           | Pasa (W15)                                                   |
-| Los errores del formulario se marcan en el campo y se anuncian                          | Pasa (W14)                                                   |
-| Comprobación automática (axe) por página                                                | **9 de 28 medidas con una infracción: el contraste** (abajo) |
-| Lector de pantalla                                                                      | **No probado**                                               |
+| Comprobación                                                                            | Resultado                                            |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| El megamenú se abre con el teclado, el foco entra en él, Esc lo cierra y el foco vuelve | Pasa (W02)                                           |
+| El menú móvil anuncia si está abierto y se cierra con Esc                               | Pasa (W03)                                           |
+| Las ventanas de «Cotizar» y de productos se cierran con Esc                             | Pasa (W12, W13)                                      |
+| La confirmación del formulario recibe el foco                                           | Pasa (W15)                                           |
+| Los errores del formulario se marcan en el campo y se anuncian                          | Pasa (W14)                                           |
+| Comprobación automática (axe) por página                                                | **28 medidas sin infracciones** tras el #671 (abajo) |
+| Lector de pantalla                                                                      | **No probado**                                       |
 
-**Comprobación automática con axe** (2026-12-02 y 03, sitio publicado; axe-core 4.14.1 con las
+**Comprobación automática con axe** (2026-12-02, 03 y 04, sitio publicado; axe-core 4.14.1 con las
 reglas de WCAG 2.1 A y AA; `scripts/qa/axe.mjs`). Las 14 páginas de la muestra, cada una a 1440 y
 a 390 px, sin sesión: 28 medidas.
 
@@ -137,7 +137,7 @@ a 390 px, sin sesión: 28 medidas.
 | El nombre accesible no contiene el texto visible | 2.5.3    | 22        | 4       | El botón del vídeo del testimonio, las tarjetas de marcas aliadas de Nosotros y las tarjetas de tipo de la marca de repuestos tenían un nombre para lectores de pantalla que no incluía el texto que se ve | Corregido y comprobado (#658) |
 | Controles interactivos anidados                  | 4.1.2    | 2         | 1       | En Nosotros, la animación del mapa era una imagen que contenía su botón de pausa                                                                                                                           | Corregido y comprobado (#658) |
 | Lista con hijos que no son elementos de lista    | 1.3.1    | 2         | 1       | En Servicio técnico, la pista del carrusel de vídeos                                                                                                                                                       | Corregido y comprobado (#658) |
-| Contraste insuficiente                           | 1.4.3    | 19        | 5       | El rojo de la marca sobre gris claro da 3,98:1 y el nivel AA pide 4,5:1                                                                                                                                    | **Abierto**                   |
+| Contraste insuficiente                           | 1.4.3    | 19        | 5       | El rojo de la marca sobre gris claro da 3,98:1 y el nivel AA pide 4,5:1                                                                                                                                    | Corregido y comprobado (#671) |
 
 **Después del arreglo** (despliegue de `b0ea23b3`, las mismas 28 medidas; se volvieron a medir las
 5 páginas tocadas): **19 medidas sin infracciones y 9 con una sola regla, el contraste**, en 5
@@ -145,14 +145,26 @@ páginas. Son 19 elementos: el enlace a la política de datos de los formularios
 ficha de usada y la marca de repuestos), los enlaces y el antetítulo de Nosotros y los títulos de
 los pasos de Servicio técnico en el móvil.
 
-El arreglo no cambia el aspecto: los elementos tocados miden lo mismo antes y después, a 1440 y a
+**Después del #671** (2026-12-04). Los textos rojos pequeños sobre fondo claro pasan a un rojo algo
+más oscuro, `#d41f27`: 4,58:1 sobre el gris de sección y 5,22:1 sobre blanco. Botones, bloques,
+diagonales, iconos y logo siguen en el rojo de la marca.
+
+| Medición            | Dónde                                                                        | Resultado                                    |
+| ------------------- | ---------------------------------------------------------------------------- | -------------------------------------------- |
+| Antes (sin el #671) | Sitio publicado, las 14 páginas                                              | 19 elementos de contraste en 9 de 28 medidas |
+| Después             | 7 páginas en la vista previa del #671 y 7 en el sitio publicado (`b054241d`) | **0 infracciones en las 28 medidas**         |
+
+Las 7 páginas medidas en la vista previa no se repitieron después sobre el sitio publicado; el
+código es el mismo. La evidencia está en la carpeta de entregables del proyecto, fuera de este
+repositorio: `informes/2026-12-04-axe-671/`.
+
+El arreglo del #658 no cambia el aspecto: los elementos tocados miden lo mismo antes y después, a 1440 y a
 390 px, y la medición de pantallas de esas páginas no dio fallos.
 
 Cómo leerlo:
 
-- **El contraste sigue abierto** (capítulo 4). Es el mismo rojo sobre gris que dirección aceptó para
-  el antetítulo de la portada, pero en sitios que no estaban en aquella decisión. Cambiarlo es una
-  decisión de diseño.
+- **El contraste queda corregido en esos textos** (#671). Botones, bloques e iconos siguen en el
+  rojo de la marca.
 - axe solo comprueba lo que se puede comprobar con reglas. Que una página no tenga infracciones
   **no** quiere decir que cumpla WCAG 2.1 AA: faltan el recorrido completo con teclado, el lector
   de pantalla y los estados que solo aparecen al usar la página (ventanas, errores, menús).

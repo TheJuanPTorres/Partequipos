@@ -23,7 +23,7 @@ Todo lo que ves en la web se escribe en el panel. Si no puedes entrar, no puedes
 4. Pulsa **Iniciar sesión**.
 5. Verás la portada del panel, que se titula **Panel de control**.
 
-<!-- CAPTURA panel-entrar-1: pantalla «Iniciar sesión» a 1440 px. Zona: solo la tarjeta del formulario (título, campos Correo y Contraseña, enlace «¿Olvidaste tu contraseña?», botón «Iniciar sesión»), unos 520 × 420 px, ampliada. Recuadros: 1 campo Correo, 2 campo Contraseña, 3 botón Iniciar sesión. Sin datos reales: correo de prueba. -->
+![Pantalla «Iniciar sesión»](capturas/panel-entrar-1.jpg)
 
 > **Sobre el botón «Continuar con Microsoft».** Lo verás en la pantalla de entrada, pero hoy sale apagado, con la etiqueta «Próximamente». Entra siempre con tu correo y tu contraseña.
 
@@ -39,9 +39,9 @@ Arriba lees «Hola. Esto es lo que hay hoy en el sitio.» y dos enlaces: **Ver l
 4. **Secciones.** Una tarjeta por cada grupo del menú, con sus listas y, junto a algunas, un contador y un botón para crear.
 5. **Lo último modificado.** Lo que se cambió hace poco y quién lo cambió.
 
-<!-- CAPTURA panel-entrar-2: portada «Panel de control» a 1440 px con el menú lateral desplegado. Zona: de «Panel de control» hasta «Necesita atención» incluida, unos 900 × 520 px. Recuadros: 1 «Ver la web», 2 bloque «Mensajes», 3 bloque «Necesita atención». -->
+![Portada «Panel de control» con el menú lateral desplegado](capturas/panel-entrar-2.jpg)
 
-<!-- CAPTURA panel-entrar-3: portada «Panel de control», parte baja. Zona: bloques «Lo más habitual» y «Secciones», unos 900 × 520 px. Recuadros: 1 «Lo más habitual», 2 una tarjeta de sección. -->
+![Portada «Panel de control», parte baja](capturas/panel-entrar-3.jpg)
 
 ## El menú del panel
 

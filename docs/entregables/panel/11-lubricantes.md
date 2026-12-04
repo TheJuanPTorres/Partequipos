@@ -27,7 +27,7 @@ Con esta guía añades un producto a una línea, cambias su foto o su ficha téc
 
 Cada fila de producto te dice si está oculto y si le falta la foto o la ficha técnica.
 
-<!-- CAPTURA panel-lubricantes-1: ficha de una línea de lubricante con la lista de productos. Zona: tres filas de producto abiertas con Nombre, Grado, Foto y Ficha técnica, unos 900 × 480 px. Recuadros: 1 Nombre, 2 Grado o variante, 3 Foto del producto, 4 Ficha técnica (PDF). -->
+![Ficha de una línea de lubricante con la lista de productos](capturas/panel-lubricantes-1.jpg)
 
 ## Pasos: ocultar un producto
 

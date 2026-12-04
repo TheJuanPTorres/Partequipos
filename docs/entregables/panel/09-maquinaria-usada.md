@@ -32,7 +32,7 @@ Con esta guía publicas una unidad nueva en el inventario, la cambias cuando cam
 
 <!-- CAPTURA panel-usada-1: ficha de «Excavadora Hitachi ZX200-3 2016» (o la unidad de prueba) pestaña Contenido. Zona: los campos Nombre, Categoría, Marca, Modelo, Año y Horómetro, unos 900 × 520 px. Recuadros: 1 Nombre, 2 Categoría, 3 Marca, 4 Horómetro. Usar datos de prueba (nombre con QA- y sin datos reales). -->
 
-<!-- CAPTURA panel-usada-2: la parte alta de la ficha con «Así se ve hoy en la web» y el porcentaje de ficha completa. Zona: solo ese bloque, unos 900 × 200 px. Recuadros: 1 insignia de estado, 2 «Ficha completa al … %», 3 enlace «Ver en la web». -->
+![La parte alta de la ficha con «Así se ve hoy en la web» y el porcentaje de ficha completa](capturas/panel-usada-2.jpg)
 
 ### Aditamentos
 

@@ -27,7 +27,7 @@ Los repuestos se ordenan en tres niveles: **marca** → **tipo de equipo** → *
 6. **Tipos de equipo de la marca** es una lista que se ordena **arrastrando** las filas. Es el orden en que salen en la web. Un tipo nuevo entra al final.
 7. Pulsa **Guardar**.
 
-<!-- CAPTURA panel-marcas-1: ficha de una marca de repuestos de prueba. Zona: Nombre, Descripción, Logo y la lista «Tipos de equipo de la marca» con su asa, unos 900 × 520 px. Recuadros: 1 Logo, 2 «Pintar el logo en oscuro», 3 asa de arrastre de un tipo. -->
+![Ficha de una marca de repuestos](capturas/panel-marcas-1.jpg)
 
 ## Tipos de equipo
 

@@ -16,9 +16,9 @@ Cuando un cliente busca repuestos para su máquina, entra por la marca, elige el
 
 ## Pasos
 
-1. En el menú de la izquierda, abre el grupo **Repuestos** y pulsa **Modelos**. Verás la lista de todos los modelos. Si no ves el menú, pulsa el botón de las tres rayas, arriba a la izquierda.
+1. En el menú de la izquierda, abre **Repuestos** y pulsa **Modelos**. Verás la lista de todos los modelos. Si el menú está plegado (solo se ven los iconos), despliégalo con la flecha junto al logo o con Ctrl + B.
 
-   ![Menú Repuestos y lista de Modelos](capturas/repuestos-modelo-01-lista.png)
+   ![Menú Repuestos y lista de Modelos](capturas/repuestos-modelo-01-lista.jpg)
 
 2. Pulsa el botón **Crear**, junto al título «Modelos». Se abre el formulario vacío.
 

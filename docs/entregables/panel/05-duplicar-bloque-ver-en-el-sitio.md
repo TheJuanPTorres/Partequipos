@@ -24,7 +24,7 @@ Los tres atajos respetan tu rol. Un editor puede usarlos, pero **no puede elimin
    - **La copia nace oculta**: en las fichas con **Mostrar en la web**, sale desmarcada. En artículos y páginas, nace como **borrador**. Así nada de la copia sale en la web hasta que tú lo decidas.
 4. Cambia el nombre, la dirección web si quieres, las fotos y lo demás. Cuando esté lista, marca **Mostrar en la web** (o pulsa **Publicar**).
 
-<!-- CAPTURA panel-duplicar-1: menú de acciones de una ficha de modelo con «Duplicar». Zona: solo el menú desplegado, unos 360 × 260 px, ampliada. Recuadro: 1 «Duplicar». -->
+![Menú de acciones de una ficha de modelo con «Duplicar»](capturas/panel-duplicar-1.jpg)
 
 Las categorías de lubricante no se pueden duplicar.
 
@@ -48,7 +48,7 @@ Funciona en las listas de **máquinas nuevas**, **máquinas usadas** y **modelos
 
 En artículos y páginas, los botones **Publicar** y **Despublicar** de la barra de la lista hacen lo mismo para varios a la vez.
 
-<!-- CAPTURA panel-bloque-1: lista de Máquinas usadas con tres filas marcadas y la barra «Cambios en bloque» visible. Zona: la barra y las 4 primeras filas, unos 900 × 300 px. Recuadros: 1 casillas marcadas, 2 barra «Cambios en bloque», 3 botón «Marcar vendida». Hacerla con filas de prueba y sin pulsar el botón final. -->
+![Lista de Máquinas usadas con tres filas marcadas y la barra «Cambios en bloque» visible](capturas/panel-bloque-1.jpg)
 
 ## «Ver en el sitio»
 

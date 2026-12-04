@@ -30,7 +30,7 @@ Los modelos cambian: se corrige un nombre, se mejora una foto, se retira uno que
 
 3. Pulsa **Guardar**.
 
-<!-- CAPTURA panel-modelo-1: parte alta de la ficha de un modelo de prueba. Zona: el bloque «Así se ve hoy en la web» y debajo el Nombre, unos 900 × 300 px. Recuadros: 1 estado (Publicada/Oculta), 2 «Ficha completa al … %», 3 enlace «Ver en la web». -->
+![Parte alta de la ficha de un modelo](capturas/panel-modelo-1.jpg)
 
 **La dirección web no se cambia.** El campo **Dirección web** se crea solo a partir del nombre y, una vez guardado, ya no se puede cambiar, porque Google ya conoce esa dirección. Si tiene una errata, pide a un administrador el permiso **Puede cambiar direcciones web ya publicadas**: la dirección antigua seguirá llevando a la nueva. Mira «Direcciones web».
 

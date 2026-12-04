@@ -302,6 +302,17 @@ try {
   // portada del panel
   await paso("panel-entrar-2", async () => {
     await ir(p, "/admin");
+    // Los asuntos de los mensajes de prueba no deben verse: se emborronan los enlaces bajo «Mensajes».
+    await p.evaluate(() => {
+      const h = [...document.querySelectorAll("h2, h3")].find((e) => /^Mensajes/.test(e.textContent || ""));
+      let n = h?.nextElementSibling;
+      while (n && !/^H[23]$/.test(n.tagName)) {
+        n.querySelectorAll("a").forEach((a) => {
+          if (!/Ver todos/i.test(a.textContent || "")) a.style.filter = "blur(7px)";
+        });
+        n = n.nextElementSibling;
+      }
+    });
     await captura(p, "panel-entrar-2", {
       marcas: [
         { loc: enlace(p, /Ver la web/i), n: 1 },

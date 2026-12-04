@@ -26,7 +26,7 @@ En las fichas de producto no hay borrador. Si quieres que algo no se vea mientra
 3. La web sigue mostrando la versión publicada. El borrador solo lo ves tú, con tu sesión.
 4. Puedes volver cuando quieras: el borrador no se guarda solo, así que pulsa **Guardar borrador** antes de salir.
 
-<!-- CAPTURA panel-borrador-1: ficha de un artículo con la barra de acciones arriba a la derecha. Zona: solo la barra de acciones (botones «Guardar borrador» y «Publicar»), unos 600 × 140 px, ampliada. Recuadros: 1 «Guardar borrador», 2 «Publicar». -->
+![Ficha de un artículo con la barra de acciones arriba a la derecha](capturas/panel-borrador-1.jpg)
 
 ## Publicar
 
@@ -47,7 +47,7 @@ Para retirar algo de la web sin borrarlo, pulsa **Despublicar**. Para publicar o
 <!-- REVISAR-CRON: hoy no hay ejecución automática de lo programado en main (#632, a la espera de la decisión de JP). Cuando se decida, ajustar este párrafo y la fila de errores. -->
 Puedes dejar programada una publicación, pero **no cuentes con que salga sola a la hora elegida**: si es importante, publícala tú a mano a esa hora. El equipo técnico te avisará cuando la publicación automática esté en marcha.
 
-<!-- CAPTURA panel-borrador-2: desplegable junto a «Publicar» con «Programar publicación» y el cuadro con la fecha y la hora. Zona: solo el cuadro, unos 560 × 380 px. Recuadros: 1 «Programar publicación», 2 campo de fecha y hora. -->
+![Desplegable junto a «Publicar» con «Programar publicación» y el cuadro con la fecha y la hora](capturas/panel-borrador-2.jpg)
 
 ## Resultado esperado y cómo comprobarlo en la web
 

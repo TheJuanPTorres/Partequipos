@@ -22,7 +22,7 @@ Con esta guía subes un archivo una sola vez para usarlo donde quieras, lo miras
 
 Al subirla, la web la reduce sola a 3840 px de ancho como mucho y la guarda en WebP.
 
-<!-- CAPTURA panel-archivos-1: formulario de una imagen nueva con el campo «Texto alternativo» lleno. Zona: unos 800 × 420 px. Recuadros: 1 zona para arrastrar o elegir el archivo, 2 Texto alternativo. -->
+![Formulario de una imagen nueva con el campo «Texto alternativo» lleno](capturas/panel-archivos-1.jpg)
 
 ## Pasos: subir un PDF o un vídeo
 

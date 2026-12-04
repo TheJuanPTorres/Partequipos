@@ -30,7 +30,7 @@ Qué campos mira el buscador en las listas más usadas:
 | Solicitudes | Nombre, Correo, Empresa o Mensaje |
 | Imágenes | Nombre del archivo o Texto alternativo |
 
-<!-- CAPTURA panel-buscar-1: lista de Modelos con una búsqueda escrita («320D»). Zona: solo la franja del cuadro de búsqueda y las 3 primeras filas, unos 900 × 300 px. Recuadros: 1 cuadro de búsqueda, 2 columna Nombre. -->
+![Lista de Modelos con una búsqueda escrita («320D»)](capturas/panel-buscar-1.jpg)
 
 ## Filtrar
 
@@ -44,7 +44,7 @@ La portada del panel y los avisos te llevan a veces a una lista **ya filtrada**,
 
 **Solicitudes** tiene además una barra de botones para filtrar por estado de un clic: **Todas**, **Nuevas**, **Contactadas** y **Cerradas**.
 
-<!-- CAPTURA panel-buscar-2: panel «Filtros» abierto con un filtro de Marca. Zona: el panel de filtros y la primera fila, unos 900 × 260 px. Recuadros: 1 botón Filtros, 2 el filtro añadido. -->
+![Panel «Filtros» abierto con un filtro de Marca](capturas/panel-buscar-2.jpg)
 
 ## Ordenar
 

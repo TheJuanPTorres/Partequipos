@@ -25,7 +25,7 @@ Con esta guía añades un equipo al catálogo, lo completas y lo muestras u ocul
 8. En la pestaña **Fotos**, sube las fotos y arrástralas para ordenarlas. La primera es la portada y también la imagen que sale al compartir el enlace en redes.
 9. Pulsa **Guardar**.
 
-<!-- CAPTURA panel-nueva-1: ficha de un equipo nuevo de prueba, pestaña Contenido. Zona: Nombre, Marca, Tipo de equipo y Código / referencia, unos 900 × 400 px. Recuadros: 1 Nombre, 2 Marca, 3 Tipo de equipo, 4 Código / referencia. -->
+![Ficha de un equipo nuevo](capturas/panel-nueva-1.jpg)
 
 ## Pasos: la ficha técnica y los datos destacados
 

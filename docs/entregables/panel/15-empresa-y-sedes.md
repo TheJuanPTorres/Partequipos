@@ -21,7 +21,7 @@ Con esta guía cambias un teléfono o un horario, añades una sede al mapa o apa
 4. En **Horario de atención** añade un tramo por grupo de días con el mismo horario: **Días**, **Abre** y **Cierra**. Por ejemplo, lunes a viernes de 08:00 a 17:30.
 5. Pulsa **Guardar**.
 
-<!-- CAPTURA panel-empresa-1: formulario «Contacto de la empresa» con Teléfono, WhatsApp, Correo, Dirección y Ciudad. Zona: bloque «Contacto de la empresa», unos 800 × 420 px. Recuadros: 1 Teléfono, 2 WhatsApp, 3 Correo de contacto. -->
+![Formulario «Contacto de la empresa» con Teléfono, WhatsApp, Correo, Dirección y Ciudad](capturas/panel-empresa-1.jpg)
 
 > Esta misma ficha tiene también **Logo** e **Imagen al compartir por defecto**: mira «Ajustes del sitio › Buscadores e imágenes del sitio».
 

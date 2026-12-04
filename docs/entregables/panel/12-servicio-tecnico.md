@@ -32,7 +32,7 @@ Mantener la página al día sin tocar su diseño: el diseño ya está hecho, tú
 3. En un bloque **Presentación con imagen**, cambia el **Título**, el **Texto** o la **Imagen**. La imagen va a un lado del texto (debajo, en móvil). Si la imagen transmite información, cuida su texto alternativo.
 4. Pulsa **Guardar borrador** para guardar sin publicar, o **Publicar** para que se vea (esta página tiene borradores: mira «Borrador, publicar y programar»).
 
-<!-- CAPTURA panel-servicio-1: «Bloques de la página» de la página de Servicio técnico, con el bloque del taller abierto. Zona: solo ese bloque (Ancla, Título, Texto, Imagen), unos 900 × 480 px. Recuadros: 1 Título, 2 Texto, 3 Imagen. -->
+![«Bloques de la página» de la página de Servicio técnico, con el bloque del taller abierto](capturas/panel-servicio-1.jpg)
 
 ## Pasos: cambiar la cabecera
 

@@ -30,9 +30,9 @@ La portada es la primera página que ve un cliente. Aquí aprendes a cambiar sus
 
 Para **ordenar** las diapositivas, arrastra cada fila. Con una sola diapositiva no se muestran las flechas del carrusel.
 
-<!-- CAPTURA panel-portada-1: ficha de la portada con «Hero de la portada» y una diapositiva abierta. Zona: solo la fila de la diapositiva abierta con los campos Título, Párrafo e Imagen de fondo, unos 900 × 520 px. Recuadros: 1 Título, 2 Párrafo, 3 Imagen de fondo, 4 Imagen de fondo para móvil. -->
+![Ficha de la portada con «Hero de la portada» y una diapositiva abierta](capturas/panel-portada-1.jpg)
 
-<!-- CAPTURA panel-portada-2: las tres casillas de visibilidad y los campos del «+». Zona: solo esa franja, unos 900 × 240 px. Recuadros: 1 las tres casillas «Mostrar…», 2 «Enlace del +». -->
+![Las tres casillas de visibilidad y los campos del «+»](capturas/panel-portada-2.jpg)
 
 ### Cómo comprobarlo en la web
 
@@ -51,7 +51,7 @@ Abre la portada en otra pestaña con **Ver en el sitio** y recarga con Ctrl + F5
 
 El **Orden** se cambia arrastrando las filas de la lista.
 
-<!-- CAPTURA panel-portada-3: ficha de un testimonio de prueba. Zona: bloque «Autorización de uso» y casilla «Publicado», unos 900 × 360 px. Recuadros: 1 casilla de autorización, 2 «Publicado». -->
+![Ficha de un testimonio](capturas/panel-portada-3.jpg)
 
 ## Guía 3: añadir una pregunta frecuente
 

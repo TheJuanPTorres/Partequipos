@@ -21,7 +21,7 @@ Antes de publicar puedes **ver cómo quedará**, y después de publicar puedes *
 3. Se abre la página con tus cambios, a un lado del formulario. Cambia entre **Móvil** y **Escritorio** (en las páginas, también **Tablet**) para ver los tres tamaños.
 4. Sigue editando: la vista se actualiza con lo que escribes.
 
-<!-- CAPTURA panel-vista-previa-1: ficha de un modelo con la vista previa abierta. Zona: la barra de pestañas de la ficha y el selector de tamaño (Móvil / Escritorio), unos 900 × 160 px, ampliada. Recuadros: 1 botón de vista previa, 2 selector de tamaño. -->
+![Ficha de un modelo con la vista previa abierta](capturas/panel-vista-previa-1.jpg)
 
 > **«Vista previa» no es «Ver en el sitio».** La vista previa te enseña la ficha con lo que estás escribiendo. **Ver en el sitio** abre en otra pestaña la página pública real, con lo que ya está guardado (en artículos y páginas con borrador, enseña el borrador a quien tiene sesión).
 
@@ -33,7 +33,7 @@ Antes de publicar puedes **ver cómo quedará**, y después de publicar puedes *
 
 El panel guarda las **25 últimas** versiones de artículos y páginas y las **10 últimas** de cada ficha de producto. Al llegar al límite, las más antiguas se borran solas.
 
-<!-- CAPTURA panel-versiones-1: pestaña Versiones de un modelo con 3 o 4 filas. Zona: solo la tabla de versiones, unos 900 × 300 px. Recuadros: 1 columna de fecha, 2 columna «Última modificación» o autor, 3 una versión elegida. -->
+![Pestaña Versiones de un modelo](capturas/panel-versiones-1.jpg)
 
 ## Restaurar una versión
 

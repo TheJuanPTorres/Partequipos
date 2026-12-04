@@ -25,7 +25,7 @@ Con esta guía publicas un artículo nuevo, lo fijas arriba cuando es importante
 8. Si quieres, completa **Autor**: es la firma. Vacío, firma «Partequipos». Con el nombre de una persona, los buscadores la leen como autora.
 9. Pulsa **Guardar** (o publica, según lo que explica «Borrador, publicar y programar»).
 
-<!-- CAPTURA panel-blog-1: formulario de un artículo, parte alta con Título, Dirección web, Categoría, Fecha de publicación, Fijar arriba y Autor. Zona: columna del formulario, unos 900 × 520 px. Recuadros: 1 Título, 2 Categoría, 3 Fecha de publicación, 4 Fijar arriba. -->
+![Formulario de un artículo, parte alta con Título, Dirección web, Categoría, Fecha de publicación, Fijar arriba y Autor](capturas/panel-blog-1.jpg)
 
 ## Pasos: fijar un artículo arriba
 
@@ -52,7 +52,7 @@ En **Blog › Categorías del blog** cada categoría tiene **Nombre**, **Direcci
 2. Comprueba título, fecha, imagen y texto.
 3. Abre `/noticias/` y mira que sale en el índice, en la posición que le toca por fecha (o la primera, si lo fijaste).
 
-<!-- CAPTURA panel-blog-2: la web, índice del blog con el artículo nuevo. Se hace con una captura del sitio público en escritorio, recorte al primer artículo. -->
+![Índice del blog en la web](capturas/panel-blog-2.jpg)
 
 ## Errores frecuentes
 

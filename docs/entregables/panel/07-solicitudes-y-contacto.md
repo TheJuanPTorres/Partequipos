@@ -24,9 +24,9 @@ Cada solicitud es un cliente que quiere comprar. El panel guarda lo que escribi�
 6. Escribe en **Notas internas** lo que pasó («le pasé cotización, vuelve a llamar el lunes»). Solo lo ve el equipo.
 7. Cuando el asunto esté resuelto, pasa **Estado** a **Cerrada**. Pulsa **Guardar**.
 
-<!-- CAPTURA panel-solicitudes-1: lista de Solicitudes con la barra de botones de estado. Zona: la barra («Todas · Nuevas · Contactadas · Cerradas · Descargar Excel (CSV)») y las 3 primeras filas, unos 900 × 300 px. Solo con datos de prueba (nombres y correos inventados). Recuadros: 1 botón «Nuevas», 2 columna Estado, 3 «Descargar Excel (CSV)». -->
+![Lista de Solicitudes con la barra de botones de estado](capturas/panel-solicitudes-1.jpg)
 
-<!-- CAPTURA panel-solicitudes-2: ficha de una solicitud de prueba. Zona: la columna lateral (Tipo, Estado, Responsable, Fecha de contacto, Notas internas), unos 380 × 560 px, ampliada. Recuadros: 1 Estado, 2 Responsable, 3 Notas internas. -->
+![Ficha de una solicitud](capturas/panel-solicitudes-2.jpg)
 
 ## Qué significan los estados
 

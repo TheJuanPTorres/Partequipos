@@ -202,7 +202,7 @@ try {
   const cajaNombre = await p.locator("#field-nombre").boundingBox();
   const xForm = Math.max(0, Math.floor(cajaNombre.x) - 40);
   await capturar(p, "repuestos-modelo-02-formulario", [{ loc: p.locator("#field-nombre"), n: 1 }], {
-    clip: { x: xForm, y: 100, width: 1440 - xForm, height: 420 },
+    clip: { x: xForm, y: 100, width: 1440 - xForm, height: 560 },
   });
   // Ventana alta para ver el formulario entero sin capturar de página completa (la cabecera fija
   // se repetiría a mitad de la imagen).
@@ -239,6 +239,13 @@ try {
     .fill(
       "Excavadora hidráulica de 20 toneladas, muy usada en obra civil y movimiento de tierras.",
     );
+  // La captura empieza en las pestañas (Contenido, Fotos…): así la figura es más baja y legible.
+  const cajaPestanas = await p
+    .getByText("Contenido", { exact: true })
+    .first()
+    .boundingBox({ timeout: 3000 })
+    .catch(() => null);
+  const yPestanas = cajaPestanas ? Math.max(100, Math.floor(cajaPestanas.y) - 24) : 100;
   const limite = await p.locator("#field-descripcion").evaluate((el) => {
     const r = el.getBoundingClientRect();
     return r.bottom + scrollY;
@@ -253,7 +260,14 @@ try {
       { loc: p.locator("#field-codigo"), n: 4 },
       { loc: p.locator("#field-descripcion"), n: 5 },
     ],
-    { clip: { x: xForm, y: 100, width: 1440 - xForm, height: Math.ceil(limite - 100 + 60) } },
+    {
+      clip: {
+        x: xForm,
+        y: yPestanas,
+        width: 1440 - xForm,
+        height: Math.ceil(limite - yPestanas + 60),
+      },
+    },
   );
 
   // NO se guarda nada: no se crea ninguna fila (el editor no puede borrarlas). La captura 04 se hace

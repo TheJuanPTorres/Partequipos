@@ -155,8 +155,7 @@ export const ModeloRepuesto: CollectionConfig = {
         type: "textarea",
         label: "Descripción",
         admin: {
-          description:
-            "El texto de presentación de la página del modelo, junto a su foto. Del WordPress, tal cual.",
+          description: "El texto de presentación de la página del modelo, junto a su foto.",
         },
       },
       /*
@@ -204,7 +203,7 @@ export const ModeloRepuesto: CollectionConfig = {
             labels: { singular: "Pieza", plural: "Piezas" },
             admin: {
               description:
-                "La lista de WordPress («- Filtros para …»). Solo se ve si marcas la casilla de abajo.",
+                "La lista de piezas del modelo («- Filtros para …»). Solo se ve si marcas la casilla de abajo.",
               initCollapsed: true,
             },
             fields: [{ name: "texto", type: "text", required: true, label: "Texto" }],
@@ -217,7 +216,7 @@ export const ModeloRepuesto: CollectionConfig = {
             defaultValue: false,
             admin: {
               description:
-                "En WordPress la lista solo se ve en algunas páginas; en el resto está guardada pero oculta.",
+                "Marcada, la lista de piezas se ve en la página del modelo. Desmarcada, queda guardada pero oculta.",
             },
           }),
         ],

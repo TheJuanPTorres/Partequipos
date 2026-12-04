@@ -1069,6 +1069,174 @@ html[data-theme="dark"] :is(.auth-fields, .where-builder, .group-by-builder, .up
 }
 
 /*
+ * ORDENAR EL MENÚ (tanda 29 t4, `OrdenarMenu.tsx`). El botón va al final de la lista, discreto,
+ * con el color de las etiquetas de grupo (--muted-foreground: AA en los dos temas). El editor
+ * pinta cada grupo y entrada como una fila con asa y dos botones de 28 px (36 px táctil).
+ */
+.pq-nav-ordenar {
+  align-items: center;
+  align-self: stretch;
+  background: none;
+  border: 0;
+  border-radius: var(--pq-radius-md);
+  color: var(--pq-muted-foreground);
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  font-size: 12px;
+  gap: 8px;
+  margin-block: 8px 4px;
+  padding: 6px 12px;
+}
+
+.pq-nav-ordenar:hover {
+  background: var(--pq-sidebar-accent);
+  color: var(--pq-sidebar-accent-foreground);
+}
+
+.pq-nav-ordenar:focus-visible,
+.pq-orden-menu button:focus-visible,
+.pq-orden-menu__titulo:focus-visible {
+  outline: var(--accessibility-outline);
+  outline-offset: -2px;
+}
+
+.pq-orden-menu {
+  align-self: stretch;
+  padding-block: 4px 8px;
+}
+
+.pq-orden-menu__titulo {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 4px;
+  padding-inline: 4px;
+}
+
+.pq-orden-menu__ayuda {
+  color: var(--pq-muted-foreground);
+  font-size: 12px;
+  line-height: 1.4;
+  margin: 0 0 12px;
+  padding-inline: 4px;
+}
+
+.pq-orden-menu__grupos,
+.pq-orden-menu__entradas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pq-orden-menu__grupo {
+  margin-block-end: 8px;
+}
+
+.pq-orden-menu__entradas {
+  padding-inline-start: 16px;
+}
+
+.pq-orden-menu__fila {
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: var(--pq-radius-md);
+  cursor: grab;
+  display: flex;
+  font-size: 13px;
+  gap: 6px;
+  min-height: 32px;
+  padding-inline: 4px;
+}
+
+.pq-orden-menu__fila--grupo {
+  font-weight: 600;
+}
+
+.pq-orden-menu__fila:hover {
+  background: var(--pq-sidebar-accent);
+}
+
+/* Destino al arrastrar: contorno discontinuo del color primario (no solo color de fondo). */
+.pq-orden-menu__fila--sobre {
+  border: 1px dashed var(--pq-primary);
+}
+
+.pq-orden-menu__fila--arrastrando {
+  opacity: 0.5;
+}
+
+.pq-orden-menu__asa {
+  color: var(--pq-muted-foreground);
+  flex-shrink: 0;
+}
+
+.pq-orden-menu__nombre {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pq-orden-menu__botones {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+}
+
+.pq-orden-menu__boton {
+  align-items: center;
+  background: none;
+  border: 0;
+  border-radius: var(--pq-radius-md);
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  height: 28px;
+  justify-content: center;
+  width: 28px;
+}
+
+@media (pointer: coarse) {
+  .pq-orden-menu__boton {
+    height: 36px;
+    width: 36px;
+  }
+}
+
+.pq-orden-menu__boton:hover {
+  background: color-mix(in oklab, var(--pq-foreground) 10%, transparent);
+}
+
+.pq-orden-menu__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-start: 12px;
+}
+
+.pq-orden-menu__listo,
+.pq-orden-menu__restaurar {
+  border-radius: var(--pq-radius-md);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  min-height: 32px;
+  padding: 4px 12px;
+}
+
+.pq-orden-menu__listo {
+  background: var(--pq-primary);
+  border: 1px solid var(--pq-primary);
+  color: var(--pq-on-primary);
+}
+
+.pq-orden-menu__restaurar {
+  background: none;
+  border: 1px solid var(--pq-border);
+  color: inherit;
+}
+
+/*
  * PIE FIJO — decisión de dirección (2026-09-17). Payload mete los controles
  * (cerrar sesión) al final de la lista, dentro del mismo contenedor con scroll:
  * con una ventana baja, cerrar sesión queda fuera de la vista. Con sticky se
@@ -3515,4 +3683,48 @@ html[data-theme="dark"] :is(.auth-fields, .where-builder, .group-by-builder, .up
   .pq-emergente__girando {
     animation: none;
   }
+}
+
+/* -------------------------------------------------------------------------
+ * TEMA DEL PANEL EN LA CUENTA (tanda 29 t5, `components/admin/tema/`).
+ *
+ * El selector de Payload («Tema del panel» en «Ajustes de Payload») no tiene «Según la hora» y
+ * pisaría la elección: se oculta y lo sustituye `SelectorTema`, en la ficha de la propia cuenta.
+ * ----------------------------------------------------------------------- */
+.payload-settings .radio-group:has(#field-theme) {
+  display: none;
+}
+
+.pq-selector-tema {
+  border: 0;
+  margin: 0 0 var(--spacing-field, 24px);
+  min-width: 0;
+  padding: 0;
+}
+
+.pq-selector-tema__opciones {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pq-selector-tema__opcion {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  gap: 8px;
+  min-height: 24px;
+}
+
+.pq-selector-tema__opcion input {
+  accent-color: var(--pq-primary);
+  flex-shrink: 0;
+  height: 16px;
+  margin: 0;
+  width: 16px;
+}
+
+.pq-selector-tema__opcion input:focus-visible {
+  outline: var(--accessibility-outline);
+  outline-offset: 2px;
 }

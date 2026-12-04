@@ -672,7 +672,7 @@ export const PaginaInstitucional: CollectionConfig = {
           imagenKit(
             "maquina",
             "Máquina de la sección (PNG o WebP transparente)",
-            "La retroexcavadora de perfil que va junto a las tarjetas (en el kit del cliente, la Case Utility Plus). Decorativa. Vacía, la sección sale sin máquina.",
+            "La retroexcavadora de perfil que va junto a las tarjetas (por ejemplo, la Case Utility Plus). Decorativa. Vacía, la sección sale sin máquina.",
           ),
           imagenKit(
             "fondo",
@@ -764,7 +764,7 @@ export const PaginaInstitucional: CollectionConfig = {
               "verProductoTexto",
               "Texto del botón de cada equipo (ya no se usa)",
               "Ver más",
-              "Sin efecto desde el 2026-10-20: cada equipo lleva «Ver producto» y «Cotizar».",
+              "Ya no tiene efecto: cada equipo lleva «Ver producto» y «Cotizar».",
             ),
           ),
           ocultoSinUso(
@@ -772,7 +772,7 @@ export const PaginaInstitucional: CollectionConfig = {
               "marcasTitulo",
               "Subtítulo de la cabecera (ya no se usa)",
               "Marcas que Respaldan Nuestro Trabajo",
-              "Sin efecto desde el 2026-10-26 (diseño del cliente): la cabecera lleva el «Texto de la cabecera».",
+              "Ya no tiene efecto: la cabecera lleva el «Texto de la cabecera».",
             ),
           ),
           {
@@ -823,7 +823,7 @@ export const PaginaInstitucional: CollectionConfig = {
           imagenKit(
             "maquinaReflejo",
             "Reflejo de la máquina",
-            "La imagen del reflejo, del kit del cliente (más alta que la máquina). Opcional.",
+            "La imagen del reflejo de la máquina (más alta que la máquina). Opcional.",
           ),
           {
             name: "logos",
@@ -908,8 +908,7 @@ export const PaginaInstitucional: CollectionConfig = {
             ...tamanoMaquinaField(),
             label: "Tamaño de la máquina (%) (ya no se usa)",
             admin: {
-              description:
-                "Sin efecto desde el 2026-11-03 (diseño v3 del cliente): la sección ya no lleva máquina.",
+              description: "Ya no tiene efecto: la sección ya no lleva máquina.",
             },
           } as Field),
           ocultoSinUso(
@@ -917,7 +916,7 @@ export const PaginaInstitucional: CollectionConfig = {
               "whatsappTexto",
               "Texto del botón de WhatsApp (ya no se usa)",
               "Encuentra la referencia que tu máquina necesita",
-              "Sin efecto desde el 2026-11-03: la sección no lleva botón de WhatsApp (decisión de Juan Pablo). El texto va en «Texto bajo el título».",
+              "Ya no tiene efecto: la sección no lleva botón de WhatsApp. El texto va en «Texto bajo el título».",
             ),
           ),
           ocultoSinUso(
@@ -925,7 +924,7 @@ export const PaginaInstitucional: CollectionConfig = {
               "whatsappMensaje",
               "Mensaje ya escrito en WhatsApp (ya no se usa)",
               "Hola, busco la referencia de un repuesto para mi máquina.",
-              "Sin efecto desde el 2026-11-03: la sección no lleva botón de WhatsApp.",
+              "Ya no tiene efecto: la sección no lleva botón de WhatsApp.",
             ),
           ),
           ocultoSinUso(
@@ -933,7 +932,7 @@ export const PaginaInstitucional: CollectionConfig = {
               "verMasTexto",
               "Texto del botón de cada tarjeta (ya no se usa)",
               "Ver más",
-              "Sin efecto desde el 2026-11-03 (diseño v3 del cliente): el botón de cada tarjeta es una flecha redonda, sin texto.",
+              "Ya no tiene efecto: el botón de cada tarjeta es una flecha redonda, sin texto.",
             ),
           ),
           // NO está sin uso: es la máquina de reserva del tercer botón de la barra de secciones cuando
@@ -941,13 +940,13 @@ export const PaginaInstitucional: CollectionConfig = {
           imagenKit(
             "maquina",
             "Máquina de reserva de la barra de secciones",
-            "Ya no se pinta en esta sección (diseño v3 del cliente). Solo la usa el botón «Repuestos» de la barra de secciones de la portada cuando ese botón no tiene imagen propia.",
+            "Ya no se pinta en esta sección. Solo la usa el botón «Repuestos» de la barra de secciones de la portada cuando ese botón no tiene imagen propia.",
           ),
           ocultoSinUso(
             imagenKit(
               "reflejo", // antes `maquinaReflejo` (nombre corto, PR 8b)
               "Reflejo de la máquina (ya no se usa)",
-              "Sin efecto desde el 2026-11-03 (diseño v3 del cliente): la sección ya no lleva máquina.",
+              "Ya no tiene efecto: la sección ya no lleva máquina.",
             ),
           ),
         ],

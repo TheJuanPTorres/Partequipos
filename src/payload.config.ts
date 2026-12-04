@@ -214,7 +214,12 @@ export default buildConfig({
        * Traduce los avisos emergentes que Payload escribe en inglés en su código (el de reordenar
        * filas del orden por arrastre, errores de petición): `src/lib/panel/avisosEnIngles.ts`.
        */
-      providers: ["/components/admin/TraducirAvisos", "/components/admin/avisos/PilaAvisos"],
+      providers: [
+        "/components/admin/TraducirAvisos",
+        "/components/admin/avisos/PilaAvisos",
+        // Tema del panel (tanda 29 t5): Claro, Oscuro, Automático o «Según la hora» (por defecto).
+        "/components/admin/tema/TemaPanel",
+      ],
       /*
        * Pantalla de acceso con el diseño `login-screen` del sistema del cliente.
        * La autenticación sigue siendo la de Payload; ver el componente y

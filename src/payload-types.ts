@@ -480,11 +480,11 @@ export interface MarcasMaquinaria {
      */
     colorPanelFin?: string | null;
     /**
-     * Solo si «Logo de la tarjeta» está vacío: el logo de la marca de todo el sitio, tal cual o en blanco (para colores oscuros).
+     * Solo si «Logo de la tarjeta» está vacío: el logo de la marca de todo el sitio, con sus colores o en blanco (para fondos oscuros).
      */
     logoVariante?: ('original' | 'blanco') | null;
     /**
-     * Se pinta tal cual, con su color, en la caja del logo (todos al mismo tamaño visual). Vacío: el logo del sitio, como diga el campo de arriba.
+     * Se pinta con sus colores en la caja del logo (todos al mismo tamaño visual). Vacío: el logo del sitio, como diga el campo de arriba.
      */
     logo?: (number | null) | Media;
     /**
@@ -559,7 +559,7 @@ export interface MarcasMaquinaria {
      */
     emblema?: (number | null) | Media;
     /**
-     * Desmarcada, el emblema no se pinta aunque esté subido (por ejemplo, mientras el cliente no confirme el permiso de uso de la mascota).
+     * Desmarcada, el emblema no se pinta aunque esté subido (por ejemplo, mientras no esté confirmado el permiso de uso de la mascota).
      */
     mostrarEmblema?: boolean | null;
   };
@@ -820,7 +820,7 @@ export interface ModelosRepuesto {
    */
   serie?: string | null;
   /**
-   * El texto de presentación de la página del modelo, junto a su foto. Del WordPress, tal cual.
+   * El texto de presentación de la página del modelo, junto a su foto.
    */
   descripcion?: string | null;
   /**
@@ -836,7 +836,7 @@ export interface ModelosRepuesto {
    */
   tituloDisponibles?: string | null;
   /**
-   * La lista de WordPress («- Filtros para …»). Solo se ve si marcas la casilla de abajo.
+   * La lista de piezas del modelo («- Filtros para …»). Solo se ve si marcas la casilla de abajo.
    */
   piezas?:
     | {
@@ -845,7 +845,7 @@ export interface ModelosRepuesto {
       }[]
     | null;
   /**
-   * En WordPress la lista solo se ve en algunas páginas; en el resto está guardada pero oculta.
+   * Marcada, la lista de piezas se ve en la página del modelo. Desmarcada, queda guardada pero oculta.
    */
   mostrarPiezas?: boolean | null;
   /**
@@ -905,7 +905,7 @@ export interface Marca {
     totalDocs?: number;
   };
   /**
-   * Con fondo transparente (PNG o WebP). En la página de la marca va sobre una placa oscura, porque los logos actuales del cliente son blancos. Tamaño recomendado: SVG, o PNG transparente de 600 px de ancho.
+   * Con fondo transparente (PNG o WebP). En la página de la marca va sobre una placa oscura, porque los logos de las marcas suelen ser blancos. Tamaño recomendado: SVG, o PNG transparente de 600 px de ancho.
    */
   logo?: (number | null) | Media;
   /**
@@ -1269,7 +1269,7 @@ export interface MarcasLubricante {
    */
   videoCabecera?: (number | null) | Video;
   /**
-   * Desmarcada (por defecto), la página usa la plantilla de Andrés («Categoría Lubricantes»). Marcada, el diseño propio con la identidad de la marca (colores, vídeo de cabecera…). En producción solo se publican plantillas de Andrés.
+   * Ya no tiene efecto: la página de la marca usa siempre el diseño actual.
    */
   disenoPropio?: boolean | null;
   /**
@@ -1489,7 +1489,7 @@ export interface EquiposUsado {
    */
   fechaPublicacion?: string | null;
   /**
-   * Sin efecto desde el 2026-11-09: la portada ya no enseña unidades (se quitó el carrusel). Se conserva el dato.
+   * Ya no tiene efecto: la portada no enseña unidades. Se conserva el dato.
    */
   pestanaPortada?: ('categoria' | 'aditamentos') | null;
   marca?: string | null;
@@ -1834,7 +1834,7 @@ export interface Pagina {
      */
     botonEnlace?: string | null;
     /**
-     * La retroexcavadora de perfil que va junto a las tarjetas (en el kit del cliente, la Case Utility Plus). Decorativa. Vacía, la sección sale sin máquina.
+     * La retroexcavadora de perfil que va junto a las tarjetas (por ejemplo, la Case Utility Plus). Decorativa. Vacía, la sección sale sin máquina.
      */
     maquina?: (number | null) | Media;
     /**
@@ -1887,11 +1887,11 @@ export interface Pagina {
      */
     pestanaAditamentos?: string | null;
     /**
-     * Sin efecto desde el 2026-10-20: cada equipo lleva «Ver producto» y «Cotizar».
+     * Ya no tiene efecto: cada equipo lleva «Ver producto» y «Cotizar».
      */
     verProductoTexto?: string | null;
     /**
-     * Sin efecto desde el 2026-10-26 (diseño del cliente): la cabecera lleva el «Texto de la cabecera».
+     * Ya no tiene efecto: la cabecera lleva el «Texto de la cabecera».
      */
     marcasTitulo?: string | null;
     /**
@@ -1919,7 +1919,7 @@ export interface Pagina {
      */
     maquina?: (number | null) | Media;
     /**
-     * La imagen del reflejo, del kit del cliente (más alta que la máquina). Opcional.
+     * La imagen del reflejo de la máquina (más alta que la máquina). Opcional.
      */
     maquinaReflejo?: (number | null) | Media;
     /**
@@ -1968,27 +1968,27 @@ export interface Pagina {
      */
     descripcionAncho?: ('estrecho' | 'medio' | 'ancho' | 'columna') | null;
     /**
-     * Sin efecto desde el 2026-11-03 (diseño v3 del cliente): la sección ya no lleva máquina.
+     * Ya no tiene efecto: la sección ya no lleva máquina.
      */
     tamanoMaquina?: number | null;
     /**
-     * Sin efecto desde el 2026-11-03: la sección no lleva botón de WhatsApp (decisión de Juan Pablo). El texto va en «Texto bajo el título».
+     * Ya no tiene efecto: la sección no lleva botón de WhatsApp. El texto va en «Texto bajo el título».
      */
     whatsappTexto?: string | null;
     /**
-     * Sin efecto desde el 2026-11-03: la sección no lleva botón de WhatsApp.
+     * Ya no tiene efecto: la sección no lleva botón de WhatsApp.
      */
     whatsappMensaje?: string | null;
     /**
-     * Sin efecto desde el 2026-11-03 (diseño v3 del cliente): el botón de cada tarjeta es una flecha redonda, sin texto.
+     * Ya no tiene efecto: el botón de cada tarjeta es una flecha redonda, sin texto.
      */
     verMasTexto?: string | null;
     /**
-     * Ya no se pinta en esta sección (diseño v3 del cliente). Solo la usa el botón «Repuestos» de la barra de secciones de la portada cuando ese botón no tiene imagen propia.
+     * Ya no se pinta en esta sección. Solo la usa el botón «Repuestos» de la barra de secciones de la portada cuando ese botón no tiene imagen propia.
      */
     maquina?: (number | null) | Media;
     /**
-     * Sin efecto desde el 2026-11-03 (diseño v3 del cliente): la sección ya no lleva máquina.
+     * Ya no tiene efecto: la sección ya no lleva máquina.
      */
     reflejo?: (number | null) | Media;
   };
@@ -2778,7 +2778,7 @@ export interface Testimonio {
   empresa?: string | null;
   ciudad?: string | null;
   /**
-   * La frase de la persona. Es opcional solo en un vídeo que el cliente ya publicó en su canal (casilla de abajo).
+   * La frase de la persona. Es opcional solo en un vídeo ya publicado en el canal de YouTube de Partequipos (casilla de abajo).
    */
   cita?: string | null;
   /**
@@ -2804,7 +2804,7 @@ export interface Testimonio {
    */
   foto?: (number | null) | Media;
   /**
-   * Solo se puede marcar con la autorización de uso marcada, o con la casilla del vídeo ya publicado por el cliente.
+   * Solo se puede marcar con la autorización de uso marcada, o con la casilla del vídeo ya publicado en el canal de Partequipos.
    */
   publicado?: boolean | null;
   orden?: number | null;
@@ -4903,7 +4903,7 @@ export interface RepuestosMarca {
   porQueCierre?: string | null;
   porQueBoton?: string | null;
   /**
-   * «Plantilla de Andrés»: la ficha 4086 (cabecera partida y las categorías del tipo en baldosas), la del sitio publicado. «Diseño propio»: el diseño nuestro, sin aprobar para el sitio publicado.
+   * Ya no tiene efecto: las páginas de modelo usan siempre el diseño actual (cabecera partida y las categorías del tipo en baldosas).
    */
   disenoModelo: 'provisional' | 'propio';
   /**
@@ -5088,7 +5088,7 @@ export interface PaginasIndice {
      */
     fondo?: (number | null) | Media;
     /**
-     * «Provisional»: el artículo sencillo de siempre. «Diseño propio»: cabecera baja con migas, imagen destacada, columna de lectura con índice fijo, barra de progreso, compartir, llamada a contactar y artículos relacionados. Cambiarlo actualiza todos los artículos.
+     * Ya no tiene efecto. «Sencillo»: el artículo con su texto. «Completo»: cabecera baja con migas, imagen destacada, columna de lectura con índice fijo, barra de progreso, compartir, llamada a contactar y artículos relacionados. Cambiarlo actualiza todos los artículos.
      */
     disenoArticulo: 'provisional' | 'propio';
   };
@@ -5166,7 +5166,7 @@ export interface Buscador {
   createdAt?: string | null;
 }
 /**
- * Adónde llegan los formularios del sitio, el correo de salida (SMTP: el del panel o el de Vercel) y un botón para enviar un correo de prueba.
+ * Adónde llegan los formularios del sitio, el correo de salida (SMTP: el de este panel o el del alojamiento) y un botón para enviar un correo de prueba.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "correo-formularios".
@@ -5182,7 +5182,7 @@ export interface CorreoFormulario {
    */
   correoHojasDeVida?: string | null;
   /**
-   * Solo para administradores. A este correo llegan los avisos y la respuesta automática de los formularios en los PREVIEWS (nunca en el sitio publicado, donde este campo no se usa): la base de un preview es una copia con correos reales, así que allí no se escribe a nadie más. Vacío, se usa la variable SOLICITUDES_EMAIL_TO de Vercel; sin ninguna, no se envía nada.
+   * Solo para administradores. A este correo llegan los avisos y la respuesta automática de los formularios en las VERSIONES DE PRUEBA del sitio (nunca en el sitio publicado, donde este campo no se usa): sus datos son una copia con correos reales, así que allí no se escribe a nadie más. Vacío, se usa el buzón configurado en el alojamiento; sin ninguno, no se envía nada.
    */
   buzonPruebas?: string | null;
   respuestaActiva?: boolean | null;

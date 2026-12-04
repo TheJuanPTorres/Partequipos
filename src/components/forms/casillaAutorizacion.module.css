@@ -29,7 +29,7 @@
 }
 
 .casilla a {
-  color: var(--color-marca, #c81e26);
+  color: var(--color-marca-texto, #c81e26);
   text-decoration: underline;
 }
 

@@ -83,7 +83,7 @@ export const CorreoFormularios: GlobalConfig = {
   admin: {
     group: "Configuración",
     description:
-      "Adónde llegan los formularios del sitio, el correo de salida (SMTP: el del panel o el de Vercel) y un botón para enviar un correo de prueba.",
+      "Adónde llegan los formularios del sitio, el correo de salida (SMTP: el de este panel o el del alojamiento) y un botón para enviar un correo de prueba.",
   },
   access: { read: soloPersonal, update: soloAdmin },
   hooks: { beforeChange: [guardarContrasena] },
@@ -148,7 +148,7 @@ export const CorreoFormularios: GlobalConfig = {
           admin: {
             placeholder: "pruebas@…",
             description:
-              "Solo para administradores. A este correo llegan los avisos y la respuesta automática de los formularios en los PREVIEWS (nunca en el sitio publicado, donde este campo no se usa): la base de un preview es una copia con correos reales, así que allí no se escribe a nadie más. Vacío, se usa la variable SOLICITUDES_EMAIL_TO de Vercel; sin ninguna, no se envía nada.",
+              "Solo para administradores. A este correo llegan los avisos y la respuesta automática de los formularios en las VERSIONES DE PRUEBA del sitio (nunca en el sitio publicado, donde este campo no se usa): sus datos son una copia con correos reales, así que allí no se escribe a nadie más. Vacío, se usa el buzón configurado en el alojamiento; sin ninguno, no se envía nada.",
           },
         },
       ],
@@ -194,7 +194,7 @@ export const CorreoFormularios: GlobalConfig = {
       admin: {
         initCollapsed: false,
         description:
-          "Solo para administradores. Si rellenas servidor, usuario, contraseña y correo del remitente, los correos salen con estos datos y no con los de Vercel, desde el siguiente envío. La contraseña se guarda cifrada y nadie puede volver a verla.",
+          "Solo para administradores. Si rellenas servidor, usuario, contraseña y correo del remitente, los correos salen con estos datos y no con los del alojamiento, desde el siguiente envío. La contraseña se guarda cifrada y nadie puede volver a verla.",
       },
       fields: [
         {

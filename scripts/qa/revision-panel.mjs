@@ -254,6 +254,13 @@ try {
     await contexto.addCookies([
       { name: "payload-theme", value: OSCURO ? "dark" : "light", url: origin },
     ]);
+    // Desde la tanda 29 t5 el tema lo decide la elección del usuario (`TemaPanel`, por defecto
+    // «Según la hora»), que pisaría la cookie: se le dice al navegador la misma que la cookie, en
+    // cada carga (el modo `acceso` cambia la cookie entre pasadas).
+    await contexto.addInitScript(() => {
+      const tema = /(?:^|; )payload-theme=(light|dark)/.exec(document.cookie)?.[1];
+      if (tema) window.localStorage.setItem("pq-tema", tema === "dark" ? "oscuro" : "claro");
+    });
     let pagina = await contexto.newPage();
     const errores = [];
     // Rutas que el propio script pide A PROPÓSITO para ver que el servidor las niega (sin
@@ -1718,6 +1725,132 @@ try {
      * - que Monaco se sirve desde el mismo origen y que no hay NINGUNA infracción de la CSP.
      * Falla (código 1) si algo de eso no se cumple. Solo páginas de prueba (QA- o PRUEBA) del preview.
      */
+    /*
+     * Modo `tema [página con código]` (tanda 29 t5): «Tema del panel» en la cuenta. Elige cada
+     * opción y comprueba `data-theme` (Claro → light, Oscuro → dark, Automático → el del sistema
+     * emulado, «Según la hora» → el de la hora de Bogotá); que el selector de Payload no se ve;
+     * y, con una página con campos de código (id o dirección), que Monaco pinta `vs-dark` en
+     * oscuro y `vs` en claro. Captura la cuenta en los dos temas. Deja la elección en «Según la
+     * hora» (el valor por defecto).
+     */
+    if (MODO === "tema") {
+      await contexto.addInitScript(() => window.localStorage.removeItem("pq-tema"));
+      const tema = () => pagina.evaluate(() => document.documentElement.dataset.theme);
+      const elegir = async (etiqueta) => {
+        await pagina.getByRole("radio", { name: etiqueta, exact: true }).check();
+        await pagina.waitForTimeout(800);
+        return tema();
+      };
+      await pagina.goto(`${base}/admin/account`, { waitUntil: "networkidle" });
+      await pagina.waitForSelector(".pq-selector-tema", { timeout: 30_000 });
+      const hBogota = Number(
+        new Intl.DateTimeFormat("en-US", {
+          timeZone: "America/Bogota",
+          hour: "numeric",
+          hourCycle: "h23",
+        }).format(new Date()),
+      );
+      const esperadoHora = hBogota >= 6 && hBogota < 18 ? "light" : "dark";
+      const r = {
+        alEntrar: await tema(),
+        selectorPayloadVisible: await pagina
+          .locator(".payload-settings #field-theme")
+          .isVisible()
+          .catch(() => false),
+        leyenda: await pagina.locator(".pq-selector-tema legend").textContent(),
+      };
+      r.claro = await elegir("Claro");
+      await pagina.screenshot({
+        path: path.join(salida, `tema-cuenta-claro-${ancho.nombre}.png`),
+        fullPage: true,
+      });
+      r.oscuro = await elegir("Oscuro");
+      await pagina.screenshot({
+        path: path.join(salida, `tema-cuenta-oscuro-${ancho.nombre}.png`),
+        fullPage: true,
+      });
+      await pagina.emulateMedia({ colorScheme: "dark" });
+      r.autoSistemaOscuro = await elegir("Automático (el del sistema)");
+      await pagina.emulateMedia({ colorScheme: "light" });
+      await pagina.waitForTimeout(800);
+      r.autoSistemaClaro = await tema();
+      r.hora = await elegir("Según la hora (claro de 6:00 a 18:00, hora de Bogotá)");
+      r.esperadoHora = esperadoHora;
+      // Se guarda: tras recargar sigue «Según la hora» marcado.
+      await pagina.waitForTimeout(1500);
+      await pagina.reload({ waitUntil: "networkidle" });
+      await pagina.waitForSelector(".pq-selector-tema", { timeout: 30_000 });
+      await pagina.waitForTimeout(1500);
+      r.marcadaTrasRecargar = await pagina
+        .locator(".pq-selector-tema input:checked")
+        .evaluate((i) => i.value)
+        .catch(() => null);
+      if (process.argv[4]) {
+        // Monaco en los dos temas: Claro y Oscuro, y vuelta a «Según la hora».
+        const ruta = /^\d+$/.test(process.argv[4])
+          ? `/admin/collections/paginas/${process.argv[4]}`
+          : null;
+        let destino = ruta;
+        if (!destino) {
+          const res = await pagina.evaluate(
+            async (u) => (await fetch(u, { credentials: "include" })).json(),
+            `${base}/api/paginas?where[slug][equals]=${encodeURIComponent(process.argv[4])}&depth=0&draft=true&limit=1`,
+          );
+          destino = `/admin/collections/paginas/${res?.docs?.[0]?.id}`;
+        }
+        for (const [etiqueta, clase] of [
+          ["Oscuro", "vs-dark"],
+          ["Claro", "vs"],
+        ]) {
+          await pagina.goto(`${base}/admin/account`, { waitUntil: "networkidle" });
+          await pagina.waitForSelector(".pq-selector-tema", { timeout: 30_000 });
+          await elegir(etiqueta);
+          await pagina.goto(`${base}${destino}`, { waitUntil: "networkidle" });
+          await pagina.waitForTimeout(2500);
+          // Payload pinta los campos de más abajo solo al acercarse (§27): se recorre la página.
+          await pagina.evaluate(async () => {
+            for (let y = 0; y < document.body.scrollHeight; y += 500) {
+              window.scrollTo(0, y);
+              await new Promise((ok) => setTimeout(ok, 120));
+            }
+          });
+          await pagina.waitForTimeout(2000);
+          const monaco = await pagina.evaluate(() =>
+            [...document.querySelectorAll(".monaco-editor")].map((m) =>
+              m.classList.contains("vs-dark") ? "vs-dark" : m.classList.contains("vs") ? "vs" : "?",
+            ),
+          );
+          r[`monaco${etiqueta}`] = monaco;
+          const editor = pagina.locator(".monaco-editor").first();
+          if (await editor.count()) {
+            await editor.scrollIntoViewIfNeeded();
+            await pagina.screenshot({
+              path: path.join(salida, `tema-monaco-${clase}-${ancho.nombre}.png`),
+            });
+          }
+          r[`monaco${etiqueta}Bien`] = monaco.length > 0 && monaco.every((c) => c === clase);
+        }
+        await pagina.goto(`${base}/admin/account`, { waitUntil: "networkidle" });
+        await pagina.waitForSelector(".pq-selector-tema", { timeout: 30_000 });
+        await elegir("Según la hora (claro de 6:00 a 18:00, hora de Bogotá)");
+        await pagina.waitForTimeout(1500);
+      }
+      const bien =
+        !r.selectorPayloadVisible &&
+        r.claro === "light" &&
+        r.oscuro === "dark" &&
+        r.autoSistemaOscuro === "dark" &&
+        r.autoSistemaClaro === "light" &&
+        r.hora === esperadoHora &&
+        r.marcadaTrasRecargar === "hora" &&
+        (!process.argv[4] || (r.monacoOscuroBien && r.monacoClaroBien));
+      decir(`  tema: ${JSON.stringify(r)}`);
+      decir(`${bien ? "✓" : "✗"} tema (${ancho.nombre})`);
+      hallazgos.push({ pantalla: "tema", ancho: ancho.nombre, ...r, bien, errores });
+      await contexto.close();
+      continue;
+    }
+
     if (MODO === "codigo") {
       if (!process.argv[4])
         fallar(
@@ -3172,6 +3305,196 @@ try {
       }
       hallazgos.push({ pantalla: "consola", ancho: ancho.nombre, errores });
       hallazgos.push({ pantalla: "peticiones-fallidas", ancho: ancho.nombre, fallidas });
+      await contexto.close();
+      continue;
+    }
+
+    /*
+     * Modo `menu-orden` (tanda 29 t4): «Ordenar menú» del menú lateral, CON EL TECLADO. Abre el
+     * editor, baja el primer grupo con «Bajar…» (Enter), comprueba el anuncio `aria-live`, que
+     * el orden cambia y que se guarda (recarga y relee), y lo RESTAURA con «Restaurar orden»
+     * (comprueba que vuelve al de antes). «Listo» devuelve el foco a «Ordenar menú». Captura el
+     * editor a este ancho y, a 1440, también a 768 y con zoom al 200 % (ventana de 720 × 450).
+     * Escribe solo la preferencia de orden del editor, y la deja vacía.
+     */
+    if (MODO === "menu-orden") {
+      const abrirMenu = async () => {
+        const toggler = pagina
+          .locator(
+            ancho.movil ? ".app-header__mobile-nav-toggler" : ".template-default__nav-toggler",
+          )
+          .first();
+        if (!(await pagina.locator(".nav--nav-open").count()))
+          await toggler.click().catch(() => {});
+        await pagina.waitForTimeout(1000);
+      };
+      const gruposMenu = () =>
+        pagina.evaluate(() =>
+          [...document.querySelectorAll(".nav-group__label")].map((g) => g.textContent.trim()),
+        );
+      await pagina.goto(`${base}/admin`, { waitUntil: "networkidle" });
+      await abrirMenu();
+      const antes = await gruposMenu();
+      const boton = pagina.getByRole("button", { name: "Ordenar menú" });
+      await boton.scrollIntoViewIfNeeded();
+      await boton.focus();
+      await pagina.keyboard.press("Enter");
+      await pagina.waitForSelector(".pq-orden-menu", { timeout: 10_000 });
+      const focoTitulo = await pagina.evaluate(() => document.activeElement?.id);
+      await pagina.screenshot({ path: path.join(salida, `menu-orden-${ancho.nombre}.png`) });
+      if (!ancho.movil) {
+        for (const [nombre, vp] of [
+          ["768", { width: 768, height: 1024 }],
+          ["1440-zoom200", { width: 720, height: 450 }],
+        ]) {
+          await pagina.setViewportSize(vp);
+          await pagina.waitForTimeout(800);
+          // Payload cierra el menú al cambiar de tamaño: se reabre (el editor sigue abierto dentro).
+          await abrirMenu();
+          const visible = await pagina.locator(".pq-orden-menu").isVisible();
+          const desborde = await pagina.evaluate(() => {
+            const s = document.querySelector(".pq-orden-menu");
+            return s ? s.scrollWidth - s.clientWidth : null;
+          });
+          decir(
+            `  ${nombre}: editor visible ${visible} · desbordamiento horizontal ${desborde} px`,
+          );
+          await pagina.screenshot({ path: path.join(salida, `menu-orden-${nombre}.png`) });
+          hallazgos.push({ pantalla: "menu-orden", ancho: nombre, visible, desborde });
+        }
+        await pagina.setViewportSize(ancho.viewport);
+        await pagina.waitForTimeout(500);
+        await abrirMenu();
+      }
+      const primero = antes[0];
+      await pagina.getByRole("button", { name: `Bajar ${primero}`, exact: true }).focus();
+      await pagina.keyboard.press("Enter");
+      await pagina.waitForTimeout(800);
+      const anuncio = await pagina.locator(".pq-orden-menu [role=status]").textContent();
+      const enEditor = await pagina.evaluate(() =>
+        [...document.querySelectorAll(".pq-orden-menu__fila--grupo .pq-orden-menu__nombre")].map(
+          (n) => n.textContent.trim(),
+        ),
+      );
+      const focoTrasMover = await pagina.evaluate(() =>
+        document.activeElement?.getAttribute("aria-label"),
+      );
+      await pagina.waitForTimeout(1500);
+      await pagina.reload({ waitUntil: "networkidle" });
+      await abrirMenu();
+      const trasRecargar = await gruposMenu();
+      await pagina.getByRole("button", { name: "Ordenar menú" }).click();
+      await pagina.getByRole("button", { name: "Restaurar orden" }).click();
+      await pagina.waitForTimeout(800);
+      const anuncioRestaurar = await pagina.locator(".pq-orden-menu [role=status]").textContent();
+      await pagina.getByRole("button", { name: "Listo" }).click();
+      await pagina.waitForTimeout(500);
+      const focoTrasListo = await pagina.evaluate(() =>
+        document.activeElement?.textContent?.trim(),
+      );
+      await pagina.waitForTimeout(1500);
+      await pagina.reload({ waitUntil: "networkidle" });
+      await abrirMenu();
+      const final = await gruposMenu();
+      const res = {
+        antes,
+        focoTitulo,
+        anuncio,
+        enEditor,
+        focoTrasMover,
+        trasRecargar,
+        anuncioRestaurar,
+        focoTrasListo,
+        final,
+      };
+      decir(`  menu-orden: ${JSON.stringify(res)}`);
+      const bien =
+        focoTitulo === "pq-orden-menu-titulo" &&
+        enEditor[1] === primero &&
+        trasRecargar[1] === primero &&
+        /posición 2/.test(anuncio ?? "") &&
+        focoTrasMover === `Bajar ${primero}` &&
+        focoTrasListo === "Ordenar menú" &&
+        JSON.stringify(final) === JSON.stringify(antes);
+      decir(`${bien ? "✓" : "✗"} menu-orden (${ancho.nombre})`);
+      hallazgos.push({ pantalla: "menu-orden", ancho: ancho.nombre, ...res, bien, errores });
+      await contexto.close();
+      continue;
+    }
+
+    /*
+     * Modo `redes` (tanda 29 t3): «Redes sociales» de «SEO y datos de la empresa». Arrastra la
+     * segunda fila por su asa por encima de la primera y lee el orden de las direcciones antes y
+     * después. NO guarda: sale de la página sin pulsar «Guardar».
+     */
+    if (MODO === "redes") {
+      await pagina.goto(`${base}/admin/globals/seo`, { waitUntil: "networkidle" });
+      await pagina.waitForSelector('input[name^="empresa.redes."]', { timeout: 30_000 });
+      await pagina.waitForTimeout(1500);
+      const leer = () =>
+        pagina.evaluate(() =>
+          [...document.querySelectorAll('input[name^="empresa.redes."][name$=".url"]')].map(
+            (i) => i.value,
+          ),
+        );
+      const antes = await leer();
+      // Las dos primeras filas a la vista antes de medir: fuera de pantalla no hay asa que coger.
+      await pagina.evaluate(() =>
+        document
+          .querySelector('input[name="empresa.redes.0.url"]')
+          ?.closest(".array-field")
+          ?.scrollIntoView({ block: "start" }),
+      );
+      await pagina.waitForTimeout(500);
+      const asas = await pagina.evaluate(() => {
+        const campo = document
+          .querySelector('input[name="empresa.redes.0.url"]')
+          ?.closest(".array-field");
+        const filas = campo ? [...campo.querySelectorAll(".array-field__draggable-rows > *")] : [];
+        return {
+          campo: !!campo,
+          clases: campo?.className ?? "",
+          filas: filas.length,
+          asas: filas.map((f) => {
+            const asa = f.querySelector(".collapsible__drag");
+            if (!asa) return null;
+            const r = asa.getBoundingClientRect();
+            const encima = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+            const cs = getComputedStyle(asa);
+            return {
+              caja: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)],
+              display: cs.display,
+              visible: cs.visibility,
+              encima: encima ? `${encima.tagName}.${encima.className}` : null,
+              dentro: !!encima && asa.contains(encima),
+              atributos: [...asa.attributes].map((a) => `${a.name}=${a.value}`).join(" "),
+            };
+          }),
+        };
+      });
+      decir(`  redes antes: ${JSON.stringify(antes)}`);
+      decir(`  asas: ${JSON.stringify(asas)}`);
+      const asa = pagina.locator(".array-field__draggable-rows > * .collapsible__drag");
+      if ((await asa.count()) >= 2) {
+        const a = await asa.nth(1).boundingBox();
+        const b = await asa.nth(0).boundingBox();
+        await pagina.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+        await pagina.mouse.down();
+        // dnd-kit se activa tras 5 px de movimiento: primero un paso corto, luego el recorrido.
+        await pagina.mouse.move(a.x + a.width / 2, a.y + a.height / 2 - 8, { steps: 4 });
+        for (let i = 1; i <= 20; i++)
+          await pagina.mouse.move(
+            a.x + a.width / 2,
+            a.y + a.height / 2 + ((b.y - 4 - a.y - a.height / 2) * i) / 20,
+          );
+        await pagina.waitForTimeout(300);
+        await pagina.mouse.up();
+        await pagina.waitForTimeout(1000);
+      }
+      const despues = await leer();
+      decir(`  redes después de arrastrar: ${JSON.stringify(despues)}`);
+      await pagina.screenshot({ path: path.join(salida, `redes-${ancho.nombre}.png`) });
+      hallazgos.push({ pantalla: "redes", ancho: ancho.nombre, antes, asas, despues, errores });
       await contexto.close();
       continue;
     }

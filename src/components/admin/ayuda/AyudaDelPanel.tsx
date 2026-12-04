@@ -21,10 +21,11 @@ const primero = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] :
  * - `?c=<capítulo>`: ese capítulo, con anterior y siguiente.
  * - `?q=<palabras>`: el buscador (en el servidor; funciona sin JavaScript).
  *
- * Vista NUEVA: se envuelve ella misma en `DefaultTemplate` (menú, cabecera y migas).
+ * Vista NUEVA: se envuelve ella misma en `DefaultTemplate` (menú, cabecera y migas), con `req` y
+ * `viewActions` como hace Payload: sin `req`, el menú consultaba sin usuario y daba «Forbidden».
  */
 export default async function AyudaDelPanel(props: AdminViewServerProps) {
-  const { initPageResult, params, searchParams } = props;
+  const { initPageResult, params, searchParams, viewActions } = props;
   const { req, permissions, visibleEntities, locale } = initPageResult;
   const { payload, user, i18n } = req;
   const adminRoute = payload.config.routes.admin;
@@ -46,8 +47,10 @@ export default async function AyudaDelPanel(props: AdminViewServerProps) {
       params={params}
       payload={payload}
       permissions={permissions}
+      req={req}
       searchParams={searchParams}
       user={user}
+      viewActions={viewActions}
       visibleEntities={visibleEntities}
     >
       <Gutter className="pq-ayuda">

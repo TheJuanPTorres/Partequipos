@@ -1,7 +1,7 @@
 import { NavHamburger, NavWrapper } from "@payloadcms/next/client";
 import { RenderServerComponent } from "@payloadcms/ui/elements/RenderServerComponent";
 import { type EntityToGroup, EntityType, groupNavItems } from "@payloadcms/ui/shared";
-import type { PayloadRequest, ServerProps } from "payload";
+import { createLocalReq, type PayloadRequest, type ServerProps } from "payload";
 import { cookies } from "next/headers";
 import { formatAdminURL } from "payload/shared";
 
@@ -156,7 +156,7 @@ export default async function Nav(props: { req?: PayloadRequest } & ServerProps)
     params,
     payload,
     permissions,
-    req,
+    req: reqRecibida,
     searchParams,
     user,
     viewType,
@@ -168,6 +168,17 @@ export default async function Nav(props: { req?: PayloadRequest } & ServerProps)
   if (!payload?.config || !i18n || !visibleEntities || !permissions) {
     return null;
   }
+
+  /*
+   * Sin `req` (la 404 del panel de Payload, `NotFoundPage`, no lo pasa a `DefaultTemplate`): se
+   * crea uno con el usuario, porque las consultas con `overrideAccess: false` sin usuario lanzan
+   * «Forbidden» y tiran la página entera (tanda 31: 404 y vistas propias en error para el editor).
+   */
+  const req =
+    reqRecibida ??
+    (user
+      ? await createLocalReq({ user: (user as PayloadRequest["user"]) ?? undefined }, payload)
+      : undefined);
 
   const {
     admin: {

@@ -55,6 +55,7 @@ Un grupo con varias listas se abre como un acordeón al pulsarlo: al abrir uno, 
 En el resto de este manual, un camino como **Repuestos › Modelos** significa: abre el grupo **Repuestos** y, dentro, entra a **Modelos**. Un camino de un solo nombre, como **Usuarios**, es un enlace directo del menú.
 
 <!-- ayuda: apariencia-panel -->
+
 ## Moverte por el menú
 
 - **Plegar y desplegar.** El botón de la parte de arriba del menú dice **Plegar menú** (o **Desplegar menú**) y se acciona también con **Ctrl + B** o con la tecla **[**, siempre que no estés escribiendo en un campo. Plegado, el menú queda como una barra de iconos con el nombre de cada grupo al pasar el ratón; al pulsar el icono de un grupo, el menú se despliega con ese grupo abierto. Tu elección se recuerda.
@@ -73,14 +74,14 @@ Ves el **Panel de control** con los grupos que tu rol permite. Si es así, ya pu
 
 ## Errores frecuentes
 
-| Qué ves | Por qué pasa | Qué hacer |
-| --- | --- | --- |
-| «Correo o contraseña incorrectos. Tras 5 intentos fallidos seguidos, el acceso se bloquea 30 minutos.» | El correo o la contraseña no son correctos. El panel no dice cuál de los dos, a propósito | Revisa los dos con calma. Fíjate en las mayúsculas |
-| «Escribe tu correo y tu contraseña.» | Dejaste un campo vacío | Rellena los dos |
-| La cuenta se bloquea | Hubo 5 intentos fallidos seguidos | Espera 30 minutos y vuelve a intentarlo, o pide ayuda a un administrador |
-| «No se pudo iniciar sesión. Comprueba tu conexión e inténtalo de nuevo en unos segundos.» | Falla la conexión o el servidor tarda | Comprueba tu internet y repite |
-| No recuerdas la contraseña | — | Pulsa **¿Olvidaste tu contraseña?** y sigue los pasos |
-| Falta un grupo del menú | Tu rol no tiene acceso a él | Pide el acceso a un administrador |
+| Qué ves                                                                                                | Por qué pasa                                                                              | Qué hacer                                                                |
+| ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| «Correo o contraseña incorrectos. Tras 5 intentos fallidos seguidos, el acceso se bloquea 30 minutos.» | El correo o la contraseña no son correctos. El panel no dice cuál de los dos, a propósito | Revisa los dos con calma. Fíjate en las mayúsculas                       |
+| «Escribe tu correo y tu contraseña.»                                                                   | Dejaste un campo vacío                                                                    | Rellena los dos                                                          |
+| La cuenta se bloquea                                                                                   | Hubo 5 intentos fallidos seguidos                                                         | Espera 30 minutos y vuelve a intentarlo, o pide ayuda a un administrador |
+| «No se pudo iniciar sesión. Comprueba tu conexión e inténtalo de nuevo en unos segundos.»              | Falla la conexión o el servidor tarda                                                     | Comprueba tu internet y repite                                           |
+| No recuerdas la contraseña                                                                             | —                                                                                         | Pulsa **¿Olvidaste tu contraseña?** y sigue los pasos                    |
+| Falta un grupo del menú                                                                                | Tu rol no tiene acceso a él                                                               | Pide el acceso a un administrador                                        |
 
 ## Para saber más
 

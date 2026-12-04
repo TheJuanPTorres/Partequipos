@@ -13,6 +13,7 @@ Esta guía te dice dónde está cada ajuste y cómo cambiarlo. Cada apartado es 
 Mira «Roles y permisos»: **Redirecciones**, **Usuarios**, **Registro de actividad**, **Animaciones**, **Fuentes** y **Apariencia del panel** son solo para administradores, y no aparecen en el menú de un editor.
 
 <!-- ayuda: cabecera -->
+
 ## Cabecera y menú
 
 En **Ajustes del sitio › Cabecera y menú** se cambia la barra de arriba de todas las páginas.
@@ -26,11 +27,13 @@ En **Ajustes del sitio › Cabecera y menú** se cambia la barra de arriba de to
 ![Ficha «Cabecera y menú» con «Enlaces del menú» abierto](capturas/panel-config-1.jpg)
 
 <!-- ayuda: pie -->
+
 ## Pie de página
 
 En **Ajustes del sitio › Pie de página**: **Lema de la tarjeta roja**, **Texto del botón de WhatsApp**, **Frase destacada de la empresa**, **Texto de la empresa**, **Columnas de enlaces** (cada una con **Título** y sus **Enlaces**) y **Enlaces legales**. Cada enlace de columna tiene **Texto**, **Tipo** («Página o dirección», «Teléfono de la empresa» o «Documento en el visor») y **Destino** o **Documento**. Una dirección `https://` de otro sitio se abre en pestaña nueva. La **Imagen decorativa** es una máquina recortada (PNG transparente) que asoma sobre la tarjeta roja, solo en escritorio.
 
 <!-- ayuda: paginas-indice -->
+
 ## Textos de las páginas índice
 
 En **Ajustes del sitio › Textos de las páginas índice** se cambian los títulos, textos, fotos de fondo y tarjetas de las páginas «Repuestos para maquinaria pesada», «Categorías técnicas», «Maquinaria pesada nueva», «Maquinaria pesada», «Maquinaria pesada usada», «Otros» de usada, «Lubricantes», «Trabaja con nosotros», el blog y «Contáctanos».
@@ -39,6 +42,7 @@ En **Ajustes del sitio › Textos de las páginas índice** se cambian los títu
 - Todo campo vacío usa el texto de siempre.
 
 <!-- ayuda: buscador, busquedas-sin-resultado -->
+
 ## Buscador del sitio y búsquedas sin resultado
 
 - En **Ajustes del sitio › Buscador del sitio (sinónimos)**, **Sinónimos propios** son palabras que para tus clientes son lo mismo. Una línea por grupo, separadas por «=» o por comas: «dientes = gets = cuchillas». Quien busque una encuentra también lo de las demás. Ya vienen incluidos los más comunes.
@@ -46,6 +50,7 @@ En **Ajustes del sitio › Textos de las páginas índice** se cambian los títu
 - **Ajustes del sitio › Búsquedas sin resultado** muestra esa lista: **Lo que buscaron**, **Veces** y **Última vez**. Úsala para añadir sinónimos o contenido que falta.
 
 <!-- ayuda: correo-formularios -->
+
 ## Correo de los formularios
 
 En **Ajustes del sitio › Correo de los formularios**:
@@ -58,21 +63,25 @@ En **Ajustes del sitio › Correo de los formularios**:
 Un editor puede ver esta ficha, pero no cambiarla. Los destinatarios solo cuentan en el sitio publicado.
 
 <!-- ayuda: seo -->
+
 ## Buscadores e imágenes del sitio (SEO general)
 
 En **Ajustes del sitio › Buscadores e imágenes del sitio** están el **Logo** (PNG con fondo transparente y letras oscuras, de al menos 520 px de ancho) y la **Imagen al compartir por defecto** (opaca, de 1200 × 630 px): la que sale al compartir en redes las páginas sin imagen propia. Sin ellas se usa el logo de siempre. Mira «SEO básico».
 
 <!-- ayuda: redirects -->
+
 ## Redirecciones (solo administradores)
 
 En **Ajustes del sitio › Redirecciones** cada fila lleva a quien entre por una dirección antigua (**Desde**) a la vigente (**Hacia**). El **Tipo** es 301 salvo que sea realmente temporal. **Origen** dice cómo se creó, y las automáticas no deben editarse a la ligera. Mira «Direcciones web».
 
 <!-- ayuda: users -->
+
 ## Usuarios (solo administradores)
 
 En **Usuarios** un administrador crea cuentas y elige el **Rol**: «Administrador — control total, incluidos usuarios» o «Editor — crea y edita contenido». Dos casillas conceden permisos especiales a un editor: **Puede cambiar direcciones web ya publicadas** y **Puede usar código**.
 
 <!-- ayuda: registro-actividad -->
+
 ## Registro de actividad (solo administradores)
 
 **Registro de actividad** dice quién cambió qué y cuándo: **Acción**, **Tipo**, **Dónde**, **Título del documento**, **Campos que cambiaron** (solo los nombres, nunca el contenido), **Usuario** y **Rol en ese momento**. No se puede editar ni borrar a mano, y lo más antiguo de un año se borra solo.
@@ -83,10 +92,10 @@ Tras guardar, abre la web y recarga con Ctrl + F5: el menú, el pie y los textos
 
 ## Errores frecuentes
 
-| Qué ves | Por qué pasa | Qué hacer |
-| --- | --- | --- |
-| Un enlace del menú no aparece | **Mostrar en el menú** desmarcado, o hay más de 8 | Márcalo o quita otro |
-| Un enlace lleva a una página inexistente | La ruta está mal escrita | Escribe una ruta del sitio que empiece por «/» o una dirección `https://` |
-| No ves **Redirecciones** o **Usuarios** | Son solo para administradores | Pídelo a un administrador |
-| No puedes cambiar el correo de los formularios | Un editor solo puede verlo | Pídelo a un administrador |
-| Un sinónimo no funciona | Está en una línea con otra separación | Una línea por grupo, con «=» o comas |
+| Qué ves                                        | Por qué pasa                                      | Qué hacer                                                                 |
+| ---------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------- |
+| Un enlace del menú no aparece                  | **Mostrar en el menú** desmarcado, o hay más de 8 | Márcalo o quita otro                                                      |
+| Un enlace lleva a una página inexistente       | La ruta está mal escrita                          | Escribe una ruta del sitio que empiece por «/» o una dirección `https://` |
+| No ves **Redirecciones** o **Usuarios**        | Son solo para administradores                     | Pídelo a un administrador                                                 |
+| No puedes cambiar el correo de los formularios | Un editor solo puede verlo                        | Pídelo a un administrador                                                 |
+| Un sinónimo no funciona                        | Está en una línea con otra separación             | Una línea por grupo, con «=» o comas                                      |

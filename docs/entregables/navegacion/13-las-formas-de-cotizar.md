@@ -10,14 +10,14 @@ Aparece al pulsar **Cotizar**, **Cotizar este equipo** o **Avísame** en una tar
 
 Los botones que la abren:
 
-| Dónde                                  | Botón                      | Qué lleva ya escrito              |
-| -------------------------------------- | -------------------------- | --------------------------------- |
-| Ficha de maquinaria nueva o usada      | **Cotizar este equipo**    | El nombre del equipo              |
-| Tarjeta de una unidad usada (listado)  | **Cotizar**                | El nombre de la unidad            |
-| Categoría técnica de repuestos         | **Cotizar**                | El grupo y la categoría           |
-| Producto de una línea de lubricantes   | **Cotizar**                | El producto                       |
-| Categoría de usados sin unidades       | **Avísame cuando llegue una** | La categoría                   |
-| Vacante de Trabaja con nosotros        | Enviar hoja de vida        | La vacante                        |
+| Dónde                                 | Botón                         | Qué lleva ya escrito    |
+| ------------------------------------- | ----------------------------- | ----------------------- |
+| Ficha de maquinaria nueva o usada     | **Cotizar este equipo**       | El nombre del equipo    |
+| Tarjeta de una unidad usada (listado) | **Cotizar**                   | El nombre de la unidad  |
+| Categoría técnica de repuestos        | **Cotizar**                   | El grupo y la categoría |
+| Producto de una línea de lubricantes  | **Cotizar**                   | El producto             |
+| Categoría de usados sin unidades      | **Avísame cuando llegue una** | La categoría            |
+| Vacante de Trabaja con nosotros       | Enviar hoja de vida           | La vacante              |
 
 [[lado-a-lado: capturas/nav-13-1-escritorio.jpg | capturas/nav-13-1-movil.jpg | La ventana del formulario sobre la ficha de un equipo]]
 

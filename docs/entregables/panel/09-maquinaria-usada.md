@@ -15,6 +15,7 @@ Con esta guía publicas una unidad nueva en el inventario, la cambias cuando cam
 - Datos de la máquina: marca, modelo, año, horas, ubicación y, si lo tienes, peso y potencia.
 
 <!-- ayuda: equipos-usados -->
+
 ## Pasos: publicar una unidad
 
 1. Entra a **Maquinaria › Máquinas usadas** y pulsa **Crear**. También sirve **Publicar una máquina usada** en **Lo más habitual** de la portada del panel.
@@ -65,6 +66,7 @@ Desmarca **Mostrar en la web**. La unidad desaparece de toda la web (listados, p
 4. Si la marcaste como vendida, comprueba que ya no sale en su categoría.
 
 <!-- ayuda: marcas-usada, categorias-usada -->
+
 ## Marcas y categorías de usadas
 
 - **Marcas (usadas).** Se crean solas al guardar una unidad con una marca nueva. Cada una tiene su página con sus unidades. Allí puedes subir un **Logo**, que sale en la tarjeta de la marca del índice de maquinaria usada.
@@ -72,14 +74,14 @@ Desmarca **Mostrar en la web**. La unidad desaparece de toda la web (listados, p
 
 ## Errores frecuentes
 
-| Qué ves | Por qué pasa | Qué hacer |
-| --- | --- | --- |
-| «Escribe el año con cuatro cifras, entre 1950 y …» | El año no es válido | Escribe cuatro cifras, por ejemplo 2016 |
-| «Escribe las horas como un número sin puntos ni letras. Ej. 8450.» | El horómetro lleva puntos o letras | Escribe solo el número |
-| «Esta ficha no tiene fotos.» | Falta la galería | Sube al menos una foto |
-| La unidad no sale en la web | **Disponible** o **Mostrar en la web** desmarcado | Revisa las dos casillas |
-| La unidad aparece sin foto en la tarjeta | La primera foto de la galería es la portada | Reordena arrastrando |
-| Tarda en verse el cambio | La página tarda unos segundos | Recarga con Ctrl + F5 |
+| Qué ves                                                            | Por qué pasa                                      | Qué hacer                               |
+| ------------------------------------------------------------------ | ------------------------------------------------- | --------------------------------------- |
+| «Escribe el año con cuatro cifras, entre 1950 y …»                 | El año no es válido                               | Escribe cuatro cifras, por ejemplo 2016 |
+| «Escribe las horas como un número sin puntos ni letras. Ej. 8450.» | El horómetro lleva puntos o letras                | Escribe solo el número                  |
+| «Esta ficha no tiene fotos.»                                       | Falta la galería                                  | Sube al menos una foto                  |
+| La unidad no sale en la web                                        | **Disponible** o **Mostrar en la web** desmarcado | Revisa las dos casillas                 |
+| La unidad aparece sin foto en la tarjeta                           | La primera foto de la galería es la portada       | Reordena arrastrando                    |
+| Tarda en verse el cambio                                           | La página tarda unos segundos                     | Recarga con Ctrl + F5                   |
 
 ## Para saber más
 

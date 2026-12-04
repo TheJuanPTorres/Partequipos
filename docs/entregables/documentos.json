@@ -5,17 +5,8 @@
       "titulo": "Manual de usuario del panel",
       "subtitulo": "Capítulo de muestra: Repuestos, añadir un modelo",
       "version": "1.0",
-      "ficheros": [
-        "panel/repuestos-anadir-modelo.md"
-      ],
-      "cambios": [
-        [
-          "1.0",
-          "diciembre de 2026",
-          "Primera edición.",
-          "Juan Pablo Torres"
-        ]
-      ]
+      "ficheros": ["panel/repuestos-anadir-modelo.md"],
+      "cambios": [["1.0", "diciembre de 2026", "Primera edición.", "Juan Pablo Torres"]]
     },
     "manual-panel": {
       "titulo": "Manual de usuario del panel",
@@ -53,14 +44,7 @@
         "panel/26-glosario.md",
         "panel/27-a-quien-acudir.md"
       ],
-      "cambios": [
-        [
-          "1.0",
-          "diciembre de 2026",
-          "Primera edición.",
-          "Juan Pablo Torres"
-        ]
-      ]
+      "cambios": [["1.0", "diciembre de 2026", "Primera edición.", "Juan Pablo Torres"]]
     },
     "manual-navegacion": {
       "titulo": "Manual de navegación",
@@ -85,14 +69,7 @@
         "navegacion/16-que-cambio-frente-a-la-web-anterior.md",
         "navegacion/17-glosario.md"
       ],
-      "cambios": [
-        [
-          "1.0",
-          "diciembre de 2026",
-          "Primera edición.",
-          "Juan Pablo Torres"
-        ]
-      ]
+      "cambios": [["1.0", "diciembre de 2026", "Primera edición.", "Juan Pablo Torres"]]
     }
   }
 }

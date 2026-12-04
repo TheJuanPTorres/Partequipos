@@ -20,7 +20,8 @@ async function cargar(dir) {
   for (const f of fs.readdirSync(path.join(raiz, "src", dir)).sort()) {
     if (!f.endsWith(".ts") || f.endsWith(".test.ts")) continue;
     const mod = await import(pathToFileURL(path.join(raiz, "src", dir, f)).href);
-    for (const v of Object.values(mod)) if (v && typeof v === "object" && v.slug && Array.isArray(v.fields)) out.push(v);
+    for (const v of Object.values(mod))
+      if (v && typeof v === "object" && v.slug && Array.isArray(v.fields)) out.push(v);
   }
   return out;
 }
@@ -62,7 +63,8 @@ function aplanar(campos, prefijo = "") {
     if (c.type === "array" || c.type === "blocks") {
       const subs = c.type === "array" ? [c] : c.blocks;
       for (const b of subs) {
-        const nombre = c.type === "array" ? base : `${base} › ${texto(b.labels?.singular) || b.slug}`;
+        const nombre =
+          c.type === "array" ? base : `${base} › ${texto(b.labels?.singular) || b.slug}`;
         filas.push(...aplanar(b.fields, nombre));
       }
     }
@@ -87,7 +89,8 @@ for (const g of [...GRUPOS_DEL_MENU, "Sin grupo"]) {
     const filas = aplanar(l.fields);
     if (!filas.length) continue;
     md += `### ${nombre}${SOLO_ADMINISTRADOR.has(l.slug) ? " (solo administradores)" : ""}\n\n| Campo | Ayuda | Obligatorio |\n| --- | --- | --- |\n`;
-    for (const f of filas) md += `| ${limpia(f.etiqueta)} | ${limpia(f.ayuda) || "—"} | ${f.obligatorio ? "Sí" : "No"} |\n`;
+    for (const f of filas)
+      md += `| ${limpia(f.etiqueta)} | ${limpia(f.ayuda) || "—"} | ${f.obligatorio ? "Sí" : "No"} |\n`;
     md += "\n";
   }
 }

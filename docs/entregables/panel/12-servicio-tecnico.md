@@ -13,14 +13,14 @@ Mantener la página al día sin tocar su diseño: el diseño ya está hecho, tú
 - Entra a **Página de Servicio técnico**. Es una página más del panel, con su propia entrada.
 - La página se compone de **bloques**, uno por sección, cada uno con una **ancla** que lo identifica:
 
-| Sección de la web | Bloque en el panel | Ancla |
-| --- | --- | --- |
-| Cabecera de la página | **Cabecera con vídeo** | — |
-| El taller | **Presentación con imagen** | `taller` |
-| Alistamiento de maquinaria | **Vídeo de YouTube** | `alistamiento` |
-| Posventa | **Presentación con imagen** | `posventa` |
-| Siniestros | **Presentación con imagen** | `Siniestros` |
-| Solicitar un técnico | **Formulario de contacto** | `contacto` |
+| Sección de la web          | Bloque en el panel          | Ancla          |
+| -------------------------- | --------------------------- | -------------- |
+| Cabecera de la página      | **Cabecera con vídeo**      | —              |
+| El taller                  | **Presentación con imagen** | `taller`       |
+| Alistamiento de maquinaria | **Vídeo de YouTube**        | `alistamiento` |
+| Posventa                   | **Presentación con imagen** | `posventa`     |
+| Siniestros                 | **Presentación con imagen** | `Siniestros`   |
+| Solicitar un técnico       | **Formulario de contacto**  | `contacto`     |
 
 - **No cambies las anclas.** La plantilla encuentra cada sección por su ancla; si la cambias, la sección deja de aparecer.
 - El **Diseño** de la página (**Servicio técnico**) lo gestiona un administrador. No lo toques.
@@ -65,13 +65,13 @@ En **Formulario de contacto**, cambia el **Título**, el **Texto** (una o dos l�
 
 ## Errores frecuentes
 
-| Qué ves | Por qué pasa | Qué hacer |
-| --- | --- | --- |
-| Una sección desapareció | Se cambió su **Ancla** | Pon de nuevo el valor de la tabla de arriba |
-| El vídeo no se reproduce | El enlace de YouTube no es válido | Pega el enlace completo del vídeo |
-| La foto se ve borrosa | Es pequeña | Sube una de mayor tamaño |
-| Guardaste y la web no cambia | Guardaste un borrador, no publicaste | Pulsa **Publicar** |
-| El vídeo de fondo no sube | Pesa más de 4 MB | Comprímelo y vuelve a subirlo |
+| Qué ves                      | Por qué pasa                         | Qué hacer                                   |
+| ---------------------------- | ------------------------------------ | ------------------------------------------- |
+| Una sección desapareció      | Se cambió su **Ancla**               | Pon de nuevo el valor de la tabla de arriba |
+| El vídeo no se reproduce     | El enlace de YouTube no es válido    | Pega el enlace completo del vídeo           |
+| La foto se ve borrosa        | Es pequeña                           | Sube una de mayor tamaño                    |
+| Guardaste y la web no cambia | Guardaste un borrador, no publicaste | Pulsa **Publicar**                          |
+| El vídeo de fondo no sube    | Pesa más de 4 MB                     | Comprímelo y vuelve a subirlo               |
 
 ## Para saber más
 

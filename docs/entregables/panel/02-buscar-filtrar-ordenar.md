@@ -21,14 +21,14 @@ Con cientos de modelos y decenas de máquinas, no se trata de recorrer la lista 
 
 Qué campos mira el buscador en las listas más usadas:
 
-| Lista | Busca por |
-| --- | --- |
-| Modelos de repuestos | Nombre o Código |
-| Máquinas nuevas | Nombre o Código |
-| Máquinas usadas | Nombre, Marca o Modelo |
-| Artículos | Título o Entradilla |
-| Solicitudes | Nombre, Correo, Empresa o Mensaje |
-| Imágenes | Nombre del archivo o Texto alternativo |
+| Lista                | Busca por                              |
+| -------------------- | -------------------------------------- |
+| Modelos de repuestos | Nombre o Código                        |
+| Máquinas nuevas      | Nombre o Código                        |
+| Máquinas usadas      | Nombre, Marca o Modelo                 |
+| Artículos            | Título o Entradilla                    |
+| Solicitudes          | Nombre, Correo, Empresa o Mensaje      |
+| Imágenes             | Nombre del archivo o Texto alternativo |
 
 ![Lista de Modelos con una búsqueda escrita («320D»)](capturas/panel-buscar-1.jpg)
 
@@ -68,12 +68,12 @@ Llegas a la ficha que buscas escribiendo unas pocas letras, o ves solo el grupo 
 
 ## Errores frecuentes
 
-| Qué ves | Por qué pasa | Qué hacer |
-| --- | --- | --- |
-| «No se encontraron Modelos…» | La búsqueda o los filtros no coinciden con nada | Revisa lo escrito, o pulsa **Limpiar todo** |
-| Buscas por un campo y no sale | El buscador solo mira los campos de la tabla de arriba | Búscalo por su nombre o por su código |
-| La lista parece vacía | Hay un filtro puesto, quizá desde un aviso de la portada | Abre **Filtros** y quita el filtro |
-| No puedes arrastrar filas | La lista está ordenada por una columna | Quita ese orden y vuelve a probar |
+| Qué ves                       | Por qué pasa                                             | Qué hacer                                   |
+| ----------------------------- | -------------------------------------------------------- | ------------------------------------------- |
+| «No se encontraron Modelos…»  | La búsqueda o los filtros no coinciden con nada          | Revisa lo escrito, o pulsa **Limpiar todo** |
+| Buscas por un campo y no sale | El buscador solo mira los campos de la tabla de arriba   | Búscalo por su nombre o por su código       |
+| La lista parece vacía         | Hay un filtro puesto, quizá desde un aviso de la portada | Abre **Filtros** y quita el filtro          |
+| No puedes arrastrar filas     | La lista está ordenada por una columna                   | Quita ese orden y vuelve a probar           |
 
 ## Para saber más
 

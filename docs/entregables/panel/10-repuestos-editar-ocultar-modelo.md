@@ -1,4 +1,5 @@
 <!-- ayuda: modelos-repuesto -->
+
 # Repuestos: editar, ocultar y mostrar un modelo
 
 <!-- Registro interno: verificado contra src/collections/ModeloRepuesto.ts, src/lib/fields/mostrarEnWeb.ts, duplicar.ts, src/lib/panel/accionesEnBloque.ts, src/lib/tienda/enlaceTienda.ts y src/collections/hooks/marcaDelTipo.ts. Complementa «Repuestos: añadir un modelo». Probado en el preview: PENDIENTE. -->
@@ -19,15 +20,15 @@ Los modelos cambian: se corrige un nombre, se mejora una foto, se retira uno que
 1. Abre el modelo pulsando su nombre en la lista. Arriba verás **Así se ve hoy en la web**: su estado (**Publicada** u **Oculta**), cuándo y quién lo modificó por última vez, y **Ficha completa al … %** con lo que falta.
 2. Cambia lo que necesites. Los campos son los mismos que al crearlo:
 
-| Campo | Qué es |
-| --- | --- |
-| **Nombre** | Como sale en la página del modelo |
-| **Marca** y **Tipo de equipo** | Tiene que ser el tipo de esa marca. Si cambias la marca, vuelve a elegir el tipo |
-| **Enlace en la tienda** | Opcional. Una dirección completa que empiece por `https://`. Si la dejas vacía, el botón de tienda del modelo lleva a la tienda general |
-| **Código** | El del modelo, por ejemplo «320D» |
-| **Serie** | Solo si su tipo de equipo tiene series |
-| **Descripción** | El texto de presentación junto a la foto |
-| **Fotos** (pestaña **Fotos**) | Arrastra para ordenar: la primera es la que sale en la página y al compartir |
+| Campo                          | Qué es                                                                                                                                  |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **Nombre**                     | Como sale en la página del modelo                                                                                                       |
+| **Marca** y **Tipo de equipo** | Tiene que ser el tipo de esa marca. Si cambias la marca, vuelve a elegir el tipo                                                        |
+| **Enlace en la tienda**        | Opcional. Una dirección completa que empiece por `https://`. Si la dejas vacía, el botón de tienda del modelo lleva a la tienda general |
+| **Código**                     | El del modelo, por ejemplo «320D»                                                                                                       |
+| **Serie**                      | Solo si su tipo de equipo tiene series                                                                                                  |
+| **Descripción**                | El texto de presentación junto a la foto                                                                                                |
+| **Fotos** (pestaña **Fotos**)  | Arrastra para ordenar: la primera es la que sale en la página y al compartir                                                            |
 
 3. Pulsa **Guardar**.
 
@@ -61,13 +62,13 @@ Pulsa **Duplicar** en la ficha. La copia se llama «… (copia)», tiene una dir
 
 ## Errores frecuentes
 
-| Qué ves | Por qué pasa | Qué hacer |
-| --- | --- | --- |
-| «El tipo … es de otra marca. Elige un tipo de la marca seleccionada, o cambia la marca.» | Cambiaste la marca y el tipo es de otra | Vuelve a elegir marca y tipo, en ese orden |
-| «Escribe la dirección completa, empezando por https://…» | El **Enlace en la tienda** no es válido | Escríbela completa, empezando por `https://` |
-| No puedes cambiar la **Dirección web** | Ya está publicada | Pide el permiso a un administrador |
-| El modelo no sale en la web | **Mostrar en la web** desmarcado | Márcalo |
-| «Esta ficha no tiene fotos.» | Falta la galería | Sube al menos una foto |
+| Qué ves                                                                                  | Por qué pasa                            | Qué hacer                                    |
+| ---------------------------------------------------------------------------------------- | --------------------------------------- | -------------------------------------------- |
+| «El tipo … es de otra marca. Elige un tipo de la marca seleccionada, o cambia la marca.» | Cambiaste la marca y el tipo es de otra | Vuelve a elegir marca y tipo, en ese orden   |
+| «Escribe la dirección completa, empezando por https://…»                                 | El **Enlace en la tienda** no es válido | Escríbela completa, empezando por `https://` |
+| No puedes cambiar la **Dirección web**                                                   | Ya está publicada                       | Pide el permiso a un administrador           |
+| El modelo no sale en la web                                                              | **Mostrar en la web** desmarcado        | Márcalo                                      |
+| «Esta ficha no tiene fotos.»                                                             | Falta la galería                        | Sube al menos una foto                       |
 
 ## Para saber más
 

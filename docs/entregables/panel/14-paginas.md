@@ -14,6 +14,7 @@ Con esta guía creas o cambias una página sin escribir código, y sabes qué bl
 - Decide la **dirección web** antes de guardar por primera vez: después no se cambia sola (mira «Direcciones web»).
 
 <!-- ayuda: paginas -->
+
 ## Pasos: crear una página con bloques
 
 1. Entra a **Páginas** y pulsa **Crear**.
@@ -29,20 +30,20 @@ Con esta guía creas o cambias una página sin escribir código, y sabes qué bl
 
 ## Los bloques que puedes usar
 
-| Bloque | Para qué sirve |
-| --- | --- |
-| **Cabecera con vídeo** | La parte de arriba de la página: **Título** (es el título principal), **Antetítulo** opcional, **Vídeo de fondo** o **Imagen de fondo** |
-| **Presentación con imagen** | Texto al lado de una imagen, con **Texto del botón** y **Enlace del botón** opcionales |
-| **Cifras** | Números que cuentan al llegar con el scroll: **Prefijo**, **Número**, **Sufijo** y **Etiqueta** |
-| **Franja con texto en movimiento** | Una frase que se repite de lado a lado sobre una foto |
-| **Marcas aliadas** | Una tarjeta por empresa, con logo, foto, color y enlace a su web |
-| **Tarjetas expandibles** | Tarjetas de las que una está abierta y las demás plegadas |
-| **Galería** | Una rejilla de imágenes |
-| **Vídeo de YouTube** | Un vídeo que solo se carga cuando alguien pulsa «reproducir» |
-| **Formulario de contacto** | Un formulario cuyas solicitudes llegan a **Solicitudes y contacto** |
-| **Proceso paso a paso** | Pasos numerados solos (01, 02, 03…) |
-| **Documento en visor** | Un PDF que se hojea como libro |
-| **HTML** | Código propio: solo con el permiso «Puede usar código» |
+| Bloque                             | Para qué sirve                                                                                                                          |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **Cabecera con vídeo**             | La parte de arriba de la página: **Título** (es el título principal), **Antetítulo** opcional, **Vídeo de fondo** o **Imagen de fondo** |
+| **Presentación con imagen**        | Texto al lado de una imagen, con **Texto del botón** y **Enlace del botón** opcionales                                                  |
+| **Cifras**                         | Números que cuentan al llegar con el scroll: **Prefijo**, **Número**, **Sufijo** y **Etiqueta**                                         |
+| **Franja con texto en movimiento** | Una frase que se repite de lado a lado sobre una foto                                                                                   |
+| **Marcas aliadas**                 | Una tarjeta por empresa, con logo, foto, color y enlace a su web                                                                        |
+| **Tarjetas expandibles**           | Tarjetas de las que una está abierta y las demás plegadas                                                                               |
+| **Galería**                        | Una rejilla de imágenes                                                                                                                 |
+| **Vídeo de YouTube**               | Un vídeo que solo se carga cuando alguien pulsa «reproducir»                                                                            |
+| **Formulario de contacto**         | Un formulario cuyas solicitudes llegan a **Solicitudes y contacto**                                                                     |
+| **Proceso paso a paso**            | Pasos numerados solos (01, 02, 03…)                                                                                                     |
+| **Documento en visor**             | Un PDF que se hojea como libro                                                                                                          |
+| **HTML**                           | Código propio: solo con el permiso «Puede usar código»                                                                                  |
 
 Cada bloque tiene un campo **Ancla** opcional: un nombre corto, sin «#», para enlazar a ese bloque (por ejemplo «taller»). Escríbelo exacto: distingue mayúsculas.
 
@@ -64,12 +65,12 @@ El CSS solo afecta a esa página: no toca la cabecera, el pie ni otras páginas.
 
 ## Errores frecuentes
 
-| Qué ves | Por qué pasa | Qué hacer |
-| --- | --- | --- |
-| No ves «Código» como opción | No tienes el permiso «Puede usar código» | Pídelo a un administrador |
-| Escribiste en **Contenido** y no se ve | Hay bloques añadidos: con bloques, **Contenido** no se muestra | Usa un bloque, o quita los bloques |
-| Parte de tu HTML o CSS desapareció | La web quita lo que no es seguro | Mira **Lo que se quitó al guardar** |
-| El enlace a un ancla no baja al bloque | El ancla no coincide exacto (mayúsculas) | Cópiala tal cual del bloque |
+| Qué ves                                | Por qué pasa                                                   | Qué hacer                           |
+| -------------------------------------- | -------------------------------------------------------------- | ----------------------------------- |
+| No ves «Código» como opción            | No tienes el permiso «Puede usar código»                       | Pídelo a un administrador           |
+| Escribiste en **Contenido** y no se ve | Hay bloques añadidos: con bloques, **Contenido** no se muestra | Usa un bloque, o quita los bloques  |
+| Parte de tu HTML o CSS desapareció     | La web quita lo que no es seguro                               | Mira **Lo que se quitó al guardar** |
+| El enlace a un ancla no baja al bloque | El ancla no coincide exacto (mayúsculas)                       | Cópiala tal cual del bloque         |
 
 ## Para saber más
 

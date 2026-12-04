@@ -33,17 +33,17 @@ Portada  /
 
 ## Qué hay en cada zona
 
-| Zona                  | Para qué sirve                                                       | Capítulo |
-| --------------------- | -------------------------------------------------------------------- | -------- |
-| Portada               | Entrada al sitio: destacados, marcas, sedes y testimonios            | 4        |
-| Maquinaria nueva      | Catálogo de equipos nuevos, por tipo y por marca                     | 5        |
-| Maquinaria usada      | Unidades usadas disponibles, con filtros                             | 6        |
-| Repuestos             | Repuestos por marca, tipo y modelo, y por categoría técnica          | 7        |
-| Lubricantes           | Líneas de lubricantes y sus productos                                | 8        |
-| Servicio técnico      | Taller, posventa y solicitud de servicio                             | 9        |
-| Blog                  | Artículos y noticias                                                 | 10       |
-| Nosotros y contacto   | La empresa, las vacantes, los datos de contacto y las sedes          | 11       |
-| Buscador              | Encuentra una máquina, un repuesto o una página escribiendo su nombre | 12       |
+| Zona                | Para qué sirve                                                        | Capítulo |
+| ------------------- | --------------------------------------------------------------------- | -------- |
+| Portada             | Entrada al sitio: destacados, marcas, sedes y testimonios             | 4        |
+| Maquinaria nueva    | Catálogo de equipos nuevos, por tipo y por marca                      | 5        |
+| Maquinaria usada    | Unidades usadas disponibles, con filtros                              | 6        |
+| Repuestos           | Repuestos por marca, tipo y modelo, y por categoría técnica           | 7        |
+| Lubricantes         | Líneas de lubricantes y sus productos                                 | 8        |
+| Servicio técnico    | Taller, posventa y solicitud de servicio                              | 9        |
+| Blog                | Artículos y noticias                                                  | 10       |
+| Nosotros y contacto | La empresa, las vacantes, los datos de contacto y las sedes           | 11       |
+| Buscador            | Encuentra una máquina, un repuesto o una página escribiendo su nombre | 12       |
 
 ## Piezas que están en todas las páginas
 

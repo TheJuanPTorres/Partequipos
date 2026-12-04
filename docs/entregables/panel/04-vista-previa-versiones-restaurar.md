@@ -51,12 +51,12 @@ Restaurar **no borra** lo que había: se crea una versión nueva. Si te arrepien
 
 ## Errores frecuentes
 
-| Qué ves | Por qué pasa | Qué hacer |
-| --- | --- | --- |
-| No hay botón de vista previa | La ficha aún no se ha guardado, o esa lista no tiene vista previa | Guarda primero. En artículos, usa **Ver en el sitio** |
-| La pestaña Versiones está vacía | La ficha es nueva o es de una lista sin historial | Es lo esperado |
-| No encuentras una versión muy antigua | Solo se guardan las últimas 25 (o 10) | Si era importante, vuelve a escribirla |
-| Restauraste y la web no cambia | La página tarda unos segundos en actualizarse | Recarga con Ctrl + F5 |
+| Qué ves                               | Por qué pasa                                                      | Qué hacer                                             |
+| ------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------- |
+| No hay botón de vista previa          | La ficha aún no se ha guardado, o esa lista no tiene vista previa | Guarda primero. En artículos, usa **Ver en el sitio** |
+| La pestaña Versiones está vacía       | La ficha es nueva o es de una lista sin historial                 | Es lo esperado                                        |
+| No encuentras una versión muy antigua | Solo se guardan las últimas 25 (o 10)                             | Si era importante, vuelve a escribirla                |
+| Restauraste y la web no cambia        | La página tarda unos segundos en actualizarse                     | Recarga con Ctrl + F5                                 |
 
 ## Para saber más
 

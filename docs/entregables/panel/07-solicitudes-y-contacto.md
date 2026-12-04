@@ -1,4 +1,5 @@
 <!-- ayuda: solicitudes -->
+
 # Solicitudes y contacto: atender los mensajes de los clientes
 
 <!-- Registro interno: verificado contra src/collections/Solicitud.ts, src/lib/solicitudes/seguimiento.ts, src/components/admin/aviso/AvisoSolicitudes.tsx y BarraSolicitudes.tsx. VERIFICAR en pantalla: qué ve un editor en «Responsable» (la lectura de Usuarios le muestra solo su propia cuenta). Probado en el preview: PENDIENTE. -->
@@ -31,18 +32,18 @@ Cada solicitud es un cliente que quiere comprar. El panel guarda lo que escribi�
 
 ## Qué significan los estados
 
-| Estado | Significa |
-| --- | --- |
-| **Nueva** | Nadie la ha atendido. Es la única que cuenta como «por atender» en los avisos de la portada |
-| **Contactada** | Ya hablaste con el cliente, pero el asunto sigue abierto |
-| **Cerrada** | Resuelta |
+| Estado         | Significa                                                                                   |
+| -------------- | ------------------------------------------------------------------------------------------- |
+| **Nueva**      | Nadie la ha atendido. Es la única que cuenta como «por atender» en los avisos de la portada |
+| **Contactada** | Ya hablaste con el cliente, pero el asunto sigue abierto                                    |
+| **Cerrada**    | Resuelta                                                                                    |
 
 ## Los tres tipos de solicitud
 
-| Tipo | De dónde viene |
-| --- | --- |
-| **Contacto general** | El formulario de contacto de la web |
-| **Cotización de equipo** | El botón de cotizar de una máquina |
+| Tipo                      | De dónde viene                          |
+| ------------------------- | --------------------------------------- |
+| **Contacto general**      | El formulario de contacto de la web     |
+| **Cotización de equipo**  | El botón de cotizar de una máquina      |
 | **Solicitud de repuesto** | El formulario de un modelo de repuestos |
 
 ## Descargar a Excel
@@ -55,13 +56,13 @@ La solicitud queda en **Contactada** o **Cerrada**, con su responsable y sus not
 
 ## Errores frecuentes
 
-| Qué ves | Por qué pasa | Qué hacer |
-| --- | --- | --- |
-| «Los avisos por correo están apagados» | El correo de salida no está configurado: las solicitudes llegan aquí, pero no se avisa al equipo ni se responde al visitante | Un administrador lo arregla en **Correo y formularios** |
-| No puedes eliminar una solicitud | Solo los administradores pueden | Ciérrala: queda el historial |
-| No ves la solicitud que esperabas | Tienes un filtro puesto, por ejemplo **Nuevas** | Pulsa **Todas** |
-| «Autorizó el tratamiento de datos» sin marcar | Es anterior al 27 de noviembre de 2026 y no lo registraba | Es lo esperado: antes no se guardaba |
-| No puedes editar «Autorizó el tratamiento de datos» | Es un dato que dejó el cliente al enviar | No se cambia |
+| Qué ves                                             | Por qué pasa                                                                                                                 | Qué hacer                                               |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| «Los avisos por correo están apagados»              | El correo de salida no está configurado: las solicitudes llegan aquí, pero no se avisa al equipo ni se responde al visitante | Un administrador lo arregla en **Correo y formularios** |
+| No puedes eliminar una solicitud                    | Solo los administradores pueden                                                                                              | Ciérrala: queda el historial                            |
+| No ves la solicitud que esperabas                   | Tienes un filtro puesto, por ejemplo **Nuevas**                                                                              | Pulsa **Todas**                                         |
+| «Autorizó el tratamiento de datos» sin marcar       | Es anterior al 27 de noviembre de 2026 y no lo registraba                                                                    | Es lo esperado: antes no se guardaba                    |
+| No puedes editar «Autorizó el tratamiento de datos» | Es un dato que dejó el cliente al enviar                                                                                     | No se cambia                                            |
 
 ## Para saber más
 

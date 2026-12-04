@@ -36,12 +36,12 @@ Funciona en las listas de **máquinas nuevas**, **máquinas usadas** y **modelos
 2. Encima de la tabla aparece la barra **Cambios en bloque**: «3 seleccionadas:» y los botones.
 3. Pulsa el que quieras:
 
-| Botón | Qué hace | Dónde está |
-| --- | --- | --- |
-| **Mostrar en la web** | Marca «Mostrar en la web» en todas las elegidas | Máquinas nuevas, usadas y modelos |
+| Botón                 | Qué hace                                               | Dónde está                        |
+| --------------------- | ------------------------------------------------------ | --------------------------------- |
+| **Mostrar en la web** | Marca «Mostrar en la web» en todas las elegidas        | Máquinas nuevas, usadas y modelos |
 | **Ocultar de la web** | Lo desmarca: desaparecen de la web, siguen en el panel | Máquinas nuevas, usadas y modelos |
-| **Marcar vendida** | Desmarca «Disponible» | Solo máquinas usadas |
-| **Marcar disponible** | Marca «Disponible» | Solo máquinas usadas |
+| **Marcar vendida**    | Desmarca «Disponible»                                  | Solo máquinas usadas              |
+| **Marcar disponible** | Marca «Disponible»                                     | Solo máquinas usadas              |
 
 4. El panel pregunta, con el número de fichas: por ejemplo «¿Ocultar 3 fichas de la web? Siguen en el panel.» Pulsa **Sí, hacerlo** (o **Cancelar**).
 5. Al terminar avisa, por ejemplo «3 fichas ocultas: ya no salen en la web.» y recarga la lista.
@@ -65,13 +65,13 @@ En un modelo, la ficha muestra además un resumen **Así se ve hoy en la web**, 
 
 ## Errores frecuentes
 
-| Qué ves | Por qué pasa | Qué hacer |
-| --- | --- | --- |
-| La barra «Cambios en bloque» no sale | Esa lista no tiene cambios en bloque, o no marcaste ninguna fila | Marca filas. Solo existe en máquinas nuevas, usadas y modelos |
-| «No se pudo hacer el cambio. Inténtalo de nuevo.» | Falló la conexión | Repite. Si sigue, avisa al equipo técnico |
-| Duplicaste y la copia no se ve en la web | Nace oculta, a propósito | Marca **Mostrar en la web** (o **Publicar**) |
-| No sale **Ver en el sitio** | La ficha no está guardada, o no tiene página propia | Guarda primero |
-| «N no se pudieron cambiar» | Alguna ficha de la selección falló al guardar | Ábrela y mira el error |
+| Qué ves                                           | Por qué pasa                                                     | Qué hacer                                                     |
+| ------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------- |
+| La barra «Cambios en bloque» no sale              | Esa lista no tiene cambios en bloque, o no marcaste ninguna fila | Marca filas. Solo existe en máquinas nuevas, usadas y modelos |
+| «No se pudo hacer el cambio. Inténtalo de nuevo.» | Falló la conexión                                                | Repite. Si sigue, avisa al equipo técnico                     |
+| Duplicaste y la copia no se ve en la web          | Nace oculta, a propósito                                         | Marca **Mostrar en la web** (o **Publicar**)                  |
+| No sale **Ver en el sitio**                       | La ficha no está guardada, o no tiene página propia              | Guarda primero                                                |
+| «N no se pudieron cambiar»                        | Alguna ficha de la selección falló al guardar                    | Ábrela y mira el error                                        |
 
 ## Para saber más
 

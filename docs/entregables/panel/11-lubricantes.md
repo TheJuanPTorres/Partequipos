@@ -37,11 +37,13 @@ Cada fila de producto te dice si está oculto y si le falta la foto o la ficha t
 El producto desaparece de la página de su línea (y de sus grupos y fichas) sin borrarse del panel. Vuelve a marcarla para mostrarlo.
 
 <!-- ayuda: categorias-lubricante -->
+
 ## Pasos: cambiar una línea
 
 En **Líneas y productos**, cada línea tiene **Nombre**, **Orden** (su posición en la página de la marca y en el menú «Lubricantes»), **Entradilla**, **Descripción**, **Imagen** (su tarjeta en la página de la marca) e **Imagen de cabecera**. Si dejas la **Imagen de cabecera** vacía, la cabecera usa la **Imagen**, y sin ninguna, un fondo oscuro.
 
 <!-- ayuda: marcas-lubricante -->
+
 ## La marca de lubricantes
 
 En **Lubricantes › Marcas** se edita la marca:
@@ -61,13 +63,13 @@ En **Lubricantes › Marcas** se edita la marca:
 
 ## Errores frecuentes
 
-| Qué ves | Por qué pasa | Qué hacer |
-| --- | --- | --- |
-| El producto sale sin foto | Falta la **Foto del producto** | Súbela |
-| No sale el botón «Ficha técnica» | Falta el PDF | Súbelo en **Ficha técnica (PDF)** |
-| El producto no sale en la página | **Mostrar en la web** desmarcado | Márcalo |
-| No puedes duplicar la línea | Las categorías de lubricante no se pueden duplicar | Crea una nueva |
-| La marca da «página no encontrada» | Su **Destino** es «Otra web» | Cámbialo a «Su página en este sitio» si debe tener página |
+| Qué ves                            | Por qué pasa                                       | Qué hacer                                                 |
+| ---------------------------------- | -------------------------------------------------- | --------------------------------------------------------- |
+| El producto sale sin foto          | Falta la **Foto del producto**                     | Súbela                                                    |
+| No sale el botón «Ficha técnica»   | Falta el PDF                                       | Súbelo en **Ficha técnica (PDF)**                         |
+| El producto no sale en la página   | **Mostrar en la web** desmarcado                   | Márcalo                                                   |
+| No puedes duplicar la línea        | Las categorías de lubricante no se pueden duplicar | Crea una nueva                                            |
+| La marca da «página no encontrada» | Su **Destino** es «Otra web»                       | Cámbialo a «Su página en este sitio» si debe tener página |
 
 ## Para saber más
 

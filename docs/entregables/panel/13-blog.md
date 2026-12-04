@@ -14,6 +14,7 @@ Con esta guía publicas un artículo nuevo, lo fijas arriba cuando es importante
 - Mira «Borrador, publicar y programar» si quieres dejarlo a medias o programarlo.
 
 <!-- ayuda: articulos -->
+
 ## Pasos: publicar un artículo
 
 1. Entra a **Blog › Artículos** y pulsa **Crear**.
@@ -44,6 +45,7 @@ El final del artículo puede enlazar a una categoría de la tienda. En **Categor
 En el bloque **Buscadores y redes sociales** puedes escribir un **Título para buscadores**, una **Descripción para buscadores** y una **Imagen al compartir en redes**. Si los dejas vacíos, la web usa el título y la entradilla del artículo. Mira «SEO básico».
 
 <!-- ayuda: categorias-blog -->
+
 ## Las categorías del blog
 
 En **Blog › Categorías del blog** cada categoría tiene **Nombre**, **Dirección web** y **Descripción**, y su propio bloque **Buscadores y redes sociales**. La categoría es una página con los artículos que la llevan.
@@ -58,10 +60,10 @@ En **Blog › Categorías del blog** cada categoría tiene **Nombre**, **Direcci
 
 ## Errores frecuentes
 
-| Qué ves | Por qué pasa | Qué hacer |
-| --- | --- | --- |
-| El artículo no sale en el índice | Está en borrador | Publícalo (mira «Borrador, publicar y programar») |
-| El artículo sale en otro sitio del índice | El blog se ordena por fecha | Cambia la fecha, o marca **Fijar arriba** |
-| No puedes cambiar la **Dirección web** | Ya está publicada | Mira «Direcciones web»: hay que pedir el cambio |
-| «La dirección web … ya la usa una página institucional» | Un artículo y una página no pueden compartir dirección | Elige otra dirección web antes de guardar |
-| Aviso de texto alternativo flojo | La imagen se subió sin descripción útil | Descríbela en su ficha (mira «Imágenes: formatos y tamaños») |
+| Qué ves                                                 | Por qué pasa                                           | Qué hacer                                                    |
+| ------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------ |
+| El artículo no sale en el índice                        | Está en borrador                                       | Publícalo (mira «Borrador, publicar y programar»)            |
+| El artículo sale en otro sitio del índice               | El blog se ordena por fecha                            | Cambia la fecha, o marca **Fijar arriba**                    |
+| No puedes cambiar la **Dirección web**                  | Ya está publicada                                      | Mira «Direcciones web»: hay que pedir el cambio              |
+| «La dirección web … ya la usa una página institucional» | Un artículo y una página no pueden compartir dirección | Elige otra dirección web antes de guardar                    |
+| Aviso de texto alternativo flojo                        | La imagen se subió sin descripción útil                | Descríbela en su ficha (mira «Imágenes: formatos y tamaños») |

@@ -73,7 +73,7 @@ export function MenuCliente({
   const barra = useBarraLateral();
   // Orden propio de este usuario (tanda 29 t4, `ordenMenu.ts`), sobre el por defecto de `menu.ts`.
   const [orden, setOrden] = useState<OrdenMenu | null>(ordenGuardado);
-  const [ordenando, setOrdenando] = useState(false);
+  const { ordenando, setOrdenando } = barra;
   const [consulta, setConsulta] = useState("");
   const botonOrdenar = useRef<HTMLButtonElement>(null);
   const listaRef = useRef<HTMLDivElement>(null);
@@ -448,8 +448,9 @@ export function MenuCliente({
                 className="pq-nav-ordenar"
                 data-nav-foco=""
                 onClick={() => {
-                  // Plegada no cabe el editor de orden: primero se despliega.
-                  if (barra.plegada) barra.desplegar();
+                  // Plegada no cabe el editor: la barra se muestra desplegada mientras se ordena
+                  // (sin guardarlo) y vuelve a plegarse al pulsar «Listo».
+                  barra.ocultarGlobo();
                   setOrdenando(true);
                 }}
                 ref={botonOrdenar}

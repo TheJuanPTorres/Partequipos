@@ -64,6 +64,12 @@ type ContextoBarra = {
   /** Globo con el nombre (barra plegada) o con la ayuda de un botón. */
   mostrarGlobo: (texto: string, elemento: HTMLElement) => void;
   ocultarGlobo: () => void;
+  /**
+   * Modo «Ordenar el menú» (JP, 2026-12-04): mientras dura, la barra no se puede plegar y, si
+   * estaba plegada, se muestra desplegada SIN guardarlo; al salir vuelve como estaba.
+   */
+  ordenando: boolean;
+  setOrdenando: (ordenando: boolean) => void;
 };
 
 const nada = () => {};
@@ -77,6 +83,8 @@ const Contexto = createContext<ContextoBarra>({
   irAlBuscador: nada,
   mostrarGlobo: nada,
   ocultarGlobo: nada,
+  ordenando: false,
+  setOrdenando: nada,
 });
 
 export const useBarraLateral = () => useContext(Contexto);
@@ -170,7 +178,8 @@ export function BarraLateral({
   const [plegadaElegida, setPlegadaElegida] = useState(plegadaInicial);
   // De 1024 a 1279: desplegada solo mientras se usa (encima del contenido), sin guardar.
   const [abiertaAqui, setAbiertaAqui] = useState(false);
-  const plegada = !cajon && (estrecha ? !abiertaAqui : plegadaElegida);
+  const [ordenando, setOrdenando] = useState(false);
+  const plegada = !cajon && !ordenando && (estrecha ? !abiertaAqui : plegadaElegida);
   const flotante = estrecha && !cajon && !plegada;
   const [grupoAbierto, setGrupoAbierto] = useState(grupoInicial);
   const [globo, setGlobo] = useState<{ texto: string; top: number; left: number } | null>(null);
@@ -281,7 +290,7 @@ export function BarraLateral({
         if (cajon) {
           if (navOpen) cerrarCajon();
           else setNavOpen(true);
-        } else {
+        } else if (!ordenando) {
           guardarPlegada(!plegada);
         }
       } else if (esAtajoBuscar(e)) {
@@ -315,6 +324,7 @@ export function BarraLateral({
     cajonAbierto,
     flotante,
     navOpen,
+    ordenando,
     plegada,
     cerrarCajon,
     guardarPlegada,
@@ -387,10 +397,18 @@ export function BarraLateral({
     irAlBuscador,
     mostrarGlobo: mostrar,
     ocultarGlobo: ocultar,
+    ordenando,
+    setOrdenando,
   };
 
+  // Ordenando, la flecha no pliega (en el cajón, la X sí lo cierra).
+  const bloqueado = ordenando && !cajon;
   const accion = cajon ? "Cerrar menú" : plegada ? "Desplegar menú" : "Plegar menú";
-  const ayudaBoton = cajon ? `${accion} · Esc` : `${accion} · Ctrl+B`;
+  const ayudaBoton = bloqueado
+    ? "Termina de ordenar para plegar"
+    : cajon
+      ? `${accion} · Esc`
+      : `${accion} · Ctrl+B`;
 
   return (
     <Contexto.Provider value={valor}>
@@ -444,23 +462,16 @@ export function BarraLateral({
             aria-controls="pq-barra-menu"
             aria-expanded={cajon ? navOpen : !plegada}
             aria-keyshortcuts={cajon ? "Escape" : "Control+B ["}
-            aria-label={accion}
+            aria-disabled={bloqueado ? true : undefined}
+            aria-label={bloqueado ? `${accion} (termina de ordenar para plegar)` : accion}
             className="pq-barra__alternar"
-            onClick={cajon ? cerrarCajon : valor.alternar}
+            onClick={cajon ? cerrarCajon : bloqueado ? undefined : valor.alternar}
             ref={botonRef}
             type="button"
-            onBlur={true ? ocultar : undefined}
-            onFocus={
-              true
-                ? (e: { currentTarget: HTMLElement }) => mostrar(ayudaBoton, e.currentTarget)
-                : undefined
-            }
-            onMouseEnter={
-              true
-                ? (e: { currentTarget: HTMLElement }) => mostrar(ayudaBoton, e.currentTarget)
-                : undefined
-            }
-            onMouseLeave={true ? ocultar : undefined}
+            onBlur={ocultar}
+            onFocus={(e) => mostrar(ayudaBoton, e.currentTarget)}
+            onMouseEnter={(e) => mostrar(ayudaBoton, e.currentTarget)}
+            onMouseLeave={ocultar}
           >
             {cajon ? (
               <IconX aria-hidden="true" size={TAMANO_ICONO + 2} />

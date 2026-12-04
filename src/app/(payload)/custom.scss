@@ -1101,9 +1101,27 @@ html[data-theme="dark"] :is(.auth-fields, .where-builder, .group-by-builder, .up
   outline-offset: -2px;
 }
 
+/*
+ * «Ordenar el menú» en TRES ZONAS (JP, 2026-12-04): la cabecera fija, la lista con scroll propio
+ * (las sombras y el desplazamiento son los de `.pq-barra__marco` / `.pq-barra__lista`) y, fuera,
+ * la tarjeta del usuario, que ya no se tapa: la sección ocupa solo el hueco que le queda.
+ */
 .pq-orden-menu {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
   align-self: stretch;
-  padding-block: 4px 8px;
+  min-height: 0;
+  padding-block: 4px 0;
+}
+
+.pq-orden-menu__cabeza {
+  flex: 0 0 auto;
+  padding-bottom: 8px;
+}
+
+.pq-orden-menu__lista {
+  padding-bottom: 8px;
 }
 
 .pq-orden-menu__titulo {
@@ -1117,7 +1135,7 @@ html[data-theme="dark"] :is(.auth-fields, .where-builder, .group-by-builder, .up
   color: var(--pq-muted-foreground);
   font-size: 12px;
   line-height: 1.4;
-  margin: 0 0 12px;
+  margin: 0 0 10px;
   padding-inline: 4px;
 }
 
@@ -1210,7 +1228,6 @@ html[data-theme="dark"] :is(.auth-fields, .where-builder, .group-by-builder, .up
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-block-start: 12px;
 }
 
 .pq-orden-menu__listo,
@@ -3642,6 +3659,20 @@ html[data-theme="dark"] {
   &:hover {
     background: var(--pq-barra-hover);
     color: var(--pq-barra-texto);
+  }
+
+  // Ordenando el menú no se puede plegar: se ve, pero apagado (el globo dice por qué).
+  &[aria-disabled="true"] {
+    cursor: not-allowed;
+
+    &:hover {
+      background: var(--pq-barra-fondo);
+      color: var(--pq-barra-tenue);
+    }
+
+    .pq-barra__flecha {
+      opacity: 0.45;
+    }
   }
 }
 

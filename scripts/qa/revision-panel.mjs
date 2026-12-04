@@ -45,6 +45,8 @@
  * - Modo `vista-rapida` (tanda 28 t1): la miniatura de una fila abre la ventana con sus fotos y
  *   datos (usadas, nuevas, modelos, marcas y artículos); teclado, «Siguiente», foco y 403 sin
  *   sesión; solo lee.
+ * - Modo `orden` (JP, 2026-12-04): «Ordenar el menú» en tres zonas, a 1440×900, 1366×768, 1280×720,
+ *   720×450 y en el cajón a 390; cambia el orden y lo restaura.
  * - Modo `sinonimo` (#631): «Crear sinónimo» desde «Búsquedas sin resultado», por efecto; crea una
  *   búsqueda de prueba y devuelve «Sinónimos propios» a como estaba.
  * - No escribe nada en el panel, salvo el modo `arrastrar`, que cambia el orden y lo devuelve: solo navega y lee. En modo `ficha` pulsa
@@ -247,7 +249,7 @@ try {
       hasTouch: ancho.movil,
       locale: "es-CO",
       // Modo `barra`: vídeo de la pasada, para ver las animaciones (tanda 30, T3 v2).
-      ...(MODO === "barra"
+      ...(MODO === "barra" || MODO === "orden"
         ? { recordVideo: { dir: path.join(salida, `video-${ancho.nombre}`), size: ancho.viewport } }
         : {}),
     });
@@ -3121,6 +3123,202 @@ try {
      * toque en el fondo y deslizar). Solo escribe las preferencias del menú (plegado y grupo
      * abierto) y lo deja desplegado.
      */
+    /*
+     * Modo `orden` (JP, 2026-12-04): «Ordenar el menú» en tres zonas. En escritorio, a 1440×900,
+     * 1366×768, 1280×720 y 720×450 (1440 al 200 %): entrando con la barra PLEGADA, que se despliega
+     * sola; la flecha desactivada con su globo; la cabecera fija, la lista con scroll propio sin
+     * solaparse con la tarjeta del usuario; el desplazamiento automático al arrastrar cerca del
+     * borde de abajo; y que «Bajar» deja a la vista lo movido. «Restaurar orden» al final y «Listo»
+     * devuelve la barra plegada. En móvil, lo mismo dentro del cajón. Además, el modo normal con
+     * todos los grupos largos: scroll solo en el centro.
+     */
+    if (MODO === "orden") {
+      const foto = (nombre) =>
+        pagina.screenshot({ path: path.join(salida, `${nombre}-${ancho.nombre}.png`) });
+      const medirOrden = () =>
+        pagina.evaluate(() => {
+          const rect = (el) => {
+            if (!el) return null;
+            const r = el.getBoundingClientRect();
+            return [Math.round(r.top), Math.round(r.bottom)];
+          };
+          const lista =
+            document.querySelector(".pq-orden-menu__lista") ??
+            document.querySelector(".pq-barra__lista");
+          const marco = lista?.parentElement;
+          const pie = document.querySelector(".pq-barra__pie");
+          const cabeza =
+            document.querySelector(".pq-orden-menu__cabeza") ??
+            document.querySelector(".pq-barra__cabecera");
+          const alternar = document.querySelector(".pq-barra__alternar");
+          const rl = lista?.getBoundingClientRect();
+          const rp = pie?.getBoundingClientRect();
+          return {
+            ventana: `${innerWidth}×${innerHeight}`,
+            ordenando: !!document.querySelector(".pq-orden-menu"),
+            plegada: !!document.querySelector(".pq-barra--plegada"),
+            flechaDesactivada: alternar?.getAttribute("aria-disabled") ?? null,
+            flechaEtiqueta: alternar?.getAttribute("aria-label") ?? null,
+            globo: document.querySelector(".pq-barra-globo:not([hidden])")?.textContent ?? null,
+            listo: !!document.querySelector(".pq-orden-menu__listo"),
+            restaurar: !!document.querySelector(".pq-orden-menu__restaurar"),
+            cabeza: rect(cabeza),
+            lista: rect(lista),
+            pie: rect(pie),
+            // La lista nunca entra en la tarjeta del usuario.
+            solapaPie: !!(rl && rp && rl.bottom > rp.top + 0.5),
+            listaConScroll: lista ? lista.scrollHeight > lista.clientHeight + 1 : null,
+            scrollTop: lista ? Math.round(lista.scrollTop) : null,
+            sombraArriba: marco?.getAttribute("data-sombra-arriba") ?? null,
+            sombraAbajo: marco?.getAttribute("data-sombra-abajo") ?? null,
+            // La página entera no se desplaza por el menú.
+            desbordeY: document.documentElement.scrollHeight > innerHeight + 1,
+          };
+        });
+      const anotar = async (pantalla, extra = {}) =>
+        hallazgos.push({ pantalla, ancho: ancho.nombre, ...(await medirOrden()), ...extra });
+      const plegar = async (quiero) => {
+        const ya = (await pagina.locator(".pq-barra--plegada").count()) > 0;
+        if (ya !== quiero) {
+          await pagina.locator(".pq-barra__alternar").click();
+          await pagina.waitForTimeout(500);
+        }
+      };
+      const enLista = (selector) =>
+        pagina.evaluate((sel) => {
+          const el = document.activeElement?.closest(sel);
+          const l = document.querySelector(".pq-orden-menu__lista");
+          if (!el || !l) return null;
+          const a = el.getBoundingClientRect();
+          const b = l.getBoundingClientRect();
+          return a.top >= b.top - 1 && a.bottom <= b.bottom + 1;
+        }, selector);
+
+      await pagina.goto(`${base}/admin/collections/equipos-nuevos`, { waitUntil: "networkidle" });
+      await pagina.waitForTimeout(1500);
+
+      const vistas = ancho.movil
+        ? [ancho.viewport]
+        : [
+            { width: 1440, height: 900 },
+            { width: 1366, height: 768 },
+            { width: 1280, height: 720 },
+            { width: 720, height: 450 },
+          ];
+      for (const v of vistas) {
+        const nombre = `${v.width}x${v.height}`;
+        await pagina.setViewportSize(v);
+        await pagina.waitForTimeout(600);
+        const cajon = v.width < 1024;
+        if (cajon) {
+          await pagina
+            .locator(".app-header__mobile-nav-toggler, .template-default__nav-toggler")
+            .filter({ visible: true })
+            .first()
+            .click();
+          await pagina.waitForTimeout(500);
+        } else if (v.width >= 1280) {
+          await plegar(true);
+        }
+        // Modo normal: todos los grupos que caben abiertos de uno en uno; el más largo.
+        if (!cajon && v.width >= 1280) await plegar(false);
+        await anotar(`normal-${nombre}`);
+        await foto(`normal-${nombre}`);
+        if (!cajon && v.width >= 1280) await plegar(true);
+
+        // Entrar en «Ordenar» (plegada, desde su icono).
+        await pagina.locator(".pq-nav-ordenar").click();
+        await pagina.waitForTimeout(600);
+        await anotar(`ordenando-${nombre}`);
+        await foto(`ordenando-${nombre}`);
+        if (!cajon) {
+          await pagina.locator(".pq-barra__alternar").hover();
+          await pagina.waitForTimeout(300);
+          await anotar(`ordenando-flecha-${nombre}`);
+          await pagina.locator(".pq-barra__alternar").click({ force: true });
+          await pagina.waitForTimeout(400);
+          await anotar(`ordenando-flecha-pulsada-${nombre}`);
+          await pagina.keyboard.press("Control+KeyB");
+          await pagina.waitForTimeout(400);
+          await anotar(`ordenando-ctrl-b-${nombre}`);
+          await pagina.mouse.move(v.width - 20, v.height / 2);
+        }
+
+        // Teclado: «Bajar» el primer grupo hasta el final; tiene que seguir a la vista.
+        const grupos = await pagina.locator(".pq-orden-menu__fila--grupo").count();
+        const bajar = pagina
+          .locator(".pq-orden-menu__fila--grupo")
+          .first()
+          .locator("button")
+          .nth(1);
+        await bajar.focus();
+        for (let i = 0; i < grupos - 1; i++) {
+          await pagina.keyboard.press("Enter");
+          await pagina.waitForTimeout(120);
+        }
+        await pagina.waitForTimeout(300);
+        await anotar(`ordenando-teclado-${nombre}`, {
+          movidoALaVista: await enLista(".pq-orden-menu__fila"),
+        });
+        await foto(`ordenando-teclado-${nombre}`);
+
+        // Arrastre: una fila hasta el borde de abajo de la lista; se desplaza sola.
+        await pagina.evaluate(() => {
+          const l = document.querySelector(".pq-orden-menu__lista");
+          if (l) l.scrollTop = 0;
+        });
+        await pagina.waitForTimeout(200);
+        const antes = await pagina.evaluate(
+          () => document.querySelector(".pq-orden-menu__lista")?.scrollTop ?? null,
+        );
+        const fila = pagina.locator(".pq-orden-menu__fila--grupo").first();
+        const caja = await fila.boundingBox();
+        const lista = await pagina.locator(".pq-orden-menu__lista").boundingBox();
+        let autodesplazo = null;
+        if (caja && lista && !cajon) {
+          await pagina.mouse.move(caja.x + 20, caja.y + caja.height / 2);
+          await pagina.mouse.down();
+          await pagina.mouse.move(caja.x + 20, caja.y + caja.height / 2 + 12, { steps: 3 });
+          for (let i = 0; i < 12; i++) {
+            await pagina.mouse.move(caja.x + 22 + (i % 2), lista.y + lista.height - 8, {
+              steps: 2,
+            });
+            await pagina.waitForTimeout(80);
+          }
+          const durante = await pagina.evaluate(
+            () => document.querySelector(".pq-orden-menu__lista")?.scrollTop ?? null,
+          );
+          await pagina.keyboard.press("Escape");
+          await pagina.mouse.up();
+          autodesplazo = { antes, durante };
+        }
+        await pagina.waitForTimeout(300);
+        await anotar(`ordenando-arrastre-${nombre}`, { autodesplazo });
+
+        // «Restaurar orden» (deshace lo movido) y «Listo».
+        await pagina.locator(".pq-orden-menu__restaurar").click();
+        await pagina.waitForTimeout(400);
+        await pagina.locator(".pq-orden-menu__listo").click();
+        await pagina.waitForTimeout(600);
+        await anotar(`listo-${nombre}`);
+        if (cajon) {
+          await pagina.keyboard.press("Escape");
+          await pagina.waitForTimeout(400);
+        }
+      }
+      // La cuenta queda desplegada.
+      if (!ancho.movil) {
+        await pagina.setViewportSize(ancho.viewport);
+        await pagina.waitForTimeout(500);
+        await plegar(false);
+      }
+
+      hallazgos.push({ pantalla: "consola", ancho: ancho.nombre, errores });
+      hallazgos.push({ pantalla: "peticiones-fallidas", ancho: ancho.nombre, fallidas });
+      await contexto.close();
+      continue;
+    }
+
     if (MODO === "barra") {
       const conContraste = ({ colores, ...resto }) => ({
         ...resto,

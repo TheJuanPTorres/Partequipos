@@ -4607,6 +4607,16 @@ html[data-theme="dark"] {
  * con un área de 32 px para el dedo; el texto sigue para lectores de pantalla.
  */
 @media (max-width: 768px) {
+  /*
+   * Las migas (`.step-nav`) no encogían: con el nombre largo de una ficha la cabecera ya se salía
+   * 27 px a 390 antes del icono, y el avatar quedaba fuera. Ahora ceden su sitio y se desplazan.
+   */
+  .app-header__step-nav-wrapper {
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
   .pq-como-se-usa {
     justify-content: center;
     min-width: 32px;

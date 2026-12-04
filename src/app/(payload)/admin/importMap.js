@@ -3,6 +3,7 @@ import { default as default_4fdf05aabfcf02e659803b82d700369d } from '../../../co
 import { default as default_2d2b3b1a9ba08c290690127a2b7ca4ef } from '../../../components/admin/celdas/CeldaTituloEnlace'
 import { default as default_9cbbbe6c2ef2f8e5217bab8672cfd1e6 } from '../../../components/admin/celdas/CeldaAutorizo'
 import { default as default_0c32825fe60d0fe4ee2f9fbf6df19841 } from '../../../components/admin/aviso/AvisoSolicitudes'
+import { default as default_b0ca049d3b4e554097c745fe8a383954 } from '../../../components/admin/archivos/LimpiarArchivoEliminado'
 import { default as default_995c62da4474a980dc2501c7f5652493 } from '../../../components/admin/ResumenWeb'
 import { default as default_c3a501d4d9c91de728cb4e1b04127878 } from '../../../components/admin/Nada'
 import { default as default_c64705a92d0796cedaffd68920a37f81 } from '../../../components/admin/celdas/CeldaEstadoFicha'
@@ -83,6 +84,7 @@ import { default as default_91a09b539d3c86b0aebf520e7564ce08 } from '../../../co
 import { default as default_426d496ad050846e3e363b775e19801e } from '../../../components/admin/TraducirAvisos'
 import { default as default_7bf832f8f048dc261bbbd69513f7439f } from '../../../components/admin/avisos/PilaAvisos'
 import { default as default_45bafba0e5836e37b7c2606d5d305236 } from '../../../components/admin/tema/TemaPanel'
+import { default as default_f2de25777d6eb35f12f4defcc16c8e65 } from '../../../components/admin/archivos/AvisoEliminarArchivo'
 import { ManejadorSubidaDirecta as ManejadorSubidaDirecta_50ab0ed780cf9cdd6f7f88ce54f9a956 } from '../../../components/admin/ManejadorSubidaDirecta'
 import { default as default_f96219a7d8f8d4b4be2a5fe5a468a16d } from '../../../components/admin/acceso/Acceso'
 import { default as default_c67881d3814123d86ea324bd8f04842d } from '../../../components/admin/portada/Portada'
@@ -97,6 +99,7 @@ export const importMap = {
   "/components/admin/celdas/CeldaTituloEnlace#default": default_2d2b3b1a9ba08c290690127a2b7ca4ef,
   "/components/admin/celdas/CeldaAutorizo#default": default_9cbbbe6c2ef2f8e5217bab8672cfd1e6,
   "/components/admin/aviso/AvisoSolicitudes#default": default_0c32825fe60d0fe4ee2f9fbf6df19841,
+  "/components/admin/archivos/LimpiarArchivoEliminado#default": default_b0ca049d3b4e554097c745fe8a383954,
   "/components/admin/ResumenWeb#default": default_995c62da4474a980dc2501c7f5652493,
   "/components/admin/Nada#default": default_c3a501d4d9c91de728cb4e1b04127878,
   "/components/admin/celdas/CeldaEstadoFicha#default": default_c64705a92d0796cedaffd68920a37f81,
@@ -177,6 +180,7 @@ export const importMap = {
   "/components/admin/TraducirAvisos#default": default_426d496ad050846e3e363b775e19801e,
   "/components/admin/avisos/PilaAvisos#default": default_7bf832f8f048dc261bbbd69513f7439f,
   "/components/admin/tema/TemaPanel#default": default_45bafba0e5836e37b7c2606d5d305236,
+  "/components/admin/archivos/AvisoEliminarArchivo#default": default_f2de25777d6eb35f12f4defcc16c8e65,
   "/components/admin/ManejadorSubidaDirecta#ManejadorSubidaDirecta": ManejadorSubidaDirecta_50ab0ed780cf9cdd6f7f88ce54f9a956,
   "/components/admin/acceso/Acceso#default": default_f96219a7d8f8d4b4be2a5fe5a468a16d,
   "/components/admin/portada/Portada#default": default_c67881d3814123d86ea324bd8f04842d,

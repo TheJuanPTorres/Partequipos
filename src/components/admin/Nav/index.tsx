@@ -1,7 +1,7 @@
 import { NavHamburger, NavWrapper } from "@payloadcms/next/client";
 import { RenderServerComponent } from "@payloadcms/ui/elements/RenderServerComponent";
 import { type EntityToGroup, EntityType, groupNavItems } from "@payloadcms/ui/shared";
-import { createLocalReq, type PayloadRequest, type ServerProps } from "payload";
+import type { PayloadRequest, ServerProps } from "payload";
 import { cookies } from "next/headers";
 import { formatAdminURL } from "payload/shared";
 
@@ -26,6 +26,7 @@ import {
   plegadoMasReciente,
 } from "@/lib/panel/barraLateral";
 import { CLAVE_ORDEN_MENU, leerOrdenMenu } from "@/lib/panel/ordenMenu";
+import { reqDelMenu } from "@/lib/panel/reqDelMenu";
 import { esAdministrador } from "@/lib/seguridad/acceso";
 
 import { BarraLateral } from "./BarraLateral";
@@ -169,16 +170,8 @@ export default async function Nav(props: { req?: PayloadRequest } & ServerProps)
     return null;
   }
 
-  /*
-   * Sin `req` (la 404 del panel de Payload, `NotFoundPage`, no lo pasa a `DefaultTemplate`): se
-   * crea uno con el usuario, porque las consultas con `overrideAccess: false` sin usuario lanzan
-   * «Forbidden» y tiran la página entera (tanda 31: 404 y vistas propias en error para el editor).
-   */
-  const req =
-    reqRecibida ??
-    (user
-      ? await createLocalReq({ user: (user as PayloadRequest["user"]) ?? undefined }, payload)
-      : undefined);
+  // Sin `req` (la 404 de Payload no lo pasa), una con el usuario: `src/lib/panel/reqDelMenu.ts`.
+  const req = await reqDelMenu({ payload, req: reqRecibida, user });
 
   const {
     admin: {

@@ -51,6 +51,7 @@ const EJEMPLO = "Excavadora Caterpillar 320D";
 const MARCA = "Caterpillar";
 const TIPO = /^Excavadoras? · Caterpillar$/i;
 const nombreUsado = `QA-${sello}`;
+const extra = process.argv.filter((x) => /^--borrar=d+$/.test(x)).map((x) => x.split("=")[1]);
 const base = (process.argv[2] ?? "").replace(/\/$/, "");
 if (!base) fallar("Uso: npm run entregables:capturas -- <url del preview>");
 const { hostname, origin } = new URL(base);
@@ -143,7 +144,7 @@ try {
   await p.goto(`${base}/admin/collections/modelos-repuesto`, { waitUntil: "networkidle" });
   const visibles = [];
   for (const [loc, n] of [
-    [p.getByRole("link", { name: /^Modelos$/ }).first(), 1],
+    [p.locator('a[href$="/collections/modelos-repuesto"]').first(), 1],
     [p.getByText("Crear", { exact: true }).first(), 2],
   ]) {
     if (await loc.isVisible().catch(() => false)) visibles.push({ loc, n });
@@ -243,22 +244,30 @@ try {
     clip: { x: Math.max(0, caja.x - 360), y: Math.max(0, caja.y - 50), width: 760, height: 110 },
   });
 
-  // Borrar la fila de prueba (solo si su nombre empieza por «QA-»)
-  try {
-    if (idFila) {
-      const api = `${base}/api/modelos-repuesto/${idFila}`;
-      const fila = await (await ctx.request.get(api)).json();
-      if (typeof fila.nombre === "string" && fila.nombre.startsWith("QA-")) {
-        const r = await ctx.request.delete(api);
-        decir(
-          r.ok()
-            ? `✓ fila de prueba ${idFila} borrada`
-            : `· no se pudo borrar la fila ${idFila} (HTTP ${r.status()}): anotarla para la lista de JP`,
-        );
-      } else decir(`· la fila ${idFila} no es de prueba: NO se borra`);
+  // Borrar la fila de prueba (solo si su nombre empieza por «QA-»), desde la página: así lleva la sesión
+  // y el permiso de la protección. `--borrar=<id>` limpia además una fila de una pasada anterior.
+  const borrarFila = async (id) => {
+    const api = `/api/modelos-repuesto/${id}/`;
+    const r = await p.evaluate(async (ruta) => {
+      const g = await fetch(ruta, { credentials: "include" });
+      const fila = await g.json();
+      if (!fila.nombre || !String(fila.nombre).startsWith("QA-"))
+        return { estado: "no-es-de-prueba", nombre: fila.nombre ?? null };
+      const d = await fetch(ruta, { method: "DELETE", credentials: "include" });
+      return { estado: d.ok ? "borrada" : `HTTP ${d.status}` };
+    }, api);
+    decir(
+      r.estado === "borrada"
+        ? `✓ fila de prueba ${id} borrada`
+        : `· fila ${id} NO borrada (${r.estado}): anotarla para la lista de JP`,
+    );
+  };
+  for (const id of [idFila, ...extra].filter(Boolean)) {
+    try {
+      await borrarFila(id);
+    } catch (e) {
+      decir(`· no se pudo borrar la fila ${id}: ${e.message}`);
     }
-  } catch (e) {
-    decir(`· no se pudo borrar la fila ${idFila}: ${e.message}`);
   }
 
   // Página pública de un modelo REAL que ya existe (el 320D de Caterpillar)

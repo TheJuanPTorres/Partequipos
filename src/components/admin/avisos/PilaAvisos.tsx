@@ -1,6 +1,6 @@
 "use client";
 
-import { useConfig } from "@payloadcms/ui";
+import { toast as avisar, useConfig } from "@payloadcms/ui";
 import {
   IconAlertCircle,
   IconAlertTriangle,
@@ -157,6 +157,23 @@ export default function PilaAvisos({ children }: { children?: ReactNode }) {
     return () => {
       for (const tm of mapa.values()) if (tm.id) window.clearTimeout(tm.id);
     };
+  }, []);
+
+  /*
+   * AVISOS DE PRUEBA, solo en un preview (`partequipos-<id>…vercel.app`, nunca el dominio publicado):
+   * `?pq-avisos-prueba=7` lanza 7 avisos de error al cargar. Es lo que usa `panel:revision
+   * emergentes`: Payload valida en el navegador y un formulario vacío NO saca avisos, y cualquier
+   * otra forma de provocarlos escribe en la base. Pasan por `@payloadcms/ui`, como los de Payload.
+   */
+  useEffect(() => {
+    if (!/^partequipos-[a-z0-9-]+\.vercel\.app$/.test(window.location.hostname)) return;
+    const n = Number(new URLSearchParams(window.location.search).get("pq-avisos-prueba"));
+    if (!Number.isInteger(n) || n < 1 || n > 20) return;
+    const ids: number[] = [];
+    for (let i = 1; i <= n; i++) {
+      ids.push(window.setTimeout(() => avisar.error(`Aviso de prueba ${i} de ${n}`), i * 150));
+    }
+    return () => ids.forEach((id) => window.clearTimeout(id));
   }, []);
 
   // Pestaña oculta: pausa.

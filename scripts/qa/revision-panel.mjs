@@ -2962,9 +2962,9 @@ try {
     }
 
     /*
-     * Modo `emergentes` (tanda 30, T2): la pila de avisos emergentes. NO GUARDA NADA: pulsa
-     * «Guardar» con el formulario de una pregunta frecuente VACÍO, y la validación del navegador
-     * rechaza cada intento con un aviso de error. 7 avisos seguidos: deben verse 5, apilados sin
+     * Modo `emergentes` (tanda 30, T2): la pila de avisos emergentes. NO GUARDA NADA: abre el
+     * formulario de una pregunta frecuente nueva con `?pq-avisos-prueba=N`, y la pila lanza N avisos
+     * de error de prueba (solo en un preview). 7 avisos seguidos: deben verse 5, apilados sin
      * solaparse (el más viejo abajo) y 2 en cola. Comprueba también la pausa con el ratón encima,
      * que al irse el primero entra uno de la cola, el botón «Cerrar aviso», el contraste del texto y,
      * en móvil, que no tapan los botones de guardar. En la pasada de escritorio repite la medida a
@@ -3044,20 +3044,16 @@ try {
             items,
           };
         });
+      // Payload valida en el navegador: un formulario vacío no saca avisos. Los lanza la propia pila
+      // con `?pq-avisos-prueba=N`, que solo funciona en un preview y no escribe nada.
       const lanzar = async (n) => {
-        for (let i = 0; i < n; i++) {
-          const boton = pagina.locator("#action-save, #action-publish").first();
-          await boton.click({ timeout: 5000 });
-          await pagina.waitForTimeout(250);
-        }
-        await pagina.waitForTimeout(400);
+        await pagina.goto(`${base}${RUTA}?pq-avisos-prueba=${n}`, { waitUntil: "networkidle" });
+        await pagina.mouse.move(5, 5);
+        await pagina.waitForTimeout(n * 150 + 900);
       };
       const foto = (nombre) =>
         pagina.screenshot({ path: path.join(salida, `${nombre}-${ancho.nombre}.png`) });
 
-      await pagina.goto(`${base}${RUTA}`, { waitUntil: "networkidle" });
-      await pagina.waitForTimeout(1500);
-      await pagina.mouse.move(5, 5);
       await lanzar(7);
       await foto("emergentes-7");
       hallazgos.push({ pantalla: "emergentes-7", ancho: ancho.nombre, ...(await medir()) });
@@ -3100,9 +3096,6 @@ try {
         ];
         for (const v of OTROS) {
           await pagina.setViewportSize(v);
-          await pagina.goto(`${base}${RUTA}`, { waitUntil: "networkidle" });
-          await pagina.waitForTimeout(1200);
-          await pagina.mouse.move(5, 5);
           await lanzar(6);
           await pagina.screenshot({
             path: path.join(salida, `emergentes-${v.width}x${v.height}.png`),

@@ -254,6 +254,13 @@ try {
     await contexto.addCookies([
       { name: "payload-theme", value: OSCURO ? "dark" : "light", url: origin },
     ]);
+    // Desde la tanda 29 t5 el tema lo decide la elección del usuario (`TemaPanel`, por defecto
+    // «Según la hora»), que pisaría la cookie: se le dice al navegador la misma que la cookie, en
+    // cada carga (el modo `acceso` cambia la cookie entre pasadas).
+    await contexto.addInitScript(() => {
+      const tema = /(?:^|; )payload-theme=(light|dark)/.exec(document.cookie)?.[1];
+      if (tema) window.localStorage.setItem("pq-tema", tema === "dark" ? "oscuro" : "claro");
+    });
     let pagina = await contexto.newPage();
     const errores = [];
     // Rutas que el propio script pide A PROPÓSITO para ver que el servidor las niega (sin
@@ -1718,6 +1725,132 @@ try {
      * - que Monaco se sirve desde el mismo origen y que no hay NINGUNA infracción de la CSP.
      * Falla (código 1) si algo de eso no se cumple. Solo páginas de prueba (QA- o PRUEBA) del preview.
      */
+    /*
+     * Modo `tema [página con código]` (tanda 29 t5): «Tema del panel» en la cuenta. Elige cada
+     * opción y comprueba `data-theme` (Claro → light, Oscuro → dark, Automático → el del sistema
+     * emulado, «Según la hora» → el de la hora de Bogotá); que el selector de Payload no se ve;
+     * y, con una página con campos de código (id o dirección), que Monaco pinta `vs-dark` en
+     * oscuro y `vs` en claro. Captura la cuenta en los dos temas. Deja la elección en «Según la
+     * hora» (el valor por defecto).
+     */
+    if (MODO === "tema") {
+      await contexto.addInitScript(() => window.localStorage.removeItem("pq-tema"));
+      const tema = () => pagina.evaluate(() => document.documentElement.dataset.theme);
+      const elegir = async (etiqueta) => {
+        await pagina.getByRole("radio", { name: etiqueta, exact: true }).check();
+        await pagina.waitForTimeout(800);
+        return tema();
+      };
+      await pagina.goto(`${base}/admin/account`, { waitUntil: "networkidle" });
+      await pagina.waitForSelector(".pq-selector-tema", { timeout: 30_000 });
+      const hBogota = Number(
+        new Intl.DateTimeFormat("en-US", {
+          timeZone: "America/Bogota",
+          hour: "numeric",
+          hourCycle: "h23",
+        }).format(new Date()),
+      );
+      const esperadoHora = hBogota >= 6 && hBogota < 18 ? "light" : "dark";
+      const r = {
+        alEntrar: await tema(),
+        selectorPayloadVisible: await pagina
+          .locator(".payload-settings #field-theme")
+          .isVisible()
+          .catch(() => false),
+        leyenda: await pagina.locator(".pq-selector-tema legend").textContent(),
+      };
+      r.claro = await elegir("Claro");
+      await pagina.screenshot({
+        path: path.join(salida, `tema-cuenta-claro-${ancho.nombre}.png`),
+        fullPage: true,
+      });
+      r.oscuro = await elegir("Oscuro");
+      await pagina.screenshot({
+        path: path.join(salida, `tema-cuenta-oscuro-${ancho.nombre}.png`),
+        fullPage: true,
+      });
+      await pagina.emulateMedia({ colorScheme: "dark" });
+      r.autoSistemaOscuro = await elegir("Automático (el del sistema)");
+      await pagina.emulateMedia({ colorScheme: "light" });
+      await pagina.waitForTimeout(800);
+      r.autoSistemaClaro = await tema();
+      r.hora = await elegir("Según la hora (claro de 6:00 a 18:00, hora de Bogotá)");
+      r.esperadoHora = esperadoHora;
+      // Se guarda: tras recargar sigue «Según la hora» marcado.
+      await pagina.waitForTimeout(1500);
+      await pagina.reload({ waitUntil: "networkidle" });
+      await pagina.waitForSelector(".pq-selector-tema", { timeout: 30_000 });
+      await pagina.waitForTimeout(1500);
+      r.marcadaTrasRecargar = await pagina
+        .locator(".pq-selector-tema input:checked")
+        .evaluate((i) => i.value)
+        .catch(() => null);
+      if (process.argv[4]) {
+        // Monaco en los dos temas: Claro y Oscuro, y vuelta a «Según la hora».
+        const ruta = /^\d+$/.test(process.argv[4])
+          ? `/admin/collections/paginas/${process.argv[4]}`
+          : null;
+        let destino = ruta;
+        if (!destino) {
+          const res = await pagina.evaluate(
+            async (u) => (await fetch(u, { credentials: "include" })).json(),
+            `${base}/api/paginas?where[slug][equals]=${encodeURIComponent(process.argv[4])}&depth=0&draft=true&limit=1`,
+          );
+          destino = `/admin/collections/paginas/${res?.docs?.[0]?.id}`;
+        }
+        for (const [etiqueta, clase] of [
+          ["Oscuro", "vs-dark"],
+          ["Claro", "vs"],
+        ]) {
+          await pagina.goto(`${base}/admin/account`, { waitUntil: "networkidle" });
+          await pagina.waitForSelector(".pq-selector-tema", { timeout: 30_000 });
+          await elegir(etiqueta);
+          await pagina.goto(`${base}${destino}`, { waitUntil: "networkidle" });
+          await pagina.waitForTimeout(2500);
+          // Payload pinta los campos de más abajo solo al acercarse (§27): se recorre la página.
+          await pagina.evaluate(async () => {
+            for (let y = 0; y < document.body.scrollHeight; y += 500) {
+              window.scrollTo(0, y);
+              await new Promise((ok) => setTimeout(ok, 120));
+            }
+          });
+          await pagina.waitForTimeout(2000);
+          const monaco = await pagina.evaluate(() =>
+            [...document.querySelectorAll(".monaco-editor")].map((m) =>
+              m.classList.contains("vs-dark") ? "vs-dark" : m.classList.contains("vs") ? "vs" : "?",
+            ),
+          );
+          r[`monaco${etiqueta}`] = monaco;
+          const editor = pagina.locator(".monaco-editor").first();
+          if (await editor.count()) {
+            await editor.scrollIntoViewIfNeeded();
+            await pagina.screenshot({
+              path: path.join(salida, `tema-monaco-${clase}-${ancho.nombre}.png`),
+            });
+          }
+          r[`monaco${etiqueta}Bien`] = monaco.length > 0 && monaco.every((c) => c === clase);
+        }
+        await pagina.goto(`${base}/admin/account`, { waitUntil: "networkidle" });
+        await pagina.waitForSelector(".pq-selector-tema", { timeout: 30_000 });
+        await elegir("Según la hora (claro de 6:00 a 18:00, hora de Bogotá)");
+        await pagina.waitForTimeout(1500);
+      }
+      const bien =
+        !r.selectorPayloadVisible &&
+        r.claro === "light" &&
+        r.oscuro === "dark" &&
+        r.autoSistemaOscuro === "dark" &&
+        r.autoSistemaClaro === "light" &&
+        r.hora === esperadoHora &&
+        r.marcadaTrasRecargar === "hora" &&
+        (!process.argv[4] || (r.monacoOscuroBien && r.monacoClaroBien));
+      decir(`  tema: ${JSON.stringify(r)}`);
+      decir(`${bien ? "✓" : "✗"} tema (${ancho.nombre})`);
+      hallazgos.push({ pantalla: "tema", ancho: ancho.nombre, ...r, bien, errores });
+      await contexto.close();
+      continue;
+    }
+
     if (MODO === "codigo") {
       if (!process.argv[4])
         fallar(

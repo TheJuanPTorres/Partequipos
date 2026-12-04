@@ -21,6 +21,7 @@ import {
   type Hallazgo,
   analizarPagina,
   conBarra,
+  enlacesInternos,
   enlacesRotos,
 } from "../../src/lib/qa/analizar";
 
@@ -91,7 +92,30 @@ async function main(): Promise<number> {
     [...descargas.entries()].filter(([, v]) => v.estado === 200).map(([k]) => k),
   );
 
-  const ctx: Contexto = { base: BASE, enSitemap: new Set(todas), rutasVivas };
+  /*
+   * Los enlaces internos que salen del sitemap (paginación, categorías sin
+   * unidades, que no se indexan) se piden aparte: solo interesa su código. Sin
+   * esto, todos salían como «enlace-roto». Con QA_MAX no se hace: la muestra
+   * enlaza a rutas del sitemap que no se han pedido.
+   */
+  const rutasQueRedirigen = new Set<string>();
+  if (MAX === 0) {
+    const fuera = new Set<string>();
+    for (const [, { estado, html }] of descargas) {
+      if (estado !== 200) continue;
+      for (const destino of enlacesInternos(html, BASE)) {
+        if (!descargas.has(destino)) fuera.add(destino);
+      }
+    }
+    console.log(`Enlaces internos fuera del sitemap: ${fuera.size}`);
+    const estados = await descargar([...fuera]);
+    for (const [ruta, { estado }] of estados) {
+      if (estado === 200) rutasVivas.add(ruta);
+      else if (estado >= 300 && estado < 400) rutasQueRedirigen.add(ruta);
+    }
+  }
+
+  const ctx: Contexto = { base: BASE, enSitemap: new Set(todas), rutasVivas, rutasQueRedirigen };
 
   const resultados: Resultado[] = [];
   for (const [ruta, { estado, html }] of descargas) {

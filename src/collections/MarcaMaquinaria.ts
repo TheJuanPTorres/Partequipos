@@ -114,13 +114,13 @@ export const MarcaMaquinaria: CollectionConfig = {
                 label: "Sin logo propio: el del sitio",
                 defaultValue: "original",
                 options: [
-                  { label: "Tal cual", value: "original" },
+                  { label: "Con sus colores", value: "original" },
                   { label: "En blanco", value: "blanco" },
                 ],
                 admin: {
                   width: "33%",
                   description:
-                    "Solo si «Logo de la tarjeta» está vacío: el logo de la marca de todo el sitio, tal cual o en blanco (para colores oscuros).",
+                    "Solo si «Logo de la tarjeta» está vacío: el logo de la marca de todo el sitio, con sus colores o en blanco (para fondos oscuros).",
                 },
               },
             ],
@@ -137,7 +137,7 @@ export const MarcaMaquinaria: CollectionConfig = {
             label: "Logo de la tarjeta (PNG o WebP transparente)",
             admin: {
               description:
-                "Se pinta tal cual, con su color, en la caja del logo (todos al mismo tamaño visual). Vacío: el logo del sitio, como diga el campo de arriba.",
+                "Se pinta con sus colores en la caja del logo (todos al mismo tamaño visual). Vacío: el logo del sitio, como diga el campo de arriba.",
             },
           },
           {
@@ -271,7 +271,7 @@ export const MarcaMaquinaria: CollectionConfig = {
         admin: {
           position: "sidebar",
           description:
-            "«Plantilla 1»: una tarjeta por tipo, como las demás marcas. «Aditamentos»: la plantilla de Andrés de la marca de aditamentos, con un bloque por tipo y sus productos, el contacto, la franja de servicios, «Nuestro compromiso» y las sedes. «Kit de marca»: el diseño nuevo del cliente (2026-10-25) con la cabecera partida en el color de la marca, la píldora de navegación, la cinta de tipos y una sección por tipo; usa el «Color de la marca», la foto de fondo y el emblema de abajo.",
+            "«Plantilla 1»: una tarjeta por tipo, como las demás marcas. «Aditamentos»: el de la marca de aditamentos, con un bloque por tipo y sus productos, el contacto, la franja de servicios, «Nuestro compromiso» y las sedes. «Kit de marca»: el diseño con la cabecera partida en el color de la marca, la píldora de navegación, la cinta de tipos y una sección por tipo; usa el «Color de la marca», la foto de fondo y el emblema de abajo.",
         },
       },
       {
@@ -428,7 +428,7 @@ export const MarcaMaquinaria: CollectionConfig = {
             label: "Mostrar el emblema de fondo",
             admin: {
               description:
-                "Desmarcada, el emblema no se pinta aunque esté subido (por ejemplo, mientras el cliente no confirme el permiso de uso de la mascota).",
+                "Desmarcada, el emblema no se pinta aunque esté subido (por ejemplo, mientras no esté confirmado el permiso de uso de la mascota).",
             },
           },
         ],

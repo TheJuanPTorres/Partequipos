@@ -31,7 +31,9 @@ import {
 import { nacePublicado, PUBLICADO, VERSIONES_CON_BORRADORES } from "../lib/borradores";
 import { conPestanas } from "../lib/fields/pestanasFicha";
 import { camposDeCodigo } from "../lib/fields/codigoField";
-import { campoCodigo, puedeUsarCodigo } from "../lib/seguridad/acceso";
+import { campoCodigo, puedeUsarCodigo, puedeUsarJavascript } from "../lib/seguridad/acceso";
+import { campoWidgets } from "../lib/fields/widgetsField";
+import { widgetsDePagina } from "./hooks/widgetsPagina";
 import { codigoDePagina } from "./hooks/codigoPagina";
 import { VISTA_PREVIA_PAGINA } from "../lib/vistaPrevia/enVivo";
 
@@ -107,7 +109,7 @@ export const PaginaInstitucional: CollectionConfig = {
       enlacesDeTextoSeguros,
     ],
     // Modo «Código» y bloques «HTML»: permiso y limpieza en el servidor (tanda 27, tarea 4).
-    beforeChange: [codigoDePagina],
+    beforeChange: [codigoDePagina, widgetsDePagina],
     afterChange: [revalidarPagina],
     afterDelete: [revalidarPaginaBorrada],
   },
@@ -163,6 +165,35 @@ export const PaginaInstitucional: CollectionConfig = {
        * valor de todas las páginas que ya existen); «Código», HTML y CSS propios. «Editor visual»
        * (Puck) ya está en el esquema para no necesitar otra migración, pero no se ofrece todavía.
        */
+      /*
+       * CABECERA Y PIE DEL SITIO (tanda 28, tarea 2): una landing en modo Código o en modo Bloques
+       * puede ocultarlos. Sin cabecera siguen «Saltar al contenido» y el WhatsApp; sin pie, una
+       * línea con © y la política de datos (`MarcoDePagina.tsx`). La portada no los tiene.
+       */
+      {
+        name: "mostrarCabecera",
+        type: "checkbox",
+        label: "Mostrar la cabecera del sitio",
+        defaultValue: true,
+        admin: {
+          position: "sidebar",
+          condition: (data) => data?.slug !== "inicio",
+          description:
+            "Desmarcada, la página se ve sin la cabecera (logo y menú), por ejemplo en una landing de campaña. Siguen «Saltar al contenido» y el botón de WhatsApp.",
+        },
+      },
+      {
+        name: "mostrarPie",
+        type: "checkbox",
+        label: "Mostrar el pie del sitio",
+        defaultValue: true,
+        admin: {
+          position: "sidebar",
+          condition: (data) => data?.slug !== "inicio",
+          description:
+            "Desmarcada, en lugar del pie queda una línea con © y el enlace a la política de tratamiento de datos.",
+        },
+      },
       {
         name: "construccion",
         type: "select",
@@ -319,6 +350,7 @@ export const PaginaInstitucional: CollectionConfig = {
           bloquesElegibles(
             (siblingData as { bloques?: unknown } | undefined)?.bloques,
             puedeUsarCodigo(user),
+            puedeUsarJavascript(user),
           ),
         admin: {
           condition: (data) => data?.slug !== "inicio" && !enModoCodigo(data),
@@ -326,6 +358,11 @@ export const PaginaInstitucional: CollectionConfig = {
             "Opcional. Si añades bloques, la página se compone con ellos y dejan de mostrarse «Contenido» y «Secciones con ancla».",
         },
       },
+      /*
+       * WIDGETS INTERACTIVOS (tanda 28, tarea 2): JavaScript aislado, en modo Código y en modo
+       * Bloques. La portada no los tiene.
+       */
+      campoWidgets(),
       /*
        * HERO DE LA PORTADA (ADR 0009, revisado el 2026-09-23): N diapositivas.
        * Solo aparece en la página con slug `inicio`; en las institucionales sería
@@ -635,7 +672,7 @@ export const PaginaInstitucional: CollectionConfig = {
           imagenKit(
             "maquina",
             "Máquina de la sección (PNG o WebP transparente)",
-            "La retroexcavadora de perfil que va junto a las tarjetas (en el kit del cliente, la Case Utility Plus). Decorativa. Vacía, la sección sale sin máquina.",
+            "La retroexcavadora de perfil que va junto a las tarjetas (por ejemplo, la Case Utility Plus). Decorativa. Vacía, la sección sale sin máquina.",
           ),
           imagenKit(
             "fondo",
@@ -727,7 +764,7 @@ export const PaginaInstitucional: CollectionConfig = {
               "verProductoTexto",
               "Texto del botón de cada equipo (ya no se usa)",
               "Ver más",
-              "Sin efecto desde el 2026-10-20: cada equipo lleva «Ver producto» y «Cotizar».",
+              "Ya no tiene efecto: cada equipo lleva «Ver producto» y «Cotizar».",
             ),
           ),
           ocultoSinUso(
@@ -735,7 +772,7 @@ export const PaginaInstitucional: CollectionConfig = {
               "marcasTitulo",
               "Subtítulo de la cabecera (ya no se usa)",
               "Marcas que Respaldan Nuestro Trabajo",
-              "Sin efecto desde el 2026-10-26 (diseño del cliente): la cabecera lleva el «Texto de la cabecera».",
+              "Ya no tiene efecto: la cabecera lleva el «Texto de la cabecera».",
             ),
           ),
           {
@@ -786,7 +823,7 @@ export const PaginaInstitucional: CollectionConfig = {
           imagenKit(
             "maquinaReflejo",
             "Reflejo de la máquina",
-            "La imagen del reflejo, del kit del cliente (más alta que la máquina). Opcional.",
+            "La imagen del reflejo de la máquina (más alta que la máquina). Opcional.",
           ),
           {
             name: "logos",
@@ -871,8 +908,7 @@ export const PaginaInstitucional: CollectionConfig = {
             ...tamanoMaquinaField(),
             label: "Tamaño de la máquina (%) (ya no se usa)",
             admin: {
-              description:
-                "Sin efecto desde el 2026-11-03 (diseño v3 del cliente): la sección ya no lleva máquina.",
+              description: "Ya no tiene efecto: la sección ya no lleva máquina.",
             },
           } as Field),
           ocultoSinUso(
@@ -880,7 +916,7 @@ export const PaginaInstitucional: CollectionConfig = {
               "whatsappTexto",
               "Texto del botón de WhatsApp (ya no se usa)",
               "Encuentra la referencia que tu máquina necesita",
-              "Sin efecto desde el 2026-11-03: la sección no lleva botón de WhatsApp (decisión de Juan Pablo). El texto va en «Texto bajo el título».",
+              "Ya no tiene efecto: la sección no lleva botón de WhatsApp. El texto va en «Texto bajo el título».",
             ),
           ),
           ocultoSinUso(
@@ -888,7 +924,7 @@ export const PaginaInstitucional: CollectionConfig = {
               "whatsappMensaje",
               "Mensaje ya escrito en WhatsApp (ya no se usa)",
               "Hola, busco la referencia de un repuesto para mi máquina.",
-              "Sin efecto desde el 2026-11-03: la sección no lleva botón de WhatsApp.",
+              "Ya no tiene efecto: la sección no lleva botón de WhatsApp.",
             ),
           ),
           ocultoSinUso(
@@ -896,7 +932,7 @@ export const PaginaInstitucional: CollectionConfig = {
               "verMasTexto",
               "Texto del botón de cada tarjeta (ya no se usa)",
               "Ver más",
-              "Sin efecto desde el 2026-11-03 (diseño v3 del cliente): el botón de cada tarjeta es una flecha redonda, sin texto.",
+              "Ya no tiene efecto: el botón de cada tarjeta es una flecha redonda, sin texto.",
             ),
           ),
           // NO está sin uso: es la máquina de reserva del tercer botón de la barra de secciones cuando
@@ -904,13 +940,13 @@ export const PaginaInstitucional: CollectionConfig = {
           imagenKit(
             "maquina",
             "Máquina de reserva de la barra de secciones",
-            "Ya no se pinta en esta sección (diseño v3 del cliente). Solo la usa el botón «Repuestos» de la barra de secciones de la portada cuando ese botón no tiene imagen propia.",
+            "Ya no se pinta en esta sección. Solo la usa el botón «Repuestos» de la barra de secciones de la portada cuando ese botón no tiene imagen propia.",
           ),
           ocultoSinUso(
             imagenKit(
               "reflejo", // antes `maquinaReflejo` (nombre corto, PR 8b)
               "Reflejo de la máquina (ya no se usa)",
-              "Sin efecto desde el 2026-11-03 (diseño v3 del cliente): la sección ya no lleva máquina.",
+              "Ya no tiene efecto: la sección ya no lleva máquina.",
             ),
           ),
         ],
@@ -1039,7 +1075,7 @@ export const PaginaInstitucional: CollectionConfig = {
             "titulo",
             "Título (solo para lectores de pantalla)",
             "Nuestras sedes",
-            "ux-9 no pinta título en esta sección; este lo leen los lectores de pantalla.",
+            "Esta sección no pinta título; este lo leen los lectores de pantalla.",
           ),
         ],
       },

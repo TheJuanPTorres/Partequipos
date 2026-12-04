@@ -5,6 +5,8 @@ import { buildBreadcrumbJsonLd, type BreadcrumbItem } from "@/lib/seo/jsonLd";
 
 import { DocumentoVisor } from "@/components/documentos/DocumentoVisor";
 import { HtmlSeguro } from "@/components/html/HtmlSeguro";
+import { WidgetAislado } from "@/components/html/WidgetAislado";
+import type { WidgetEnPagina } from "@/lib/widgets/enPagina";
 
 import { BloqueCabeceraVideo } from "./BloqueCabeceraVideo";
 import { BloqueCifras } from "./BloqueCifras";
@@ -27,6 +29,8 @@ type Props = {
   formulario: ContextoFormulario;
   /** El número de WhatsApp de la empresa, para `<pt-boton-whatsapp>` del bloque «HTML». */
   numeroWhatsApp?: string | null;
+  /** Los «Widgets interactivos» de la página (bloque «Widget» y `<pt-widget>`). */
+  widgets?: readonly WidgetEnPagina[];
 };
 
 function bloque(
@@ -34,6 +38,7 @@ function bloque(
   clave: string,
   formulario: ContextoFormulario,
   numeroWhatsApp: string | null,
+  widgets: readonly WidgetEnPagina[],
 ) {
   switch (b.blockType) {
     case "cabeceraVideo":
@@ -67,10 +72,19 @@ function bloque(
             origen: formulario.origen,
             siteKey: formulario.siteKey,
             whatsapp: numeroWhatsApp,
+            widgets,
           }}
           bloque
         />
       );
+    case "widget": {
+      const w = widgets.find((x) => x.nombre === b.nombre);
+      return w ? (
+        <div key={clave} id={b.ancla ?? undefined} className={estilos.widget}>
+          <WidgetAislado src={w.src} titulo={w.titulo} altoInicial={w.altoInicial} />
+        </div>
+      ) : null;
+    }
     case "documentoVisor":
       return (
         <div key={clave} id={b.ancla ?? undefined} className={estilos.documento}>
@@ -94,6 +108,7 @@ export function PaginaConBloques({
   bloques,
   formulario,
   numeroWhatsApp = null,
+  widgets = [],
 }: Props) {
   return (
     <main className={estilos.pagina}>
@@ -115,10 +130,10 @@ export function PaginaConBloques({
          */
         return b.ancla ? (
           <div key={clave} id={b.ancla} className={estilos.ancla}>
-            {bloque(b, clave, formulario, numeroWhatsApp)}
+            {bloque(b, clave, formulario, numeroWhatsApp, widgets)}
           </div>
         ) : (
-          bloque(b, clave, formulario, numeroWhatsApp)
+          bloque(b, clave, formulario, numeroWhatsApp, widgets)
         );
       })}
     </main>

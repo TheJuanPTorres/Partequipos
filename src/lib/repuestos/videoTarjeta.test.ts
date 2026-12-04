@@ -7,6 +7,9 @@ import {
   escalaPanel,
   flipDesde,
   masCentrada,
+  porQueNoReproduce,
+  siguientePrecarga,
+  videoListo,
   posicionPanel,
   puedeReproducir,
   videoDeTarjeta,
@@ -156,5 +159,53 @@ describe("masCentrada", () => {
     ];
     assert.equal(masCentrada(t, 844), 1);
     assert.equal(masCentrada([{ arriba: 0, alto: 10, visible: 0.2 }], 844), -1);
+  });
+});
+
+describe("porQueNoReproduce", () => {
+  it("da el motivo, o null si se reproduce", () => {
+    const base = { reducirMovimiento: false, oculta: false };
+    assert.equal(porQueNoReproduce({ ...base, tipoConexion: "4g" }), null);
+    assert.equal(
+      porQueNoReproduce({ ...base, tipoConexion: "3g" }),
+      "conexión 3g según el navegador",
+    );
+    assert.equal(porQueNoReproduce({ ...base, ahorroDatos: true }), "ahorro de datos");
+  });
+});
+
+describe("videoListo", () => {
+  it("desde HAVE_FUTURE_DATA (3)", () => {
+    assert.deepEqual([0, 1, 2, 3, 4].map(videoListo), [false, false, false, true, true]);
+  });
+});
+
+describe("siguientePrecarga", () => {
+  it("primero las que se ven, en su orden; después la más cercana a la pantalla", () => {
+    const alto = 800;
+    assert.equal(siguientePrecarga([], alto), -1);
+    // Debajo lejos, visible, visible: la primera visible.
+    assert.equal(
+      siguientePrecarga(
+        [
+          { arriba: 2000, alto: 300 },
+          { arriba: 100, alto: 300 },
+          { arriba: 500, alto: 300 },
+        ],
+        alto,
+      ),
+      1,
+    );
+    // Ninguna visible: la de arriba a 200 px gana a la de abajo a 400.
+    assert.equal(
+      siguientePrecarga(
+        [
+          { arriba: 1200, alto: 300 },
+          { arriba: -500, alto: 300 },
+        ],
+        alto,
+      ),
+      1,
+    );
   });
 });

@@ -137,6 +137,36 @@ describe("panel con vídeo: cambio rápido", () => {
     assert.deepEqual(programado(lenta.efectos, "intencion"), [INTENCION_MS]);
   });
 
+  it("salir del panel a otra tarjeta: CAMBIO, cierre rápido y la otra abre sin espera", () => {
+    const abierto = correr([entrar("a"), vence("intencion"), abierta(true)]).estado;
+    const r = correr([{ tipo: "salirPanel" }, entrar("b", 1000)], abierto);
+    assert.equal(r.estado.fase, "cerrando");
+    assert.deepEqual(
+      r.efectos.filter((e) => e.tipo === "cerrar"),
+      [{ tipo: "cerrar", tarjeta: "a", rapido: true }],
+    );
+    const fin = correr([{ tipo: "cerrada", ahora: 1200 }], r.estado);
+    assert.equal(fin.estado.fase, "abriendo");
+    assert.equal(fin.estado.tarjeta, "b");
+    assert.deepEqual(tipos(fin.efectos), ["precargar", "abrir"]);
+    // Mientras se cierra, el cursor sigue a otra: abre esa.
+    const sigue = correr([entrar("c", 1100), { tipo: "cerrada", ahora: 1200 }], r.estado);
+    assert.equal(sigue.estado.tarjeta, "c");
+    // Con el cursor dentro del panel, las vecinas que tapa no cuentan.
+    assert.equal(correr([entrar("b", 1000)], abierto).estado.fase, "abierta");
+  });
+
+  it("al terminar de crecer con el cursor ya sobre otra tarjeta: cambio a esa", () => {
+    const abriendo = correr([entrar("a"), vence("intencion")]).estado;
+    const r = correr([{ tipo: "abierta", dentro: false, bajo: "b" }], abriendo);
+    assert.equal(r.estado.fase, "cerrando");
+    assert.equal(r.estado.pendiente, "b");
+    // Salir del panel mientras crece y llegar a otra tarjeta: también cambio.
+    const r2 = correr([{ tipo: "salirPanel" }, entrar("c", 100)], abriendo);
+    assert.equal(r2.estado.pendiente, "c");
+    assert.equal(r2.estado.fase, "cerrando");
+  });
+
   it("entrar en otra mientras el panel se cierra: arranca al terminar el cierre", () => {
     const cerrando = correr([
       entrar("a"),

@@ -53,14 +53,64 @@ export function avisosVideoTarjeta(v: {
  * navegador lo dice) o la pestaña oculta. Entonces la tarjeta se queda como hoy: ni crece ni
  * reproduce (sin panel ni vídeo).
  */
-export function puedeReproducir(e: {
+export function puedeReproducir(e: CondicionesVideo): boolean {
+  return porQueNoReproduce(e) === null;
+}
+
+export type CondicionesVideo = {
   reducirMovimiento: boolean;
   ahorroDatos?: boolean;
   tipoConexion?: string;
   oculta: boolean;
-}): boolean {
-  if (e.reducirMovimiento || e.oculta || e.ahorroDatos) return false;
-  return !["slow-2g", "2g", "3g"].includes(e.tipoConexion ?? "");
+};
+
+/** El motivo por el que NO se reproduce (para el diagnóstico en desarrollo), o `null` si sí. */
+export function porQueNoReproduce(e: CondicionesVideo): string | null {
+  if (e.reducirMovimiento) return "reducir movimiento";
+  if (e.oculta) return "pestaña oculta";
+  if (e.ahorroDatos) return "ahorro de datos";
+  if (["slow-2g", "2g", "3g"].includes(e.tipoConexion ?? ""))
+    return `conexión ${e.tipoConexion} según el navegador`;
+  return null;
+}
+
+/**
+ * PRECARGA Y ESPERA (tanda 28, t3; dirección, 2026-12-03). Para que el efecto salga SIEMPRE:
+ * - Con ratón, tras el evento `load` y en un momento libre, los vídeos de las tarjetas visibles se
+ *   descargan de uno en uno; las demás, al acercarse a la pantalla. Nunca antes del `load`: la carga
+ *   inicial (LCP) no cambia.
+ * - El panel NO crece hasta que su vídeo puede reproducirse (`readyState` ≥ 3, HAVE_FUTURE_DATA).
+ *   Si tarda más de `ESPERA_VIDEO_MS`, crece igual con la foto y el vídeo entra al estar listo,
+ *   desde el segundo 0.
+ */
+export const ESPERA_VIDEO_MS = 1500;
+/** Una precarga que no termina en este tiempo deja paso a la siguiente (sigue descargando). */
+export const PRECARGA_MAX_MS = 8000;
+/** «Al acercarse a la pantalla»: media pantalla por arriba y por abajo. */
+export const MARGEN_PRECARGA = "50% 0px";
+
+/** ¿Se puede reproducir ya sin cortes? (HAVE_FUTURE_DATA o más). */
+export const videoListo = (readyState: number) => readyState >= 3;
+
+/**
+ * Cuál precargar ahora: la que esté más cerca de la pantalla (0 si se ve). Con empate, la primera
+ * en el orden de la página. -1 si no queda ninguna.
+ */
+export function siguientePrecarga(
+  tarjetas: { arriba: number; alto: number }[],
+  altoVentana: number,
+): number {
+  let mejor = -1;
+  let distancia = Infinity;
+  tarjetas.forEach((t, i) => {
+    const abajo = t.arriba + t.alto;
+    const d = abajo < 0 ? -abajo : t.arriba > altoVentana ? t.arriba - altoVentana : 0;
+    if (d < distancia) {
+      distancia = d;
+      mejor = i;
+    }
+  });
+  return mejor;
 }
 
 export type Caja = { izquierda: number; arriba: number; ancho: number; alto: number };

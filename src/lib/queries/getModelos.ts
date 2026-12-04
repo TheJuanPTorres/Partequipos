@@ -71,6 +71,7 @@ export const getModelosDeMarca = cache(async (marcaId: number): Promise<ModelosR
     select: {
       url: true,
       filename: true,
+      _objectKey: true,
       alt: true,
       width: true,
       height: true,

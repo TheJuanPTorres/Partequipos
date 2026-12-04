@@ -202,6 +202,11 @@ html {
   }
 }
 
+/* Página sin la cabecera del sitio (tanda 28, tarea 2, `MarcoDePagina.tsx`): no hay nada que reservar. */
+html:has([data-sin-cabecera]) {
+  scroll-padding-top: 0;
+}
+
 /*
  * FUENTE DEL SITIO: Inter, la del diseño aprobado (ux-9, las 8 tipografías del
  * kit). Hasta la fase A (2026-09-23) aquí decía `font-family: Arial`, que
@@ -472,6 +477,13 @@ body {
 @theme {
   --color-marca: #e5242d; /* kit: primary «Principal» */
   --color-marca-tenue: #e5242d17; /* kit: 123d64f — el rojo al 9 % */
+  /*
+   * El rojo de los TEXTOS PEQUEÑOS sobre fondo claro (enlaces, antetítulos, etiquetas): algo más
+   * oscuro para llegar a AA también sobre el gris de sección (#f0f0f0: 4,58:1; blanco: 5,22:1).
+   * Botones, bloques, diagonales, iconos y logo siguen en `--color-marca`. Sobre fondo oscuro
+   * NO se usa: allí un rojo más oscuro contrasta menos.
+   */
+  --color-marca-texto: #d41f27;
   --color-texto: #100f0f; /* kit: text «Texto» */
   --color-texto-suave: #56545a; /* kit: secondary «Secundario» */
   --color-texto-fuerte: #2e2e2e; /* kit: accent «Énfasis» */

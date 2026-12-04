@@ -12,7 +12,9 @@
  *   entrar la cancela. Lo que pasa con la TARJETA mientras el panel está abierto (el panel la tapa
  *   y el navegador da «salir de la tarjeta») no cuenta: es la propia animación.
  * - Cerrar YA: rueda o scroll, Esc, clic fuera, cambio de tamaño, pestaña oculta o perder el foco.
- * - Un solo panel: entrar en otra tarjeta con uno abierto no hace nada (el panel la tapa).
+ * - Un solo panel. Con el cursor FUERA del panel y sobre otra tarjeta, esa queda pendiente: al
+ *   terminar el cierre del panel (tras la gracia) se abre con la espera corta, sin tener que salir
+ *   y volver a entrar (tanda 28, t3). Con el cursor dentro, las vecinas que tapa no cuentan.
  */
 
 export const INTENCION_MS = 400;
@@ -33,6 +35,8 @@ export type EstadoPanel = {
   ultimoCierre: number;
   /** Tarjeta en la que se entró mientras otro panel se cerraba: arranca al terminar el cierre. */
   pendiente: string | null;
+  /** El cierre en curso es un CAMBIO directo a `pendiente` (cierre corto y apertura sin espera). */
+  cambio: boolean;
 };
 
 export const REPOSO: EstadoPanel = {
@@ -41,6 +45,7 @@ export const REPOSO: EstadoPanel = {
   dentro: false,
   ultimoCierre: -Infinity,
   pendiente: null,
+  cambio: false,
 };
 
 export type Temporizador = "intencion" | "precarga" | "gracia";
@@ -49,7 +54,8 @@ export type EventoPanel =
   | { tipo: "entrarTarjeta"; tarjeta: string; ahora: number }
   | { tipo: "salirTarjeta"; tarjeta: string }
   | { tipo: "vence"; temporizador: Temporizador }
-  | { tipo: "abierta"; dentro: boolean }
+  /** `bajo`: la tarjeta bajo el cursor, mirada por posición sin el panel (si el cursor está fuera). */
+  | { tipo: "abierta"; dentro: boolean; bajo?: string | null }
   | { tipo: "entrarPanel" }
   | { tipo: "salirPanel" }
   | { tipo: "cerrarYa" }
@@ -61,7 +67,8 @@ export type EfectoPanel =
   | { tipo: "precargar"; tarjeta: string }
   | { tipo: "descartar"; tarjeta: string }
   | { tipo: "abrir"; tarjeta: string }
-  | { tipo: "cerrar"; tarjeta: string };
+  /** `rapido`: un cambio directo a otra tarjeta (sin el fundido previo y encogiendo más deprisa). */
+  | { tipo: "cerrar"; tarjeta: string; rapido?: boolean };
 
 type Resultado = { estado: EstadoPanel; efectos: EfectoPanel[] };
 
@@ -86,8 +93,25 @@ function empezar(e: EstadoPanel, tarjeta: string, ahora: number): Resultado {
 
 function cerrar(e: EstadoPanel): Resultado {
   return {
-    estado: { ...e, fase: "cerrando", dentro: false },
+    estado: { ...e, fase: "cerrando", dentro: false, cambio: false },
     efectos: [...CANCELAR_TODO, { tipo: "cerrar", tarjeta: e.tarjeta! }],
+  };
+}
+
+/**
+ * CAMBIO directo a otra tarjeta (tanda 28, t3): con el cursor ya fuera del panel y sobre `tarjeta`,
+ * el panel se cierra enseguida (sin gracia y deprisa) y, al terminar, `tarjeta` se abre sin espera.
+ * Así, recorriendo una fila con una parada de medio segundo en cada tarjeta, cada una crece y suena.
+ */
+function cambiar(e: EstadoPanel, tarjeta: string): Resultado {
+  return {
+    estado: { ...e, fase: "cerrando", dentro: false, pendiente: tarjeta, cambio: true },
+    efectos: [
+      ...CANCELAR_TODO,
+      { tipo: "cerrar", tarjeta: e.tarjeta!, rapido: true },
+      // Mientras se cierra el actual, el vídeo de la nueva ya se prepara.
+      { tipo: "precargar", tarjeta },
+    ],
   };
 }
 
@@ -139,7 +163,8 @@ export function reducirPanel(e: EstadoPanel, ev: EventoPanel): Resultado {
       switch (ev.tipo) {
         case "abierta":
           if (e.fase !== "abriendo") return igual(e);
-          // Al terminar la animación se mira dónde quedó el cursor.
+          // Al terminar la animación se mira dónde quedó el cursor: fuera y sobre otra tarjeta, cambio.
+          if (!ev.dentro && ev.bajo && ev.bajo !== e.tarjeta) return cambiar(e, ev.bajo);
           return ev.dentro
             ? igual({ ...e, fase: "abierta", dentro: true })
             : {
@@ -148,12 +173,13 @@ export function reducirPanel(e: EstadoPanel, ev: EventoPanel): Resultado {
               };
         case "entrarPanel":
           return {
-            estado: { ...e, dentro: true },
+            estado: { ...e, dentro: true, pendiente: null },
             efectos: [{ tipo: "cancelar", temporizador: "gracia" }],
           };
         case "salirPanel":
-          // Durante la animación, las salidas no cuentan (se mira al terminar).
-          if (e.fase === "abriendo") return igual(e);
+          // Durante la animación, las salidas no cierran (se mira al terminar), pero se apuntan: si
+          // el cursor llega a otra tarjeta, es un cambio.
+          if (e.fase === "abriendo") return igual({ ...e, dentro: false });
           return {
             estado: { ...e, dentro: false },
             efectos: [{ tipo: "programar", temporizador: "gracia", ms: GRACIA_MS }],
@@ -162,19 +188,39 @@ export function reducirPanel(e: EstadoPanel, ev: EventoPanel): Resultado {
           return ev.temporizador === "gracia" && !e.dentro ? cerrar(e) : igual(e);
         case "cerrarYa":
           return cerrar(e);
+        case "entrarTarjeta":
+          // Con el cursor FUERA del panel y sobre otra tarjeta: cambio a esa (tanda 28, t3). Con
+          // el cursor dentro, son las vecinas que el panel tapa: no cuentan.
+          if (e.dentro || ev.tarjeta === e.tarjeta) return igual(e);
+          return cambiar(e, ev.tarjeta);
+        case "salirTarjeta":
+          return ev.tarjeta === e.pendiente ? igual({ ...e, pendiente: null }) : igual(e);
         default:
-          // entrar o salir de tarjetas: el panel las tapa; no cuenta.
           return igual(e);
       }
 
     case "cerrando":
       switch (ev.tipo) {
         case "entrarTarjeta":
-          return igual({ ...e, pendiente: ev.tarjeta });
+          // En un cambio directo, el vídeo de la nueva se prepara ya.
+          return {
+            estado: { ...e, pendiente: ev.tarjeta },
+            efectos: e.cambio ? [{ tipo: "precargar", tarjeta: ev.tarjeta }] : [],
+          };
         case "salirTarjeta":
           return ev.tarjeta === e.pendiente ? igual({ ...e, pendiente: null }) : igual(e);
         case "cerrada": {
           const reposo: EstadoPanel = { ...REPOSO, ultimoCierre: ev.ahora };
+          if (e.pendiente && e.cambio)
+            // Cambio directo: se abre ya, bajo el cursor (el panel cubre la tarjeta).
+            return {
+              estado: { ...reposo, fase: "abriendo", tarjeta: e.pendiente, dentro: true },
+              efectos: [
+                ...CANCELAR_TODO,
+                { tipo: "precargar", tarjeta: e.pendiente },
+                { tipo: "abrir", tarjeta: e.pendiente },
+              ],
+            };
           return e.pendiente ? empezar(reposo, e.pendiente, ev.ahora) : igual(reposo);
         }
         default:

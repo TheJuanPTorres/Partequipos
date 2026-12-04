@@ -2,19 +2,35 @@ import { NavHamburger, NavWrapper } from "@payloadcms/next/client";
 import { RenderServerComponent } from "@payloadcms/ui/elements/RenderServerComponent";
 import { type EntityToGroup, EntityType, groupNavItems } from "@payloadcms/ui/shared";
 import type { PayloadRequest, ServerProps } from "payload";
-import { formatAdminURL, PREFERENCE_KEYS } from "payload/shared";
+import { cookies } from "next/headers";
+import { formatAdminURL } from "payload/shared";
 
 import {
   ENTRADAS_DIRECTAS,
   ETIQUETAS_DEL_MENU,
   ordenarMenu,
+  repartirConfiguracion,
   SOLO_ADMINISTRADOR,
   type GrupoDelMenu,
 } from "@/lib/panel/menu";
+import {
+  CLAVE_MENU_GRUPO,
+  CLAVE_MENU_PLEGADO,
+  COOKIE_MENU_PLEGADO,
+  etiquetaRol,
+  iniciales,
+  leerCookiePlegado,
+  leerGrupoAbierto,
+  leerPlegado,
+  nombreVisible,
+  plegadoMasReciente,
+} from "@/lib/panel/barraLateral";
+import { CLAVE_ORDEN_MENU, leerOrdenMenu } from "@/lib/panel/ordenMenu";
 import { esAdministrador } from "@/lib/seguridad/acceso";
 
+import { BarraLateral } from "./BarraLateral";
 import { MenuCliente, type EntradaMenu, type GrupoMenu } from "./MenuCliente";
-import { Salir } from "./Salir";
+import { TarjetaUsuario } from "./TarjetaUsuario";
 
 /**
  * MENÚ LATERAL PROPIO DEL PANEL (`admin.components.Nav`).
@@ -40,7 +56,7 @@ import { Salir } from "./Salir";
  * | `AnimateHeight` (en `GrupoNav`)      | `@payloadcms/ui`                | `display: none` al plegar, que saca los enlaces del recorrido de teclado |
  *
  * `groupNavItems`, `EntityType`, `usePreferences`, `useNav`, `useConfig`,
- * `useTranslation`, `Link` y `PREFERENCE_KEYS` son API pública.
+ * `useTranslation` y `Link` son API pública.
  *
  * ── QUÉ SE REPLICA DE `DefaultNav`, PORQUE SE PERDERÍA ──────────────────────
  * 1. **Permisos por rol.** Las entidades se filtran por `visibleEntities` y se
@@ -59,21 +75,21 @@ import { Salir } from "./Salir";
  * - **`BrowseByFolderButton`**: Payload lo pinta si `folders.browseByFolder`
  *   está activo. No lo usamos, y la misma prueba vigila que siga así.
  *
- * ── PUERTA ABIERTA A COLAPSAR POR DEFECTO ───────────────────────────────────
- * `ABIERTO_POR_DEFECTO` es el único sitio donde se decide qué hace un grupo que
- * el usuario nunca tocó. Ponerlo en `false` deja el menú colapsado de arranque
- * sin tocar nada más; el grupo de la página activa habría que forzarlo abierto
- * aquí mismo, con la ruta de `req`.
+ * ── GRUPOS EN ACORDEÓN (tanda 30, T3 v2) ─────────────────────────────────────
+ * Un solo grupo abierto a la vez, guardado por usuario en `pq-menu-grupo` (ya no la preferencia
+ * `nav` de Payload). Sin preferencia, el de la página activa (`MenuCliente`).
  */
-const ABIERTO_POR_DEFECTO = true;
 
-type PreferenciaNav = {
-  groups?: Record<string, { open?: boolean }>;
-};
+async function leerPreferencia(req: PayloadRequest | undefined, clave: string): Promise<unknown> {
+  return (await leerPreferenciaConFecha(req, clave)).valor;
+}
 
-async function leerPreferenciaNav(req?: PayloadRequest): Promise<PreferenciaNav | null> {
+async function leerPreferenciaConFecha(
+  req: PayloadRequest | undefined,
+  clave: string,
+): Promise<{ valor: unknown; en: number | null }> {
   if (!req?.user?.collection) {
-    return null;
+    return { valor: null, en: null };
   }
 
   /*
@@ -91,14 +107,45 @@ async function leerPreferenciaNav(req?: PayloadRequest): Promise<PreferenciaNav 
     sort: "-updatedAt",
     where: {
       and: [
-        { key: { equals: PREFERENCE_KEYS.NAV } },
+        { key: { equals: clave } },
         { "user.relationTo": { equals: req.user.collection } },
         { "user.value": { equals: req.user.id } },
       ],
     },
   });
 
-  return (docs?.[0]?.value as PreferenciaNav | undefined) ?? null;
+  const doc = docs?.[0];
+  const en = doc?.updatedAt ? Date.parse(doc.updatedAt) : NaN;
+  return { valor: doc?.value ?? null, en: Number.isNaN(en) ? null : en };
+}
+
+/**
+ * La foto de perfil del usuario (campo `foto` de `users`, tanda 30, T3 v2), a 64 px por el
+ * optimizador de Next. Sin foto, o si no se puede leer, `null` (el avatar lleva las iniciales).
+ */
+async function urlDeFoto(req: PayloadRequest | undefined, foto: unknown): Promise<string | null> {
+  let url: string | null | undefined =
+    foto && typeof foto === "object" ? (foto as { url?: string | null }).url : undefined;
+  if (url === undefined && (typeof foto === "number" || typeof foto === "string") && req) {
+    try {
+      const doc = await req.payload.findByID({
+        collection: "media",
+        depth: 0,
+        id: foto,
+        overrideAccess: false,
+        req,
+        // Con `filename` y `_objectKey`: sin ellos la URL de un fichero subido directo sale sin
+        // su carpeta (#661).
+        select: { _objectKey: true, filename: true, url: true },
+      });
+      url = (doc as { url?: string | null }).url;
+    } catch (error) {
+      console.error("[menú] no se pudo leer la foto de perfil:", error);
+      return null;
+    }
+  }
+  if (!url) return null;
+  return `/_next/image?url=${encodeURIComponent(url)}&w=64&q=75`;
 }
 
 export default async function Nav(props: { req?: PayloadRequest } & ServerProps) {
@@ -141,7 +188,20 @@ export default async function Nav(props: { req?: PayloadRequest } & ServerProps)
 
   const gruposDePayload = groupNavItems(entidades, permissions, i18n);
 
-  const preferencia = await leerPreferenciaNav(req);
+  const [grupoAbierto, ordenGuardado, plegada] = await Promise.all([
+    // Grupo abierto del acordeón (tanda 30, T3 v2).
+    leerPreferencia(req, CLAVE_MENU_GRUPO).then(leerGrupoAbierto),
+    // Orden propio del usuario (tanda 29 t4): se aplica en `MenuCliente`, sobre el de `menu.ts`.
+    leerPreferencia(req, CLAVE_ORDEN_MENU).then(leerOrdenMenu),
+    // Menú plegado en barra de iconos (tanda 30, T3): sale ya plegado del servidor, sin salto.
+    // Con la copia de este navegador si es más reciente (`COOKIE_MENU_PLEGADO`).
+    leerPreferenciaConFecha(req, CLAVE_MENU_PLEGADO).then(async ({ valor, en }) => {
+      const cookie = user
+        ? leerCookiePlegado((await cookies()).get(COOKIE_MENU_PLEGADO)?.value, user.id)
+        : null;
+      return plegadoMasReciente({ plegado: leerPlegado(valor), en }, cookie);
+    }),
+  ]);
   const adminRoute = payload.config.routes.admin;
   const ruta = (path: `/${string}`) => formatAdminURL({ adminRoute, path });
   const admin = esAdministrador(user);
@@ -227,13 +287,11 @@ export default async function Nav(props: { req?: PayloadRequest } & ServerProps)
           };
         }),
       ];
-      return {
-        abierto: preferencia?.groups?.[nombre]?.open ?? ABIERTO_POR_DEFECTO,
-        entradas,
-        nombre,
-      };
+      return { entradas, nombre };
     })
     .filter((g) => g.entradas.length > 0);
+  // Dos bloques: «Configuración» se reparte en «Ajustes del sitio» y tres entradas sueltas.
+  const gruposDeLaBarra = repartirConfiguracion(grupos);
 
   const serverProps = { i18n, locale, params, payload, permissions, searchParams, user };
   const clientProps = { documentSubViewType, viewType };
@@ -245,18 +303,37 @@ export default async function Nav(props: { req?: PayloadRequest } & ServerProps)
       serverProps,
     });
 
+  // Tarjeta del usuario (tanda 30, T3). Las cuentas no tienen nombre: se usa el correo.
+  const cuenta = user as {
+    email?: string | null;
+    foto?: unknown;
+    nombre?: string | null;
+    rol?: unknown;
+  } | null;
+  const usuario = {
+    foto: await urlDeFoto(req, cuenta?.foto),
+    iniciales: iniciales(cuenta?.nombre, cuenta?.email),
+    nombre: nombreVisible(cuenta?.nombre, cuenta?.email),
+    rol: etiquetaRol(cuenta?.rol),
+  };
+
   return (
     <NavWrapper baseClass="nav">
-      {renderizar(beforeNav)}
-      <nav className="nav__wrap">
-        {renderizar(beforeNavLinks)}
-        <MenuCliente grupos={grupos} />
-        {renderizar(afterNavLinks)}
-        <div className="nav__controls">
-          <Salir />
-        </div>
-      </nav>
-      {renderizar(afterNav)}
+      <BarraLateral
+        grupoInicial={grupoAbierto}
+        idUsuario={user?.id ?? null}
+        pie={<TarjetaUsuario {...usuario} />}
+        plegadaInicial={plegada}
+        rutaPortada={ruta("/")}
+      >
+        {renderizar(beforeNav)}
+        <nav aria-label="Menú del panel" className="nav__wrap">
+          {renderizar(beforeNavLinks)}
+          <MenuCliente grupos={gruposDeLaBarra} ordenGuardado={ordenGuardado} />
+          {renderizar(afterNavLinks)}
+        </nav>
+        {renderizar(afterNav)}
+      </BarraLateral>
       <div className="nav__header">
         <div className="nav__header-content">
           <NavHamburger baseClass="nav" />

@@ -212,6 +212,14 @@ export type VistaCodigoHtml = {
   css: string;
 };
 
+/** Bloque «Widget» (tanda 28, tarea 2): coloca un widget aislado de la página por su nombre. */
+export type VistaWidget = {
+  blockType: "widget";
+  id?: string | null;
+  ancla?: string | null;
+  nombre: string;
+};
+
 export type VistaBloque =
   | VistaCabeceraVideo
   | VistaPresentacionImagen
@@ -224,7 +232,8 @@ export type VistaBloque =
   | VistaFormularioContacto
   | VistaProcesoPasos
   | VistaDocumentoVisor
-  | VistaCodigoHtml;
+  | VistaCodigoHtml
+  | VistaWidget;
 
 /**
  * Formato de las cifras como en ux-9: separador de miles «,» (el que pone el

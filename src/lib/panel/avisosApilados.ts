@@ -16,12 +16,6 @@
 export const LIMITE_AVISOS = 5;
 /** Duración base de un aviso (la de Payload por defecto). */
 export const DURACION_BASE_MS = 4000;
-/**
- * Duración con la que llega a Sonner TODO aviso: el `Toaster` de Payload sigue montado (oculto) y
- * cerraría cada aviso a los 4 s con `toast.dismiss`, también los que están en cola. 24 h: por
- * debajo del máximo de `setTimeout` (2^31 − 1 ms), que con más se dispara al instante.
- */
-export const DURACION_SONNER_MS = 24 * 60 * 60 * 1000;
 /** Duración de la animación de entrada y salida (150–250 ms). */
 export const ANIMACION_MS = 200;
 
@@ -83,18 +77,4 @@ export function margenInferior(
     margen = Math.max(margen, alto - b.top + separacion);
   }
   return Math.round(margen);
-}
-
-/**
- * Prepara las opciones de un aviso antes de llegar a Sonner: guarda la duración pedida en
- * `pqDuracion` (la lee la pila) y le da a Sonner la larga, para que su `Toaster` oculto no lo
- * cierre. Infinito se queda infinito.
- */
-export function opcionesParaSonner(opciones: unknown): Record<string, unknown> {
-  const o =
-    opciones && typeof opciones === "object" ? { ...(opciones as Record<string, unknown>) } : {};
-  const pedida = o.duration;
-  if (typeof pedida === "number") o.pqDuracion = pedida;
-  o.duration = pedida === Infinity ? Infinity : DURACION_SONNER_MS;
-  return o;
 }

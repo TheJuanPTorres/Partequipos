@@ -1,14 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  DURACION_SONNER_MS,
-  duracionDe,
-  margenInferior,
-  opcionesParaSonner,
-  repartir,
-  restante,
-} from "./avisosApilados";
+import { duracionDe, margenInferior, repartir, restante } from "./avisosApilados";
 
 describe("duracionDe", () => {
   it("errores el doble (mínimo 8 s), advertencias 1,5×, el resto la base", () => {
@@ -59,27 +52,5 @@ describe("margenInferior", () => {
     assert.equal(margenInferior([{ top: 60, bottom: 100, height: 40 }], 844, 12), 12);
     assert.equal(margenInferior([{ top: 0, bottom: 0, height: 0 }], 844, 12), 12);
     assert.equal(margenInferior([{ top: 900, bottom: 940, height: 40 }], 844, 12), 12);
-  });
-});
-
-describe("opcionesParaSonner", () => {
-  it("guarda la duración pedida y le da a Sonner la larga", () => {
-    assert.deepEqual(opcionesParaSonner({ duration: 12000, id: "x" }), {
-      id: "x",
-      pqDuracion: 12000,
-      duration: DURACION_SONNER_MS,
-    });
-    assert.deepEqual(opcionesParaSonner(undefined), { duration: DURACION_SONNER_MS });
-  });
-  it("infinito se queda infinito", () => {
-    assert.equal(opcionesParaSonner({ duration: Infinity }).duration, Infinity);
-  });
-  it("no muta el objeto de quien llama", () => {
-    const o = { duration: 5000 };
-    opcionesParaSonner(o);
-    assert.deepEqual(o, { duration: 5000 });
-  });
-  it("la duración larga cabe en setTimeout", () => {
-    assert.ok(DURACION_SONNER_MS < 2 ** 31 - 1);
   });
 });

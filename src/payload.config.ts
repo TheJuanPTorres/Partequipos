@@ -70,7 +70,7 @@ import { VacantesBuk } from "./globals/VacantesBuk";
 import { CorreoFormularios } from "./globals/CorreoFormularios";
 import { adaptadorCorreo } from "./lib/correo/adaptador";
 import { BLOQUES_DE_TEXTO } from "./lib/panel/archivos/consultaUsos";
-import { DURACION_SONNER_MS, LIMITE_AVISOS } from "./lib/panel/avisosApilados";
+import { LIMITE_AVISOS } from "./lib/panel/avisosApilados";
 import { conListados } from "./lib/panel/listados";
 import { colaSoloPersonal, ejecutarColaSoloCron } from "./lib/publicacionProgramada";
 
@@ -143,7 +143,7 @@ export default buildConfig({
      * real la lleva la pila: `src/lib/panel/avisosApilados.ts`). `expand`, por si la vista de
      * Payload vuelve a verse: así al menos no se superponen.
      */
-    toast: { limit: LIMITE_AVISOS, expand: true, duration: DURACION_SONNER_MS },
+    toast: { limit: LIMITE_AVISOS, expand: true },
     importMap: {
       baseDir: path.resolve(dirname),
     },

@@ -67,6 +67,20 @@ describe("posicionGlobo", () => {
     assert.equal(posicionGlobo({ top: 0, bottom: 10, right: 52 }, 30, 900).top, 4);
     assert.equal(posicionGlobo({ top: 880, bottom: 900, right: 52 }, 30, 900).top, 866);
   });
+  it("sin sitio a la derecha, a la izquierda del botón y dentro de la pantalla", () => {
+    // El botón de cerrar del cajón a 390: pegado al borde derecho del cajón de 343 px.
+    const p = posicionGlobo({ top: 14, bottom: 46, left: 299, right: 331 }, 28, 844, 8, 120, 390);
+    assert.equal(p.left, 299 - 8 - 120);
+    const estrecha = posicionGlobo(
+      { top: 0, bottom: 10, left: 10, right: 40 },
+      28,
+      844,
+      8,
+      300,
+      320,
+    );
+    assert.ok(estrecha.left >= 4 && estrecha.left + 300 <= 316);
+  });
 });
 
 describe("tanda 30 T3 v2", () => {

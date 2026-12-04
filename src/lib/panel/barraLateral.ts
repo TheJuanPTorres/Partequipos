@@ -68,17 +68,25 @@ export function etiquetaRol(rol: unknown): string {
  * icono, centrado en vertical y sin salirse de la ventana por arriba ni por abajo.
  */
 export function posicionGlobo(
-  icono: { top: number; bottom: number; right: number },
+  icono: { top: number; bottom: number; right: number; left?: number },
   altoGlobo: number,
   altoVentana: number,
   separacion = 8,
+  anchoGlobo = 0,
+  anchoVentana = Number.POSITIVE_INFINITY,
 ) {
   const centro = (icono.top + icono.bottom) / 2;
   const top = Math.min(
     Math.max(4, centro - altoGlobo / 2),
     Math.max(4, altoVentana - altoGlobo - 4),
   );
-  return { top: Math.round(top), left: Math.round(icono.right + separacion) };
+  let left = icono.right + separacion;
+  // Sin sitio a la derecha (el botón de cerrar del cajón, pegado al borde): a la izquierda.
+  if (left + anchoGlobo > anchoVentana - 4) {
+    left = (icono.left ?? icono.right) - separacion - anchoGlobo;
+  }
+  left = Math.max(4, Math.min(left, anchoVentana - anchoGlobo - 4));
+  return { top: Math.round(top), left: Math.round(left) };
 }
 
 /** Lee el grupo abierto guardado. `undefined`: sin preferencia; `null`: todos cerrados. */

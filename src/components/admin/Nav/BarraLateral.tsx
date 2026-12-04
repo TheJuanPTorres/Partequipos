@@ -218,10 +218,8 @@ export function BarraLateral({
     const tecla = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         if (globo) setGlobo(null);
-        if (cajonAbierto) {
-          e.preventDefault();
-          cerrarCajon();
-        } else if (flotante) {
+        // El cajón lo cierra `escCajon`, en captura (abajo).
+        if (!cajonAbierto && flotante) {
           setAbiertaAqui(false);
         }
         return;
@@ -258,8 +256,26 @@ export function BarraLateral({
         irAlBuscador();
       }
     };
+    /*
+     * Esc del cajón en fase de CAPTURA: a 390 px, en la pasada de C, el Esc ocultaba el globo
+     * pero el cajón seguía abierto. En captura nada anterior puede tragarse la tecla. Se respetan
+     * los dos Esc que tienen prioridad: cerrar el menú del usuario y vaciar el buscador.
+     */
+    const escCajon = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || !cajonAbierto) return;
+      if (document.querySelector(".pq-usuario__menu")) return;
+      const t = e.target as HTMLInputElement | null;
+      if (t?.id === ID_BUSCADOR_MENU && t.value) return;
+      e.preventDefault();
+      setGlobo(null);
+      cerrarCajon();
+    };
+    window.addEventListener("keydown", escCajon, true);
     document.addEventListener("keydown", tecla);
-    return () => document.removeEventListener("keydown", tecla);
+    return () => {
+      window.removeEventListener("keydown", escCajon, true);
+      document.removeEventListener("keydown", tecla);
+    };
   }, [
     globo,
     cajon,
@@ -313,7 +329,12 @@ export function BarraLateral({
     cancelarOcultar();
     const r = el.getBoundingClientRect();
     const alto = globoRef.current?.offsetHeight || 28;
-    setGlobo({ texto, ...posicionGlobo(r, alto, window.innerHeight) });
+    // Ancho aproximado antes de pintarlo (el globo es de una línea): 7 px por letra y relleno.
+    const ancho = texto.length * 7 + 20;
+    setGlobo({
+      texto,
+      ...posicionGlobo(r, alto, window.innerHeight, 8, ancho, window.innerWidth),
+    });
   };
   const ocultar = () => {
     cancelarOcultar();

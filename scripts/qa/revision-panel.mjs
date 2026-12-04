@@ -3367,9 +3367,32 @@ try {
       await pagina.locator(".pq-usuario__boton").focus();
       await pagina.keyboard.press("Tab");
       await anotar("cajon-tab-desde-el-ultimo");
+      // Diagnóstico del Esc: cada cambio de clase del menú durante 600 ms (¿se cierra y se reabre?).
+      await pagina.evaluate(() => {
+        const nav = document.querySelector(".nav");
+        const t0 = performance.now();
+        window.__pqClasesNav = [];
+        const mo = new MutationObserver(() =>
+          window.__pqClasesNav.push(
+            `${Math.round(performance.now() - t0)}ms abierto=${nav.classList.contains("nav--nav-open")}`,
+          ),
+        );
+        mo.observe(nav, { attributes: true, attributeFilter: ["class"] });
+        setTimeout(() => mo.disconnect(), 600);
+      });
       await pagina.keyboard.press("Escape");
-      await pagina.waitForTimeout(500);
+      await pagina.waitForTimeout(700);
       await anotar("cajon-esc");
+      hallazgos.push({
+        pantalla: "cajon-esc-clases",
+        ancho: ancho.nombre,
+        cambios: await pagina.evaluate(() => window.__pqClasesNav),
+      });
+      // Si el Esc no lo cerró, se cierra con su botón para que el resto de pasos se midan.
+      if (await pagina.locator(".nav.nav--nav-open").count()) {
+        await pagina.locator(".pq-barra__alternar").click();
+        await pagina.waitForTimeout(500);
+      }
       await togglerCajon.click();
       await pagina.waitForTimeout(500);
       const vp = pagina.viewportSize();

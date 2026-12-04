@@ -4229,6 +4229,21 @@ html[data-theme="dark"] {
     grid-template-columns: 0 minmax(0, 1fr);
   }
 
+  /*
+   * Cada hijo en su columna, explícito. A 768 px o menos Payload no pinta su botón de menú en
+   * la plantilla, así que el contenido pasaba a ser el primer hijo en el flujo, caía en la
+   * columna de 0 px y se aplastaba (una palabra por línea a 390, medido en la pasada de C).
+   */
+  .template-default__nav-toggler-wrapper {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  .template-default__wrap {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
   .template-default .nav,
   .template-default--nav-hydrated .nav {
     position: fixed;

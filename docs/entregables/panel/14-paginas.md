@@ -22,7 +22,7 @@ Con esta guía creas o cambias una página sin escribir código, y sabes qué bl
 5. Arrastra los bloques para ordenarlos: salen en la web en ese orden.
 6. Guarda o publica.
 
-<!-- CAPTURA panel-paginas-1: formulario de una página con «Bloques de la página» abierto y dos bloques añadidos. Zona: lista de bloques, unos 900 × 520 px. Recuadros: 1 Cómo se construye esta página, 2 Bloques de la página, 3 un bloque desplegado. -->
+![Página con «Bloques de la página» abierto](capturas/panel-paginas-1.jpg)
 
 > Si añades bloques, la página se compone con ellos y dejan de mostrarse **Contenido** y **Secciones con ancla**.
 

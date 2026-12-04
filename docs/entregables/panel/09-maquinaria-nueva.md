@@ -35,7 +35,6 @@ Con esta guía añades un equipo al catálogo, lo completas y lo muestras u ocul
 4. Si tienes el PDF completo, súbelo en **Ficha técnica completa (PDF)** (máximo 30 MB). Sale como «Descargar ficha técnica completa»; sin documento, el botón no aparece.
 5. Si tienes una vista 360, pega su enlace (empieza por `https://`) en **Vista 360 (enlace)**. Sale el botón «Ver en vista 360».
 
-<!-- CAPTURA panel-nueva-2: sección «Ficha técnica» con tres filas y la casilla «Destacar» marcada en dos. Zona: solo la lista de filas, unos 900 × 360 px. Recuadros: 1 Etiqueta, 2 Valor, 3 casilla Destacar. -->
 
 ## Pasos: mostrar u ocultar un equipo
 

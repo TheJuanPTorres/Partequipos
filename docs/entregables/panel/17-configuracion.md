@@ -22,7 +22,7 @@ En **Ajustes del sitio › Cabecera y menú** se cambia la barra de arriba de to
 4. Para los desplegables **Maquinaria pesada**, **Repuestos** y **Lubricantes**, cada apartado tiene **Nombre visible**, **Tipo** y, si es un enlace fijo, **Enlace**. Los tipos «Lista automática» se llenan solos con el catálogo; los «Enlace a la página de…» llevan a la página general; «Enlace fijo» es uno que escribes tú.
 5. **Búsqueda de la tienda** (opcional) guarda la dirección de la búsqueda de la tienda, terminada en el parámetro de la consulta; los botones «Ver en la tienda» de los repuestos le añaden el nombre del repuesto. **Texto del botón** y **Enlace del botón** son el botón de la derecha de la cabecera.
 
-<!-- CAPTURA panel-config-1: ficha «Cabecera y menú» con «Enlaces del menú» abierto con tres filas. Zona: unos 900 × 500 px. Recuadros: 1 Enlaces del menú, 2 Mostrar en el menú, 3 Texto y Enlace de una fila. -->
+![Ficha «Cabecera y menú» con «Enlaces del menú» abierto](capturas/panel-config-1.jpg)
 
 ## Pie de página
 

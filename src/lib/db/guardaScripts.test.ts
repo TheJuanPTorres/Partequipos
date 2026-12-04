@@ -23,6 +23,8 @@ const GUARDAS =
 
 /** Scripts de runbook o de rescate, que escriben sin guarda a propósito. Ruta desde `scripts/`. */
 export const SIN_GUARDA_POR_RUNBOOK: Record<string, string> = {
+  "archivos/referencias-muertas.ts":
+    "quita referencias a archivos inexistentes (SIMULAR solo lee); por runbook (tanda 30, T1)",
   "import/import.ts": "importador CSV del catálogo; dirección lo corre por runbook (§10.9)",
   "import/seed-paginas.ts": "siembra de las páginas institucionales; por runbook (§10.9)",
   "redirects/verificar-destinos.ts": "solo escribe el estado del destino de cada redirección",

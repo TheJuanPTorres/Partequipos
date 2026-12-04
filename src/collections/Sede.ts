@@ -37,7 +37,6 @@ export const Sede: CollectionConfig = {
   labels: { singular: "Sede", plural: "Sedes" },
   admin: {
     useAsTitle: "nombre",
-    defaultColumns: ["nombre", "orden"],
     group: "Empresa y sedes",
     description: "Sedes del mapa de la portada. No generan URLs propias.",
   },

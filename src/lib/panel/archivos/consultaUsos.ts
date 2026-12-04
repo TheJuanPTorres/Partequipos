@@ -36,7 +36,7 @@ type Fila = Record<string, unknown>;
 
 let catalogoEnCurso: Promise<Catalogo> | null = null;
 
-async function filas(payload: Payload, consulta: string): Promise<Fila[]> {
+export async function filas(payload: Payload, consulta: string): Promise<Fila[]> {
   const db = payload.db as unknown as {
     drizzle: { execute: (q: unknown) => Promise<{ rows?: Fila[] } | Fila[]> };
   };
@@ -76,7 +76,7 @@ async function leerCatalogo(payload: Payload): Promise<Catalogo> {
   };
 }
 
-function catalogo(payload: Payload): Promise<Catalogo> {
+export function catalogo(payload: Payload): Promise<Catalogo> {
   catalogoEnCurso ??= leerCatalogo(payload).catch((error) => {
     catalogoEnCurso = null;
     throw error;

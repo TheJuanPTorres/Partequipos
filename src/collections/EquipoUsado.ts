@@ -355,8 +355,7 @@ export const EquipoUsado: CollectionConfig = {
         ],
         admin: {
           position: "sidebar",
-          description:
-            "Sin efecto desde el 2026-11-09: la portada ya no enseña unidades (se quitó el carrusel). Se conserva el dato.",
+          description: "Ya no tiene efecto: la portada no enseña unidades. Se conserva el dato.",
         },
       }),
       seoField(),

@@ -32,7 +32,6 @@ Para **ordenar** las diapositivas, arrastra cada fila. Con una sola diapositiva 
 
 ![Ficha de la portada con «Hero de la portada» y una diapositiva abierta](capturas/panel-portada-1.jpg)
 
-![Las tres casillas de visibilidad y los campos del «+»](capturas/panel-portada-2.jpg)
 
 ### Cómo comprobarlo en la web
 

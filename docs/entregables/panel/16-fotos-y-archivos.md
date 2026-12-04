@@ -46,13 +46,25 @@ Dentro de la ventana de vista previa:
 - **Abrir su ficha en el panel** abre su formulario.
 - **Dónde se usa** lista las fichas que lo usan (con su lista y enlace). Si no lo usa ninguna, dice «No se usa en ninguna ficha». Si hay muchas, muestra las primeras y avisa de que hay más.
 
-> Mira siempre **Dónde se usa** antes de cambiar o sustituir un archivo: lo que cambies se verá en todos esos sitios.
+> Antes de sustituir o eliminar un archivo, abre su vista previa y mira **Dónde se usa**. Sustituir el archivo de un registro lo cambia en todos esos sitios; eliminarlo lo quita de todos ellos.
 
 ## Pasos: sustituir una imagen
 
 1. Abre la imagen y mira **Dónde se usa**.
 2. Sube la nueva con **Crear** y, en cada ficha de la lista, elige la nueva imagen.
 3. Ya no necesitas la antigua, pero **no puedes eliminarla** si eres editor: pide a un administrador que lo haga cuando nada la use.
+
+## Eliminar un archivo (solo administradores)
+
+Antes de eliminar, abre la vista previa del archivo y mira **Dónde se usa**. Si lo eliminas estando en uso, el panel te avisa en lugar de borrarlo directamente:
+
+1. Pulsa **Eliminar** en la ficha del archivo, en la lista (con uno o varios marcados) o en el cajón **Editar** de un campo.
+2. Si el archivo se usa en algún sitio, sale un aviso: **«Se usa en N sitios»** («Se usan en…» si son varios archivos). Explica que el archivo se quitará de todos esos sitios, que los campos quedarán vacíos y que el sitio no lo mostrará.
+3. Debajo está la lista de sitios, cada uno con su colección y un enlace a su ficha (se abre en otra pestaña). Si son muchos, se muestran los primeros y se avisa.
+4. Elige **Cancelar** (o pulsa **Esc** o fuera del aviso) para no eliminar nada, o **Quitar de todos y eliminar** para continuar.
+5. Si el archivo no se usa en ningún sitio, se elimina con la confirmación normal del panel.
+
+Al confirmar, el archivo se elimina, los campos que lo tenían quedan vacíos, desaparece de las galerías y listas, y también se quita de dentro de los textos (imágenes y «Documento en visor»). En la web, ese hueco no se pinta. **No se puede deshacer: no hay papelera.**
 
 ## Al elegir un archivo en una ficha
 

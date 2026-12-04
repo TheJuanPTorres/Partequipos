@@ -148,10 +148,13 @@ function quitarMarco(v: HTMLVideoElement) {
  * medir en px), con `overflow: hidden`, el radio del hueco y su propio recorte de pintado; dentro,
  * el vídeo un 3 % más grande (`vistaAmpliada`). Así el borde del fotograma —que Chrome oscurece al
  * escalar con `zoom`, `transform`, la escala de Windows o un monitor grande— nunca se ve: era la
- * línea negra de abajo y de la derecha (tanda 29, T2).
+ * línea negra de abajo y de la derecha (tanda 29, T2). Encima, `.marcoVideo::after`: un aro blanco de
+ * 3 px en la capa de la página, que tapa la rendija aunque Chrome pinte el vídeo en su plano de
+ * hardware (que las capturas no ven).
  */
 function enMarco(contenedor: HTMLElement, v: HTMLVideoElement, radio = "0px"): HTMLElement {
   const marco = document.createElement("span");
+  marco.className = estilos.marcoVideo ?? "";
   contenedor.style.containerType = "size";
   const colocar = () => {
     const r = v.videoWidth > 0 && v.videoHeight > 0 ? v.videoWidth / v.videoHeight : 1;
@@ -180,6 +183,9 @@ function enMarco(contenedor: HTMLElement, v: HTMLVideoElement, radio = "0px"): H
     maxWidth: "none",
     objectFit: "cover",
     background: "#fff",
+    // Sin plano de vídeo por hardware (overlay de DirectComposition en Windows): con opacidad
+    // < 1 Chrome lo compone con la página y su escalado no deja rendija (tanda 29, T2; JP).
+    opacity: "0.999",
     pointerEvents: "none",
   });
   colocar();

@@ -75,6 +75,7 @@ import {
   conLimpiezaDeFormularios,
   conLimpiezaDeFormulariosGlobal,
 } from "./lib/panel/archivos/limpiarReferencias";
+import { LIMITE_AVISOS } from "./lib/panel/avisosApilados";
 import { conListados } from "./lib/panel/listados";
 import { colaSoloPersonal, ejecutarColaSoloCron } from "./lib/publicacionProgramada";
 
@@ -140,6 +141,14 @@ export default buildConfig({
      * con la traducción al español: ordinal raro y reloj de 12 horas.
      */
     dateFormat: "d MMM yyyy, HH:mm",
+    /*
+     * Avisos emergentes (tanda 30, T2): los pinta la pila propia `avisos/PilaAvisos`, que lee de
+     * aquí el límite (5 a la vez; el resto espera en cola). La vista de Sonner de Payload queda
+     * oculta; `duration` larga para que ESA vista no cierre los avisos que esperan (la duración
+     * real la lleva la pila: `src/lib/panel/avisosApilados.ts`). `expand`, por si la vista de
+     * Payload vuelve a verse: así al menos no se superponen.
+     */
+    toast: { limit: LIMITE_AVISOS, expand: true },
     importMap: {
       baseDir: path.resolve(dirname),
     },
@@ -212,6 +221,9 @@ export default buildConfig({
        */
       providers: [
         "/components/admin/TraducirAvisos",
+        "/components/admin/avisos/PilaAvisos",
+        // Tema del panel (tanda 29 t5): Claro, Oscuro, Automático o «Según la hora» (por defecto).
+        "/components/admin/tema/TemaPanel",
         // Eliminar un archivo en uso: aviso antes y el campo vacío al instante (tanda 30, T1).
         "/components/admin/archivos/AvisoEliminarArchivo",
       ],

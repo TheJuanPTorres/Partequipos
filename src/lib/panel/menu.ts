@@ -228,3 +228,57 @@ export function idDeGrupo(nombre: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 }
+
+/**
+ * EL MENÚ LATERAL EN DOS BLOQUES (tanda 30, T3 v2; propuesta para JP). Solo cambia el MENÚ: los
+ * `admin.group` de las colecciones no se tocan (la portada del panel sigue con sus 11 grupos).
+ *
+ * - **Contenido**: los diez primeros grupos, tal cual.
+ * - **Configuración y sistema**: el grupo «Configuración» se reparte en «Ajustes del sitio» (lo
+ *   que cambia el sitio: cabecera, pie, textos de los índices, buscadores, buscador, correo,
+ *   redirecciones, animaciones y fuentes) y tres entradas sueltas: «Usuarios», «Registro de
+ *   actividad» y «Apariencia del panel».
+ *
+ * Un grupo con UNA sola entrada se pinta como enlace suelto (sin desplegable): «Solicitudes y
+ * contacto», «Páginas», «Página de Servicio técnico» y los tres de sistema.
+ */
+export const SECCION_SISTEMA = "Configuración y sistema";
+export const SECCION_CONTENIDO = "Contenido";
+export const AJUSTES_DEL_SITIO = "Ajustes del sitio";
+
+/** Entradas de «Configuración» que van sueltas en el bloque de sistema, en este orden. */
+export const SUELTAS_DE_SISTEMA: Record<string, string> = {
+  users: "Usuarios",
+  "registro-actividad": "Registro de actividad",
+  "apariencia-panel": "Apariencia del panel",
+};
+
+const GRUPOS_DE_SISTEMA = new Set([AJUSTES_DEL_SITIO, ...Object.values(SUELTAS_DE_SISTEMA)]);
+
+/** Bloque del menú al que va un grupo. */
+export function seccionDeGrupo(nombre: string): string {
+  return GRUPOS_DE_SISTEMA.has(nombre) ? SECCION_SISTEMA : SECCION_CONTENIDO;
+}
+
+/**
+ * Reparte «Configuración» como dice el comentario de arriba, en el sitio donde estaba. La entrada
+ * se reconoce por su clave (`coleccion-users`, `global-…`).
+ */
+export function repartirConfiguracion<
+  E extends { clave: string },
+  G extends { nombre: string; entradas: E[] },
+>(grupos: G[]): G[] {
+  return grupos.flatMap((g) => {
+    if (g.nombre !== "Configuración") return [g];
+    const slug = (e: E) => e.clave.replace(/^(coleccion|global)-/, "");
+    const resto = g.entradas.filter((e) => !(slug(e) in SUELTAS_DE_SISTEMA));
+    const sueltas = Object.entries(SUELTAS_DE_SISTEMA).flatMap(([s, nombre]) => {
+      const e = g.entradas.find((x) => slug(x) === s);
+      return e ? [{ ...g, nombre, entradas: [e] }] : [];
+    });
+    return [
+      ...(resto.length ? [{ ...g, nombre: AJUSTES_DEL_SITIO, entradas: resto }] : []),
+      ...sueltas,
+    ];
+  });
+}

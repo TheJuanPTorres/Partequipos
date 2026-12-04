@@ -114,13 +114,13 @@ export const MarcaMaquinaria: CollectionConfig = {
                 label: "Sin logo propio: el del sitio",
                 defaultValue: "original",
                 options: [
-                  { label: "Tal cual", value: "original" },
+                  { label: "Con sus colores", value: "original" },
                   { label: "En blanco", value: "blanco" },
                 ],
                 admin: {
                   width: "33%",
                   description:
-                    "Solo si «Logo de la tarjeta» está vacío: el logo de la marca de todo el sitio, tal cual o en blanco (para colores oscuros).",
+                    "Solo si «Logo de la tarjeta» está vacío: el logo de la marca de todo el sitio, con sus colores o en blanco (para fondos oscuros).",
                 },
               },
             ],
@@ -137,7 +137,7 @@ export const MarcaMaquinaria: CollectionConfig = {
             label: "Logo de la tarjeta (PNG o WebP transparente)",
             admin: {
               description:
-                "Se pinta tal cual, con su color, en la caja del logo (todos al mismo tamaño visual). Vacío: el logo del sitio, como diga el campo de arriba.",
+                "Se pinta con sus colores en la caja del logo (todos al mismo tamaño visual). Vacío: el logo del sitio, como diga el campo de arriba.",
             },
           },
           {
@@ -428,7 +428,7 @@ export const MarcaMaquinaria: CollectionConfig = {
             label: "Mostrar el emblema de fondo",
             admin: {
               description:
-                "Desmarcada, el emblema no se pinta aunque esté subido (por ejemplo, mientras el cliente no confirme el permiso de uso de la mascota).",
+                "Desmarcada, el emblema no se pinta aunque esté subido (por ejemplo, mientras no esté confirmado el permiso de uso de la mascota).",
             },
           },
         ],

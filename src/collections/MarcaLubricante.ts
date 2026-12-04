@@ -167,11 +167,10 @@ export const MarcaLubricante: CollectionConfig = {
       ocultoSinUso({
         name: "disenoPropio",
         type: "checkbox",
-        label: "Diseño propio de Partequipos (no es de Andrés)",
+        label: "Diseño alternativo (ya no se usa)",
         defaultValue: false,
         admin: {
-          description:
-            "Desmarcada (por defecto), la página usa la plantilla de Andrés («Categoría Lubricantes»). Marcada, el diseño propio con la identidad de la marca (colores, vídeo de cabecera…). En producción solo se publican plantillas de Andrés.",
+          description: "Ya no tiene efecto: la página de la marca usa siempre el diseño actual.",
         },
       }),
       {

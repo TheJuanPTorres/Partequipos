@@ -2972,78 +2972,85 @@ try {
      */
     if (MODO === "emergentes") {
       const RUTA = "/admin/collections/preguntas-frecuentes/create";
-      const medir = () =>
-        pagina.evaluate(() => {
-          const lienzo = document.createElement("canvas").getContext("2d");
-          const rgb = (c) => {
-            lienzo.fillStyle = "#000";
-            lienzo.fillStyle = c;
-            lienzo.fillRect(0, 0, 1, 1);
-            return [...lienzo.getImageData(0, 0, 1, 1).data].slice(0, 3);
-          };
-          const lum = ([r, g, b]) => {
-            const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-            return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
-          };
-          const contraste = (a, b) => {
-            const [x, y] = [lum(rgb(a)), lum(rgb(b))].sort((m, n) => n - m);
-            return Math.round(((x + 0.05) / (y + 0.05)) * 100) / 100;
-          };
-          const items = [...document.querySelectorAll(".pq-emergente")].map((li) => {
-            const r = li.getBoundingClientRect();
-            const caja = li.querySelector(".pq-emergente__caja");
-            const titulo = li.querySelector(".pq-emergente__titulo");
-            const cerrar = li.querySelector(".pq-emergente__cerrar");
-            const fondo = caja ? getComputedStyle(caja).backgroundColor : "";
-            return {
-              id: li.dataset.avisoId,
-              tipo: li.dataset.tipo,
-              top: Math.round(r.top),
-              bottom: Math.round(r.bottom),
-              derecha: Math.round(window.innerWidth - r.right),
-              texto: titulo?.textContent?.trim().slice(0, 60),
-              contrasteTitulo: titulo ? contraste(getComputedStyle(titulo).color, fondo) : null,
-              contrasteCerrar: cerrar ? contraste(getComputedStyle(cerrar).color, fondo) : null,
+      const conContraste = (m) => ({
+        ...m,
+        items: m.items.map(({ colTitulo, colCerrar, fondo, ...x }) => ({
+          ...x,
+          contrasteTitulo: colTitulo ? contraste(colTitulo, fondo) : null,
+          contrasteCerrar: colCerrar ? contraste(colCerrar, fondo) : null,
+        })),
+      });
+      const medir = async () =>
+        conContraste(
+          await pagina.evaluate(() => {
+            // Canales de color pintados en un lienzo; el contraste se calcula fuera, con
+            // `contraste` (src/lib/qa/contraste.mjs), que tiene sus pruebas.
+            const canales = (color) => {
+              const c = document.createElement("canvas").getContext("2d");
+              c.clearRect(0, 0, 1, 1);
+              c.fillStyle = color;
+              c.fillRect(0, 0, 1, 1);
+              return [...c.getImageData(0, 0, 1, 1).data];
             };
-          });
-          const ordenados = [...items].sort((a, b) => a.top - b.top);
-          let solapes = 0;
-          for (let i = 1; i < ordenados.length; i++)
-            if (ordenados[i].top < ordenados[i - 1].bottom - 1) solapes++;
-          // El más viejo (id menor) debe ser el de más abajo.
-          const porLlegada = [...items].sort((a, b) => Number(a.id) - Number(b.id));
-          const viejoAbajo = porLlegada.every(
-            (x, i) => i === 0 || x.bottom <= porLlegada[i - 1].top + 1,
-          );
-          const botones = [
-            ...document.querySelectorAll(
-              "#action-save, #action-publish, #action-save-draft, .doc-controls__controls button",
-            ),
-          ]
-            .filter((b) => b.offsetParent !== null)
-            .map((b) => b.getBoundingClientRect());
-          const tapados = botones.filter((b) =>
-            items.some(
-              (x) => x.top < b.bottom && x.bottom > b.top && b.right > window.innerWidth - 400,
-            ),
-          ).length;
-          const payload = document.querySelector(".payload-toast-container");
-          return {
-            ventana: `${window.innerWidth}×${window.innerHeight}`,
-            visibles: items.length,
-            enCola: document.querySelector(".pq-emergentes__cola")?.textContent?.trim() ?? null,
-            solapes,
-            viejoAbajo,
-            botonesTapados: tapados,
-            sonnerDePayloadVisible: payload ? getComputedStyle(payload).display !== "none" : false,
-            dentroDeLaVentana: items.every((x) => x.top >= 0 && x.derecha >= 0),
-            regionUrgente:
-              document
-                .querySelector('[role="alert"][aria-live="assertive"]')
-                ?.textContent?.slice(0, 80) ?? null,
-            items,
-          };
-        });
+            const items = [...document.querySelectorAll(".pq-emergente")].map((li) => {
+              const r = li.getBoundingClientRect();
+              const caja = li.querySelector(".pq-emergente__caja");
+              const titulo = li.querySelector(".pq-emergente__titulo");
+              const cerrar = li.querySelector(".pq-emergente__cerrar");
+              const fondo = caja ? canales(getComputedStyle(caja).backgroundColor) : null;
+              return {
+                id: li.dataset.avisoId,
+                tipo: li.dataset.tipo,
+                top: Math.round(r.top),
+                bottom: Math.round(r.bottom),
+                derecha: Math.round(window.innerWidth - r.right),
+                texto: titulo?.textContent?.trim().slice(0, 60),
+                colTitulo: titulo ? canales(getComputedStyle(titulo).color) : null,
+                colCerrar: cerrar ? canales(getComputedStyle(cerrar).color) : null,
+                fondo,
+              };
+            });
+            const ordenados = [...items].sort((a, b) => a.top - b.top);
+            let solapes = 0;
+            for (let i = 1; i < ordenados.length; i++)
+              if (ordenados[i].top < ordenados[i - 1].bottom - 1) solapes++;
+            // El más viejo (id menor) debe ser el de más abajo.
+            const porLlegada = [...items].sort((a, b) => Number(a.id) - Number(b.id));
+            const viejoAbajo = porLlegada.every(
+              (x, i) => i === 0 || x.bottom <= porLlegada[i - 1].top + 1,
+            );
+            const botones = [
+              ...document.querySelectorAll(
+                "#action-save, #action-publish, #action-save-draft, .doc-controls__controls button",
+              ),
+            ]
+              .filter((b) => b.offsetParent !== null)
+              .map((b) => b.getBoundingClientRect());
+            const tapados = botones.filter((b) =>
+              items.some(
+                (x) => x.top < b.bottom && x.bottom > b.top && b.right > window.innerWidth - 400,
+              ),
+            ).length;
+            const payload = document.querySelector(".payload-toast-container");
+            return {
+              ventana: `${window.innerWidth}×${window.innerHeight}`,
+              visibles: items.length,
+              enCola: document.querySelector(".pq-emergentes__cola")?.textContent?.trim() ?? null,
+              solapes,
+              viejoAbajo,
+              botonesTapados: tapados,
+              sonnerDePayloadVisible: payload
+                ? getComputedStyle(payload).display !== "none"
+                : false,
+              dentroDeLaVentana: items.every((x) => x.top >= 0 && x.derecha >= 0),
+              regionUrgente:
+                document
+                  .querySelector('[role="alert"][aria-live="assertive"]')
+                  ?.textContent?.slice(0, 80) ?? null,
+              items,
+            };
+          }),
+        );
       // Payload valida en el navegador: un formulario vacío no saca avisos. Los lanza la propia pila
       // con `?pq-avisos-prueba=N`, que solo funciona en un preview y no escribe nada.
       const lanzar = async (n) => {

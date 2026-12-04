@@ -87,7 +87,8 @@ export const LISTADOS: Record<string, Listado> = {
       "referenciaTexto",
       "createdAt",
     ],
-    busqueda: ["nombre", "correo", "empresa", "mensaje"],
+    // Teléfono y producto (tanda 29 t6): un comercial busca por ellos cuando le llaman.
+    busqueda: ["nombre", "correo", "empresa", "mensaje", "telefono", "referenciaTexto"],
   },
   sedes: { columnas: ["foto", "nombre", "tipo", "orden"], busqueda: ["nombre"] },
   testimonios: {
@@ -96,6 +97,16 @@ export const LISTADOS: Record<string, Listado> = {
   },
   media: { columnas: ["filename", "alt", "width", "updatedAt"], busqueda: ["filename", "alt"] },
   paginas: { columnas: ["titulo", "slug", "diseno"], busqueda: ["titulo"] },
+  // Tanda 29 t6: las mismas columnas que ya tenían; el buscador mira también el destino y las notas
+  // (antes solo «Desde») y, en vídeos, el nombre del fichero.
+  redirects: {
+    columnas: ["desde", "hacia", "estadoDestino", "tipo", "origen"],
+    busqueda: ["desde", "hacia", "notas"],
+  },
+  videos: {
+    columnas: ["filename", "descripcion", "decorativo"],
+    busqueda: ["descripcion", "filename"],
+  },
 };
 
 export const CELDA_MINIATURA = "/components/admin/celdas/CeldaMiniatura";

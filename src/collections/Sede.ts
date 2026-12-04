@@ -151,7 +151,7 @@ export const Sede: CollectionConfig = {
             label: "Teléfono",
             admin: {
               description:
-                "Opcional: en ux-9, tres sedes no tienen teléfono. Con indicativo. Ej. (601) 492 62 60.",
+                "Opcional: si la sede no tiene teléfono, déjalo vacío. Con indicativo. Ej. (601) 492 62 60.",
             },
           },
           {
@@ -196,7 +196,11 @@ export const Sede: CollectionConfig = {
         name: "orden",
         type: "number",
         label: "Orden",
-        admin: { position: "sidebar", description: "Menor primero." },
+        admin: {
+          position: "sidebar",
+          description:
+            "Ya no se usa: la web pone las sedes en el orden de la lista. Para cambiarlo, arrastra las filas por su asa en la lista de Sedes.",
+        },
       },
     ],
     { fotos: { foto: "tarjeta" } },

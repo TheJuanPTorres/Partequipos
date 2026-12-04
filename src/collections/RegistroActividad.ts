@@ -84,7 +84,7 @@ export const RegistroActividad: CollectionConfig = {
       admin: {
         readOnly: true,
         description:
-          "El título en el momento del cambio. Vacío en Solicitudes, Respuestas y Usuarios (datos personales).",
+          "El título en el momento del cambio. Vacío en Solicitudes y Usuarios (datos personales).",
       },
     },
     {

@@ -150,5 +150,16 @@ export const Users: CollectionConfig = {
       },
       access: { create: campoSoloAdmin, update: campoSoloAdmin },
     },
+    /*
+     * TEMA DEL PANEL (tanda 29 t5): campo `ui`, sin columna. Solo se pinta en la cuenta del propio
+     * usuario; la elección va a sus preferencias de Payload (`src/lib/panel/tema.ts`).
+     */
+    {
+      name: "temaPanel",
+      type: "ui",
+      admin: {
+        components: { Field: "/components/admin/tema/SelectorTema#SelectorTema" },
+      },
+    },
   ],
 };

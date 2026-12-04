@@ -2962,6 +2962,166 @@ try {
     }
 
     /*
+     * Modo `emergentes` (tanda 30, T2): la pila de avisos emergentes. NO GUARDA NADA: pulsa
+     * «Guardar» con el formulario de una pregunta frecuente VACÍO, y la validación del navegador
+     * rechaza cada intento con un aviso de error. 7 avisos seguidos: deben verse 5, apilados sin
+     * solaparse (el más viejo abajo) y 2 en cola. Comprueba también la pausa con el ratón encima,
+     * que al irse el primero entra uno de la cola, el botón «Cerrar aviso», el contraste del texto y,
+     * en móvil, que no tapan los botones de guardar. En la pasada de escritorio repite la medida a
+     * 768, 1024, 720 × 450 (1440 al 200 %), 1920 y 2560.
+     */
+    if (MODO === "emergentes") {
+      const RUTA = "/admin/collections/preguntas-frecuentes/create";
+      const medir = () =>
+        pagina.evaluate(() => {
+          const lienzo = document.createElement("canvas").getContext("2d");
+          const rgb = (c) => {
+            lienzo.fillStyle = "#000";
+            lienzo.fillStyle = c;
+            lienzo.fillRect(0, 0, 1, 1);
+            return [...lienzo.getImageData(0, 0, 1, 1).data].slice(0, 3);
+          };
+          const lum = ([r, g, b]) => {
+            const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+            return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+          };
+          const contraste = (a, b) => {
+            const [x, y] = [lum(rgb(a)), lum(rgb(b))].sort((m, n) => n - m);
+            return Math.round(((x + 0.05) / (y + 0.05)) * 100) / 100;
+          };
+          const items = [...document.querySelectorAll(".pq-emergente")].map((li) => {
+            const r = li.getBoundingClientRect();
+            const caja = li.querySelector(".pq-emergente__caja");
+            const titulo = li.querySelector(".pq-emergente__titulo");
+            const cerrar = li.querySelector(".pq-emergente__cerrar");
+            const fondo = caja ? getComputedStyle(caja).backgroundColor : "";
+            return {
+              id: li.dataset.avisoId,
+              tipo: li.dataset.tipo,
+              top: Math.round(r.top),
+              bottom: Math.round(r.bottom),
+              derecha: Math.round(window.innerWidth - r.right),
+              texto: titulo?.textContent?.trim().slice(0, 60),
+              contrasteTitulo: titulo ? contraste(getComputedStyle(titulo).color, fondo) : null,
+              contrasteCerrar: cerrar ? contraste(getComputedStyle(cerrar).color, fondo) : null,
+            };
+          });
+          const ordenados = [...items].sort((a, b) => a.top - b.top);
+          let solapes = 0;
+          for (let i = 1; i < ordenados.length; i++)
+            if (ordenados[i].top < ordenados[i - 1].bottom - 1) solapes++;
+          // El más viejo (id menor) debe ser el de más abajo.
+          const porLlegada = [...items].sort((a, b) => Number(a.id) - Number(b.id));
+          const viejoAbajo = porLlegada.every(
+            (x, i) => i === 0 || x.bottom <= porLlegada[i - 1].top + 1,
+          );
+          const botones = [
+            ...document.querySelectorAll(
+              "#action-save, #action-publish, #action-save-draft, .doc-controls__controls button",
+            ),
+          ]
+            .filter((b) => b.offsetParent !== null)
+            .map((b) => b.getBoundingClientRect());
+          const tapados = botones.filter((b) =>
+            items.some(
+              (x) => x.top < b.bottom && x.bottom > b.top && b.right > window.innerWidth - 400,
+            ),
+          ).length;
+          const payload = document.querySelector(".payload-toast-container");
+          return {
+            ventana: `${window.innerWidth}×${window.innerHeight}`,
+            visibles: items.length,
+            enCola: document.querySelector(".pq-emergentes__cola")?.textContent?.trim() ?? null,
+            solapes,
+            viejoAbajo,
+            botonesTapados: tapados,
+            sonnerDePayloadVisible: payload ? getComputedStyle(payload).display !== "none" : false,
+            dentroDeLaVentana: items.every((x) => x.top >= 0 && x.derecha >= 0),
+            regionUrgente:
+              document
+                .querySelector('[role="alert"][aria-live="assertive"]')
+                ?.textContent?.slice(0, 80) ?? null,
+            items,
+          };
+        });
+      const lanzar = async (n) => {
+        for (let i = 0; i < n; i++) {
+          const boton = pagina.locator("#action-save, #action-publish").first();
+          await boton.click({ timeout: 5000 });
+          await pagina.waitForTimeout(250);
+        }
+        await pagina.waitForTimeout(400);
+      };
+      const foto = (nombre) =>
+        pagina.screenshot({ path: path.join(salida, `${nombre}-${ancho.nombre}.png`) });
+
+      await pagina.goto(`${base}${RUTA}`, { waitUntil: "networkidle" });
+      await pagina.waitForTimeout(1500);
+      await pagina.mouse.move(5, 5);
+      await lanzar(7);
+      await foto("emergentes-7");
+      hallazgos.push({ pantalla: "emergentes-7", ancho: ancho.nombre, ...(await medir()) });
+
+      // Pausa: con el ratón encima 10 s, no se va ninguno (el error dura 8 s).
+      const pila = pagina.locator(".pq-emergentes");
+      await pila.hover();
+      await pagina.waitForTimeout(10000);
+      hallazgos.push({ pantalla: "emergentes-pausa-10s", ancho: ancho.nombre, ...(await medir()) });
+      await pagina.mouse.move(5, 5);
+      // Fuera: a los ~8,5 s los de la primera tanda se van y entran los de la cola.
+      await pagina.waitForTimeout(8700);
+      await foto("emergentes-tras-8s");
+      hallazgos.push({ pantalla: "emergentes-tras-8s", ancho: ancho.nombre, ...(await medir()) });
+
+      // «Cerrar aviso» con el teclado sobre el de abajo.
+      await lanzar(3);
+      const antes = (await medir()).visibles;
+      const cerrar = pagina.locator(".pq-emergente .pq-emergente__cerrar").first();
+      await cerrar.focus();
+      await foto("emergentes-foco-cerrar");
+      await pagina.keyboard.press("Enter");
+      await pagina.waitForTimeout(500);
+      const despues = await medir();
+      hallazgos.push({
+        pantalla: "emergentes-cerrar",
+        ancho: ancho.nombre,
+        antes,
+        despues: despues.visibles,
+        enCola: despues.enCola,
+      });
+
+      if (!ancho.movil) {
+        const OTROS = [
+          { width: 768, height: 1024 },
+          { width: 1024, height: 768 },
+          { width: 720, height: 450 },
+          { width: 1920, height: 1080 },
+          { width: 2560, height: 1440 },
+        ];
+        for (const v of OTROS) {
+          await pagina.setViewportSize(v);
+          await pagina.goto(`${base}${RUTA}`, { waitUntil: "networkidle" });
+          await pagina.waitForTimeout(1200);
+          await pagina.mouse.move(5, 5);
+          await lanzar(6);
+          await pagina.screenshot({
+            path: path.join(salida, `emergentes-${v.width}x${v.height}.png`),
+          });
+          hallazgos.push({
+            pantalla: `emergentes-${v.width}x${v.height}`,
+            ancho: ancho.nombre,
+            ...(await medir()),
+          });
+        }
+        await pagina.setViewportSize(ancho.viewport);
+      }
+      hallazgos.push({ pantalla: "consola", ancho: ancho.nombre, errores });
+      hallazgos.push({ pantalla: "peticiones-fallidas", ancho: ancho.nombre, fallidas });
+      await contexto.close();
+      continue;
+    }
+
+    /*
      * Modo `pestanas` (2026-11-19, #507): las fichas con pestañas (Contenido · Fotos · Buscadores y
      * redes · Avanzado), solo a 1440: un equipo usado (maquinaria) y una línea de lubricantes.
      * Pulsa cada pestaña, la captura y anota qué pestañas ve la cuenta (un editor no ve

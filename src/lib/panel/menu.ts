@@ -147,13 +147,16 @@ export const SOLO_ADMINISTRADOR = new Set([
 
 /**
  * Entradas que llevan a UNA ficha concreta desde otro grupo. `pagina`: la página con esa dirección
- * (su ficha, buscada por `slug`); `global`: el global entero.
+ * (su ficha, buscada por `slug`); `global`: el global entero; `vista`: una vista propia del panel
+ * (su ruta bajo `/admin`). `soloAdministrador`: solo se pinta para el Administrador (la vista lo
+ * comprueba además en el servidor).
  */
 export type EntradaDirecta = {
   grupo: GrupoDelMenu;
   etiqueta: string;
   clave: string;
-} & ({ pagina: string } | { global: string });
+  soloAdministrador?: boolean;
+} & ({ pagina: string } | { global: string } | { vista: `/${string}` });
 
 export const ENTRADAS_DIRECTAS: EntradaDirecta[] = [
   { grupo: "Portada", etiqueta: "Portada", clave: "pagina-inicio", pagina: "inicio" },
@@ -169,6 +172,8 @@ export const ENTRADAS_DIRECTAS: EntradaDirecta[] = [
     clave: "global-seo-empresa",
     global: "seo",
   },
+  // «Ayuda» (tanda 31, T7): el manual del panel, para todo el personal (`components/admin/ayuda/`).
+  { grupo: "Configuración", etiqueta: "Ayuda", clave: "vista-ayuda", vista: "/ayuda" },
 ];
 
 /**
@@ -251,6 +256,7 @@ export const SUELTAS_DE_SISTEMA: Record<string, string> = {
   users: "Usuarios",
   "registro-actividad": "Registro de actividad",
   "apariencia-panel": "Apariencia del panel",
+  "vista-ayuda": "Ayuda",
 };
 
 const GRUPOS_DE_SISTEMA = new Set([AJUSTES_DEL_SITIO, ...Object.values(SUELTAS_DE_SISTEMA)]);

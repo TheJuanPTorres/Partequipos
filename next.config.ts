@@ -76,6 +76,8 @@ const nextConfig: NextConfig = {
       "node_modules/@img/sharp-linux-x64/**/*",
       "node_modules/@img/sharp-libvips-linux-x64/**/*",
     ],
+    // Textos que el panel lee de `docs/entregables/` en tiempo de petición (Ayuda y Acerca del sitio).
+    "/admin/**": ["docs/entregables/**/*.md", "docs/entregables/documentos.json"],
   },
   /*
    * Bloqueo de indexación por cabecera HTTP.

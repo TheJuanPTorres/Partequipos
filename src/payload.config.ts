@@ -211,6 +211,11 @@ export default buildConfig({
        */
       Nav: "/components/admin/Nav",
       /*
+       * «¿Cómo se usa?» en la cabecera de cada lista y ficha: enlace a su apartado del manual
+       * (`<!-- ayuda: slug -->` en `docs/entregables/`; `src/lib/ayuda/manual.test.ts`).
+       */
+      actions: ["/components/admin/ayuda/ComoSeUsa"],
+      /*
        * Traduce los avisos emergentes que Payload escribe en inglés en su código (el de reordenar
        * filas del orden por arrastre, errores de petición): `src/lib/panel/avisosEnIngles.ts`.
        */
@@ -233,6 +238,11 @@ export default buildConfig({
          * de «solicitudes» solo cuenta. docs/diseno/decisiones-panel.md §23.
          */
         dashboard: { Component: "/components/admin/portada/Portada" },
+        /*
+         * «Ayuda» (tanda 31, T7): el manual del panel de D (`docs/entregables/`), navegable y con
+         * buscador, para todo el personal.
+         */
+        ayuda: { Component: "/components/admin/ayuda/AyudaDelPanel", path: "/ayuda" },
       },
     },
   },

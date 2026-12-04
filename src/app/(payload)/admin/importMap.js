@@ -81,6 +81,7 @@ import { default as default_965175d01b56876a09418037afb35340 } from '../../../co
 import { default as default_dfe4008080d895d460898c3a6155e9ba } from '../../../components/admin/Icon'
 import { default as default_91a09b539d3c86b0aebf520e7564ce08 } from '../../../components/admin/Logo'
 import { default as default_426d496ad050846e3e363b775e19801e } from '../../../components/admin/TraducirAvisos'
+import { default as default_7bf832f8f048dc261bbbd69513f7439f } from '../../../components/admin/avisos/PilaAvisos'
 import { default as default_45bafba0e5836e37b7c2606d5d305236 } from '../../../components/admin/tema/TemaPanel'
 import { ManejadorSubidaDirecta as ManejadorSubidaDirecta_50ab0ed780cf9cdd6f7f88ce54f9a956 } from '../../../components/admin/ManejadorSubidaDirecta'
 import { default as default_f96219a7d8f8d4b4be2a5fe5a468a16d } from '../../../components/admin/acceso/Acceso'
@@ -173,6 +174,7 @@ export const importMap = {
   "/components/admin/Icon#default": default_dfe4008080d895d460898c3a6155e9ba,
   "/components/admin/Logo#default": default_91a09b539d3c86b0aebf520e7564ce08,
   "/components/admin/TraducirAvisos#default": default_426d496ad050846e3e363b775e19801e,
+  "/components/admin/avisos/PilaAvisos#default": default_7bf832f8f048dc261bbbd69513f7439f,
   "/components/admin/tema/TemaPanel#default": default_45bafba0e5836e37b7c2606d5d305236,
   "/components/admin/ManejadorSubidaDirecta#ManejadorSubidaDirecta": ManejadorSubidaDirecta_50ab0ed780cf9cdd6f7f88ce54f9a956,
   "/components/admin/acceso/Acceso#default": default_f96219a7d8f8d4b4be2a5fe5a468a16d,

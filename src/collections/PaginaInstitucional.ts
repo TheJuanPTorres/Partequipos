@@ -1076,7 +1076,7 @@ export const PaginaInstitucional: CollectionConfig = {
             "titulo",
             "Título (solo para lectores de pantalla)",
             "Nuestras sedes",
-            "ux-9 no pinta título en esta sección; este lo leen los lectores de pantalla.",
+            "Esta sección no pinta título; este lo leen los lectores de pantalla.",
           ),
         ],
       },

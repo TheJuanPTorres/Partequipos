@@ -298,6 +298,8 @@
 /* La esquina roja recortada, arriba a la izquierda. */
 .esquina {
   position: absolute;
+  /* Por encima de la foto y del vídeo del efecto (tanda 29, T2): como en la tarjeta normal. */
+  z-index: 1;
   top: 0;
   left: 0;
   width: 40px;

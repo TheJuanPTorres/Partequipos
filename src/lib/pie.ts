@@ -51,40 +51,24 @@ export function redDelPie(url: string): RedPie | null {
 }
 
 /**
- * Orden de las redes en el pie: el de ux-9 (LinkedIn, X, Facebook, TikTok y
- * YouTube, export 2178 del 2026-10-05) y después Instagram, que ux-9 no pinta
- * pero el cliente tiene. No depende del orden en que se escriban en el panel.
- */
-export const ORDEN_REDES: readonly RedPie[] = [
-  "LinkedIn",
-  "X",
-  "Facebook",
-  "TikTok",
-  "YouTube",
-  "Instagram",
-  "WhatsApp",
-];
-
-/**
- * Las redes del panel que el pie pinta, en el orden de ux-9. Si una red se
- * repite, sale la primera; las que el pie no sabe pintar se quedan solo en el
- * JSON-LD `sameAs`. WhatsApp (2026-10-22) no es una red del panel: sale del
- * número de la empresa, al final, y no entra en el `sameAs`.
+ * Las redes del panel que el pie pinta, EN EL ORDEN DEL PANEL (tanda 29 t3, 2026-12-03: JP las
+ * ordena arrastrando las filas de «Redes sociales»; hasta entonces el pie imponía el orden de
+ * ux-9 y el arrastre no tenía efecto). Si una red se repite, sale la primera; las que el pie no
+ * sabe pintar se quedan solo en el JSON-LD `sameAs`. WhatsApp (2026-10-22) no es una red del
+ * panel: sale del número de la empresa, siempre al final, y no entra en el `sameAs`.
  */
 export function redesDelPie(
   urls: readonly string[],
   whatsapp?: string | null,
 ): { nombre: RedPie; url: string }[] {
-  const porRed = new Map<RedPie, string>();
-  if (whatsapp?.trim()) porRed.set("WhatsApp", enlaceWhatsApp(whatsapp));
+  const redes: { nombre: RedPie; url: string }[] = [];
   for (const url of urls) {
     const nombre = redDelPie(url);
-    if (nombre && !porRed.has(nombre)) porRed.set(nombre, url.trim());
+    if (nombre && nombre !== "WhatsApp" && !redes.some((r) => r.nombre === nombre))
+      redes.push({ nombre, url: url.trim() });
   }
-  return ORDEN_REDES.flatMap((nombre) => {
-    const url = porRed.get(nombre);
-    return url ? [{ nombre, url }] : [];
-  });
+  if (whatsapp?.trim()) redes.push({ nombre: "WhatsApp", url: enlaceWhatsApp(whatsapp) });
+  return redes;
 }
 
 /** Una dirección https:// del propio sitio (partequipos.com o el dominio publicado): no es externa. */

@@ -3150,6 +3150,196 @@ try {
     }
 
     /*
+     * Modo `menu-orden` (tanda 29 t4): «Ordenar menú» del menú lateral, CON EL TECLADO. Abre el
+     * editor, baja el primer grupo con «Bajar…» (Enter), comprueba el anuncio `aria-live`, que
+     * el orden cambia y que se guarda (recarga y relee), y lo RESTAURA con «Restaurar orden»
+     * (comprueba que vuelve al de antes). «Listo» devuelve el foco a «Ordenar menú». Captura el
+     * editor a este ancho y, a 1440, también a 768 y con zoom al 200 % (ventana de 720 × 450).
+     * Escribe solo la preferencia de orden del editor, y la deja vacía.
+     */
+    if (MODO === "menu-orden") {
+      const abrirMenu = async () => {
+        const toggler = pagina
+          .locator(
+            ancho.movil ? ".app-header__mobile-nav-toggler" : ".template-default__nav-toggler",
+          )
+          .first();
+        if (!(await pagina.locator(".nav--nav-open").count()))
+          await toggler.click().catch(() => {});
+        await pagina.waitForTimeout(1000);
+      };
+      const gruposMenu = () =>
+        pagina.evaluate(() =>
+          [...document.querySelectorAll(".nav-group__label")].map((g) => g.textContent.trim()),
+        );
+      await pagina.goto(`${base}/admin`, { waitUntil: "networkidle" });
+      await abrirMenu();
+      const antes = await gruposMenu();
+      const boton = pagina.getByRole("button", { name: "Ordenar menú" });
+      await boton.scrollIntoViewIfNeeded();
+      await boton.focus();
+      await pagina.keyboard.press("Enter");
+      await pagina.waitForSelector(".pq-orden-menu", { timeout: 10_000 });
+      const focoTitulo = await pagina.evaluate(() => document.activeElement?.id);
+      await pagina.screenshot({ path: path.join(salida, `menu-orden-${ancho.nombre}.png`) });
+      if (!ancho.movil) {
+        for (const [nombre, vp] of [
+          ["768", { width: 768, height: 1024 }],
+          ["1440-zoom200", { width: 720, height: 450 }],
+        ]) {
+          await pagina.setViewportSize(vp);
+          await pagina.waitForTimeout(800);
+          // Payload cierra el menú al cambiar de tamaño: se reabre (el editor sigue abierto dentro).
+          await abrirMenu();
+          const visible = await pagina.locator(".pq-orden-menu").isVisible();
+          const desborde = await pagina.evaluate(() => {
+            const s = document.querySelector(".pq-orden-menu");
+            return s ? s.scrollWidth - s.clientWidth : null;
+          });
+          decir(
+            `  ${nombre}: editor visible ${visible} · desbordamiento horizontal ${desborde} px`,
+          );
+          await pagina.screenshot({ path: path.join(salida, `menu-orden-${nombre}.png`) });
+          hallazgos.push({ pantalla: "menu-orden", ancho: nombre, visible, desborde });
+        }
+        await pagina.setViewportSize(ancho.viewport);
+        await pagina.waitForTimeout(500);
+        await abrirMenu();
+      }
+      const primero = antes[0];
+      await pagina.getByRole("button", { name: `Bajar ${primero}`, exact: true }).focus();
+      await pagina.keyboard.press("Enter");
+      await pagina.waitForTimeout(800);
+      const anuncio = await pagina.locator(".pq-orden-menu [role=status]").textContent();
+      const enEditor = await pagina.evaluate(() =>
+        [...document.querySelectorAll(".pq-orden-menu__fila--grupo .pq-orden-menu__nombre")].map(
+          (n) => n.textContent.trim(),
+        ),
+      );
+      const focoTrasMover = await pagina.evaluate(() =>
+        document.activeElement?.getAttribute("aria-label"),
+      );
+      await pagina.waitForTimeout(1500);
+      await pagina.reload({ waitUntil: "networkidle" });
+      await abrirMenu();
+      const trasRecargar = await gruposMenu();
+      await pagina.getByRole("button", { name: "Ordenar menú" }).click();
+      await pagina.getByRole("button", { name: "Restaurar orden" }).click();
+      await pagina.waitForTimeout(800);
+      const anuncioRestaurar = await pagina.locator(".pq-orden-menu [role=status]").textContent();
+      await pagina.getByRole("button", { name: "Listo" }).click();
+      await pagina.waitForTimeout(500);
+      const focoTrasListo = await pagina.evaluate(() =>
+        document.activeElement?.textContent?.trim(),
+      );
+      await pagina.waitForTimeout(1500);
+      await pagina.reload({ waitUntil: "networkidle" });
+      await abrirMenu();
+      const final = await gruposMenu();
+      const res = {
+        antes,
+        focoTitulo,
+        anuncio,
+        enEditor,
+        focoTrasMover,
+        trasRecargar,
+        anuncioRestaurar,
+        focoTrasListo,
+        final,
+      };
+      decir(`  menu-orden: ${JSON.stringify(res)}`);
+      const bien =
+        focoTitulo === "pq-orden-menu-titulo" &&
+        enEditor[1] === primero &&
+        trasRecargar[1] === primero &&
+        /posición 2/.test(anuncio ?? "") &&
+        focoTrasMover === `Bajar ${primero}` &&
+        focoTrasListo === "Ordenar menú" &&
+        JSON.stringify(final) === JSON.stringify(antes);
+      decir(`${bien ? "✓" : "✗"} menu-orden (${ancho.nombre})`);
+      hallazgos.push({ pantalla: "menu-orden", ancho: ancho.nombre, ...res, bien, errores });
+      await contexto.close();
+      continue;
+    }
+
+    /*
+     * Modo `redes` (tanda 29 t3): «Redes sociales» de «SEO y datos de la empresa». Arrastra la
+     * segunda fila por su asa por encima de la primera y lee el orden de las direcciones antes y
+     * después. NO guarda: sale de la página sin pulsar «Guardar».
+     */
+    if (MODO === "redes") {
+      await pagina.goto(`${base}/admin/globals/seo`, { waitUntil: "networkidle" });
+      await pagina.waitForSelector('input[name^="empresa.redes."]', { timeout: 30_000 });
+      await pagina.waitForTimeout(1500);
+      const leer = () =>
+        pagina.evaluate(() =>
+          [...document.querySelectorAll('input[name^="empresa.redes."][name$=".url"]')].map(
+            (i) => i.value,
+          ),
+        );
+      const antes = await leer();
+      // Las dos primeras filas a la vista antes de medir: fuera de pantalla no hay asa que coger.
+      await pagina.evaluate(() =>
+        document
+          .querySelector('input[name="empresa.redes.0.url"]')
+          ?.closest(".array-field")
+          ?.scrollIntoView({ block: "start" }),
+      );
+      await pagina.waitForTimeout(500);
+      const asas = await pagina.evaluate(() => {
+        const campo = document
+          .querySelector('input[name="empresa.redes.0.url"]')
+          ?.closest(".array-field");
+        const filas = campo ? [...campo.querySelectorAll(".array-field__draggable-rows > *")] : [];
+        return {
+          campo: !!campo,
+          clases: campo?.className ?? "",
+          filas: filas.length,
+          asas: filas.map((f) => {
+            const asa = f.querySelector(".collapsible__drag");
+            if (!asa) return null;
+            const r = asa.getBoundingClientRect();
+            const encima = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+            const cs = getComputedStyle(asa);
+            return {
+              caja: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)],
+              display: cs.display,
+              visible: cs.visibility,
+              encima: encima ? `${encima.tagName}.${encima.className}` : null,
+              dentro: !!encima && asa.contains(encima),
+              atributos: [...asa.attributes].map((a) => `${a.name}=${a.value}`).join(" "),
+            };
+          }),
+        };
+      });
+      decir(`  redes antes: ${JSON.stringify(antes)}`);
+      decir(`  asas: ${JSON.stringify(asas)}`);
+      const asa = pagina.locator(".array-field__draggable-rows > * .collapsible__drag");
+      if ((await asa.count()) >= 2) {
+        const a = await asa.nth(1).boundingBox();
+        const b = await asa.nth(0).boundingBox();
+        await pagina.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+        await pagina.mouse.down();
+        // dnd-kit se activa tras 5 px de movimiento: primero un paso corto, luego el recorrido.
+        await pagina.mouse.move(a.x + a.width / 2, a.y + a.height / 2 - 8, { steps: 4 });
+        for (let i = 1; i <= 20; i++)
+          await pagina.mouse.move(
+            a.x + a.width / 2,
+            a.y + a.height / 2 + ((b.y - 4 - a.y - a.height / 2) * i) / 20,
+          );
+        await pagina.waitForTimeout(300);
+        await pagina.mouse.up();
+        await pagina.waitForTimeout(1000);
+      }
+      const despues = await leer();
+      decir(`  redes después de arrastrar: ${JSON.stringify(despues)}`);
+      await pagina.screenshot({ path: path.join(salida, `redes-${ancho.nombre}.png`) });
+      hallazgos.push({ pantalla: "redes", ancho: ancho.nombre, antes, asas, despues, errores });
+      await contexto.close();
+      continue;
+    }
+
+    /*
      * Modo `arrastrar` (2026-11-09, #441): la lista de «Categorías de maquinaria nueva» tal como
      * entra el editor (desde el menú, sin `?sort`), con su asa por fila. A 1440, ARRASTRA la
      * última fila al principio, comprueba por su efecto que el índice de tipos y «Por tipo de

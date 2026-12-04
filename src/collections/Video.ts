@@ -33,7 +33,7 @@ export const Video: CollectionConfig = {
   labels: { singular: "Vídeo", plural: "Vídeos" },
   admin: {
     useAsTitle: "descripcion",
-    defaultColumns: ["filename", "descripcion", "decorativo"],
+    // Columnas y búsqueda: `src/lib/panel/listados.ts`.
     group: "Fotos y archivos",
     description: "Vídeos del sitio: MP4 o WebM, máximo 10 MB, con imagen de póster obligatoria.",
   },

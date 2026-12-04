@@ -224,12 +224,12 @@ export const PaginasIndice: GlobalConfig = {
           defaultValue: "provisional",
           required: true,
           options: [
-            { label: "Provisional (aviso sencillo)", value: "provisional" },
-            { label: "Diseño propio (excepción aprobada por dirección)", value: "propio" },
+            { label: "Aviso sencillo", value: "provisional" },
+            { label: "Con alternativas y «Avísame»", value: "propio" },
           ],
           admin: {
             description:
-              "«Provisional»: «Por ahora no hay unidades disponibles», con enlace a Contáctanos y WhatsApp. «Diseño propio»: el nuestro, con alternativas y «Avísame»; aprobado por dirección como excepción (2026-10-19), es el elegido en el sitio publicado.",
+              "«Aviso sencillo»: «Por ahora no hay unidades disponibles», con enlace a Contáctanos y WhatsApp. «Con alternativas»: las máquinas parecidas que sí hay y «Avísame cuando llegue una».",
           },
         },
       ],
@@ -270,8 +270,7 @@ export const PaginasIndice: GlobalConfig = {
       type: "group",
       label: "Página «Lubricantes» (la general)",
       admin: {
-        description:
-          "La página /lubricantes/ (plantilla de Andrés). Un campo vacío usa el texto del diseño.",
+        description: "La página /lubricantes/. Un campo vacío usa el texto del diseño.",
       },
       fields: [
         {
@@ -329,7 +328,7 @@ export const PaginasIndice: GlobalConfig = {
       label: "Página «Trabaja con nosotros»",
       admin: {
         description:
-          "La página /nosotros/trabaja-con-nosotros/ (plantilla de Andrés). Un campo vacío usa el texto del diseño. Las vacantes se leen de Buk: su interruptor está en «Vacantes de Buk».",
+          "La página /nosotros/trabaja-con-nosotros/. Un campo vacío usa el texto del diseño. Las vacantes se leen de Buk: su interruptor está en «Vacantes de Buk».",
       },
       fields: [
         {
@@ -400,8 +399,7 @@ export const PaginasIndice: GlobalConfig = {
       type: "group",
       label: "Blog",
       admin: {
-        description:
-          "El índice del blog usa la plantilla «Blog» de Andrés. El artículo, que Andrés no diseñó, tiene un diseño nuestro que se enciende aquí cuando se apruebe.",
+        description: "Textos e imagen del índice del blog (/noticias/) y de sus categorías.",
       },
       fields: [
         imagen(
@@ -418,12 +416,12 @@ export const PaginasIndice: GlobalConfig = {
           defaultValue: "provisional",
           required: true,
           options: [
-            { label: "Provisional (el de siempre)", value: "provisional" },
-            { label: "Diseño propio (pendiente de aprobación)", value: "propio" },
+            { label: "Sencillo", value: "provisional" },
+            { label: "Completo", value: "propio" },
           ],
           admin: {
             description:
-              "«Provisional»: el artículo sencillo de siempre. «Diseño propio»: cabecera baja con migas, imagen destacada, columna de lectura con índice fijo, barra de progreso, compartir, llamada a contactar y artículos relacionados. Cambiarlo actualiza todos los artículos.",
+              "Ya no tiene efecto. «Sencillo»: el artículo con su texto. «Completo»: cabecera baja con migas, imagen destacada, columna de lectura con índice fijo, barra de progreso, compartir, llamada a contactar y artículos relacionados. Cambiarlo actualiza todos los artículos.",
           },
         }),
       ],

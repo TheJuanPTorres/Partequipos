@@ -139,7 +139,14 @@ try {
   // la transición. Los enlaces se buscan solo entre los VISIBLES (hay otros repetidos u ocultos).
   const visible = (selector) => p.locator(selector).filter({ visible: true }).first();
   const enlaceMenu = () => visible("#nav-modelos-repuesto");
-  if ((await enlaceMenu().count()) === 0) {
+  // «En pantalla» = su caja empieza dentro de la ventana (con el menú cerrado queda fuera, a la izquierda).
+  const menuAbierto = async () => {
+    const caja = await enlaceMenu()
+      .boundingBox({ timeout: 2000 })
+      .catch(() => null);
+    return !!caja && caja.x >= 0;
+  };
+  if (!(await menuAbierto())) {
     await p
       .getByRole("button", { name: /menú|menu|navegaci/i })
       .first()

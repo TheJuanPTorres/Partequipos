@@ -45,7 +45,7 @@
  * - Modo `vista-rapida` (tanda 28 t1): la miniatura de una fila abre la ventana con sus fotos y
  *   datos (usadas, nuevas, modelos, marcas y artículos); teclado, «Siguiente», foco y 403 sin
  *   sesión; solo lee.
- * - Modo `orden` (JP, 2026-12-04): «Ordenar el menú» en tres zonas, a 1440×900, 1366×768, 1280×720,
+ * - Modo `orden-menu` (JP, 2026-12-04): «Ordenar el menú» en tres zonas, a 1440×900, 1366×768, 1280×720,
  *   720×450 y en el cajón a 390; cambia el orden y lo restaura.
  * - Modo `sinonimo` (#631): «Crear sinónimo» desde «Búsquedas sin resultado», por efecto; crea una
  *   búsqueda de prueba y devuelve «Sinónimos propios» a como estaba.
@@ -249,7 +249,7 @@ try {
       hasTouch: ancho.movil,
       locale: "es-CO",
       // Modo `barra`: vídeo de la pasada, para ver las animaciones (tanda 30, T3 v2).
-      ...(MODO === "barra" || MODO === "orden"
+      ...(MODO === "barra" || MODO === "orden-menu"
         ? { recordVideo: { dir: path.join(salida, `video-${ancho.nombre}`), size: ancho.viewport } }
         : {}),
     });
@@ -3124,7 +3124,7 @@ try {
      * abierto) y lo deja desplegado.
      */
     /*
-     * Modo `orden` (JP, 2026-12-04): «Ordenar el menú» en tres zonas. En escritorio, a 1440×900,
+     * Modo `orden-menu` (JP, 2026-12-04; `orden` ya era el del #379): «Ordenar el menú» en tres zonas. En escritorio, a 1440×900,
      * 1366×768, 1280×720 y 720×450 (1440 al 200 %): entrando con la barra PLEGADA, que se despliega
      * sola; la flecha desactivada con su globo; la cabecera fija, la lista con scroll propio sin
      * solaparse con la tarjeta del usuario; el desplazamiento automático al arrastrar cerca del
@@ -3132,7 +3132,7 @@ try {
      * devuelve la barra plegada. En móvil, lo mismo dentro del cajón. Además, el modo normal con
      * todos los grupos largos: scroll solo en el centro.
      */
-    if (MODO === "orden") {
+    if (MODO === "orden-menu") {
       const foto = (nombre) =>
         pagina.screenshot({ path: path.join(salida, `${nombre}-${ancho.nombre}.png`) });
       const medirOrden = () =>
@@ -3171,8 +3171,11 @@ try {
             scrollTop: lista ? Math.round(lista.scrollTop) : null,
             sombraArriba: marco?.getAttribute("data-sombra-arriba") ?? null,
             sombraAbajo: marco?.getAttribute("data-sombra-abajo") ?? null,
-            // La página entera no se desplaza por el menú.
-            desbordeY: document.documentElement.scrollHeight > innerHeight + 1,
+            // La tarjeta del menú cabe en la ventana (la PÁGINA sí puede ser más larga).
+            menuDesborda: (() => {
+              const t = document.querySelector(".pq-barra__tarjeta")?.getBoundingClientRect();
+              return t ? t.bottom > innerHeight + 1 || t.top < -1 : null;
+            })(),
           };
         });
       const anotar = async (pantalla, extra = {}) =>
@@ -3274,8 +3277,10 @@ try {
         const fila = pagina.locator(".pq-orden-menu__fila--grupo").first();
         const caja = await fila.boundingBox();
         const lista = await pagina.locator(".pq-orden-menu__lista").boundingBox();
-        let autodesplazo = null;
-        if (caja && lista && !cajon) {
+        // Con ratón también en el cajón (720×450). En el móvil táctil el arrastre nativo no existe:
+        // allí la vía son «Subir» y «Bajar» (medidas en `ordenando-teclado`).
+        let autodesplazo = ancho.movil ? "no aplica: táctil, sin arrastre nativo" : null;
+        if (caja && lista && !ancho.movil) {
           await pagina.mouse.move(caja.x + 20, caja.y + caja.height / 2);
           await pagina.mouse.down();
           await pagina.mouse.move(caja.x + 20, caja.y + caja.height / 2 + 12, { steps: 3 });

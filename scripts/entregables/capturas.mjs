@@ -9,9 +9,10 @@
  *
  * - Escritorio 1440 × 900 a 2x y móvil 390 a 2x. Nombres estables: `repuestos-modelo-NN-….png`.
  * - Los recuadros y números se dibujan aquí (no a mano) y se quitan después de cada captura.
- * - SOLO filas de prueba: el modelo se llama `QA-entregables-modelo`, sin datos reales. Si ya existe
- *   una de una pasada anterior, la reutiliza; borrarla es de un editor con permiso de borrado
- *   (o `npm run preview:ejecutar -- …` con un script de limpieza), nunca de este script.
+ * - Cada captura se RECORTA a la zona del paso (clip) y sale a 2x, legible al 100 %.
+ * - Los nombres que se ven son ejemplos realistas («Excavadora Caterpillar 320D»). Para guardar se usa
+ *   una fila «QA-hhmmss» que el script BORRA al terminar (solo si su nombre empieza por «QA-»); la
+ *   página pública que se enseña es la de un modelo real que ya existe.
  * - Salida: `<ENTREGABLES_SALIDA | ~/Desktop/partequipos-cierre/entregables>/capturas/`.
  * - Navegador: Chrome instalado (otra ruta con `CHROME_PATH`).
  */
@@ -41,14 +42,15 @@ const fallar = (m) => {
   process.exit(1);
 };
 
-// Cada pasada crea su propio modelo, con nombre único (los scripts no borran: borrar lo decide JP).
+// Cada pasada crea una fila con nombre único «QA-…» (solo para guardar) y la BORRA al terminar.
+// Lo que se ve en las capturas son ejemplos realistas, nunca el nombre de la fila de prueba.
 const ahora = new Date();
 const dos = (n) => String(n).padStart(2, "0");
-const sello = `${ahora.getUTCFullYear()}${dos(ahora.getUTCMonth() + 1)}${dos(ahora.getUTCDate())}-${dos(ahora.getUTCHours())}${dos(ahora.getUTCMinutes())}`;
-const NOMBRE = "QA-entregables-modelo";
-const MARCA = "Bobcat";
-const TIPO = "Miniexcavadora";
-const nombreUsado = `${NOMBRE}-${sello}`;
+const sello = `${dos(ahora.getUTCHours())}${dos(ahora.getUTCMinutes())}${dos(ahora.getUTCSeconds())}`;
+const EJEMPLO = "Excavadora Caterpillar 320D";
+const MARCA = "Caterpillar";
+const TIPO = /^Excavadoras? · Caterpillar$/i;
+const nombreUsado = `QA-${sello}`;
 const base = (process.argv[2] ?? "").replace(/\/$/, "");
 if (!base) fallar("Uso: npm run entregables:capturas -- <url del preview>");
 const { hostname, origin } = new URL(base);
@@ -121,7 +123,6 @@ const navegador = await chromium.launch({
   headless: true,
 });
 try {
-  // --- Panel, escritorio 1440 × 900 a 2x ---
   const ctx = await navegador.newContext({
     viewport: { width: 1440, height: 900 },
     deviceScaleFactor: 2,
@@ -138,37 +139,35 @@ try {
     p.locator('button[type="submit"]').click(),
   ]);
 
-  // 01 · lista de Modelos
+  // 01 · menú Repuestos y lista de Modelos (zona: menú y cabecera de la lista)
   await p.goto(`${base}/admin/collections/modelos-repuesto`, { waitUntil: "networkidle" });
-  // 1 = el título de la lista, 2 = el botón «Crear», 3 = el buscador. Si alguno no está visible, se dice.
   const visibles = [];
   for (const [loc, n] of [
-    [p.locator("h1").first(), 1],
+    [p.getByRole("link", { name: /^Modelos$/ }).first(), 1],
     [p.getByText("Crear", { exact: true }).first(), 2],
-    [p.locator('input[type="text"]').first(), 3],
   ]) {
     if (await loc.isVisible().catch(() => false)) visibles.push({ loc, n });
     else decir(`· sin recuadro ${n}: elemento no visible`);
   }
-  await capturar(p, "repuestos-modelo-01-lista", visibles);
+  await capturar(p, "repuestos-modelo-01-lista", visibles, {
+    clip: { x: 0, y: 0, width: 1000, height: 460 },
+  });
 
   // 02 · formulario vacío
   await p.goto(`${base}/admin/collections/modelos-repuesto/create`, { waitUntil: "networkidle" });
-  await capturar(p, "repuestos-modelo-02-formulario", [{ loc: p.locator("#field-nombre"), n: 1 }]);
+  await capturar(p, "repuestos-modelo-02-formulario", [{ loc: p.locator("#field-nombre"), n: 1 }], {
+    clip: { x: 260, y: 70, width: 1180, height: 430 },
+  });
 
-  // 03 · formulario completo (marca y tipo: la primera opción que haya)
-  // Si ya hay filas de pasadas anteriores, un número al final evita el choque de nombre y dirección web.
-  await p.locator("#field-nombre").fill(nombreUsado);
-  // Los tipos que ofrece el panel dependen de la marca elegida: tras elegirla hay que esperar a que
-  // se recarguen, o se coge un tipo de otra marca («El tipo … es de otra marca»).
-  // Marca y tipo CONCRETOS que casan (los del ejemplo del capítulo), elegidos por su nombre.
-  // Hay varios tipos con el mismo nombre (uno por marca) y la lista tarda en filtrarse por la marca
-  // elegida. Se espera a que, con el nombre escrito, quede UNA sola opción: la de esa marca.
-  const elegir = async (campo, texto) => {
-    const opciones = p.locator(".rs__option").filter({ hasText: new RegExp(`^${texto}$`, "i") });
+  // 03 · formulario completo, con un ejemplo realista
+  await p.locator("#field-nombre").fill(EJEMPLO);
+  // Hay varios tipos con el mismo nombre (uno por marca): se elige por su etiqueta «Tipo · Marca» y
+  // se espera a que quede UNA sola opción.
+  const elegir = async (campo, texto, consulta) => {
+    const opciones = p.locator(".rs__option").filter({ hasText: texto });
     for (let intento = 0; intento < 12; intento++) {
       await p.locator(`#field-${campo}`).click();
-      await p.keyboard.type(texto);
+      await p.keyboard.type(consulta);
       await p.waitForTimeout(1500);
       if ((await opciones.count()) === 1) {
         await opciones.first().click();
@@ -178,16 +177,22 @@ try {
       await p.waitForTimeout(1000);
     }
     fallar(
-      `«${texto}» en «${campo}»: la lista no quedó con una sola opción (¿no existe o no se filtra por la marca?).`,
+      `«${consulta}» en «${campo}»: la lista no quedó con una sola opción (¿no existe o no se filtra por la marca?).`,
     );
   };
-  await elegir("marca", MARCA);
+  await elegir("marca", new RegExp(`^${MARCA}$`, "i"), MARCA);
   await p.waitForLoadState("networkidle");
-  await elegir("tipo", TIPO);
-  await p.locator("#field-codigo").fill("QA-000");
+  await elegir("tipo", TIPO, "Excavadora");
+  await p.locator("#field-codigo").fill("320D");
   await p
     .locator("#field-descripcion")
-    .fill("Modelo de prueba para el manual. No es una máquina real.");
+    .fill(
+      "Excavadora hidráulica de 20 toneladas, muy usada en obra civil y movimiento de tierras.",
+    );
+  const limite = await p.locator("#field-descripcion").evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return r.bottom + scrollY;
+  });
   await capturar(
     p,
     "repuestos-modelo-03-completo",
@@ -198,57 +203,95 @@ try {
       { loc: p.locator("#field-codigo"), n: 4 },
       { loc: p.locator("#field-descripcion"), n: 5 },
     ],
-    { fullPage: true },
+    { fullPage: true, clip: { x: 260, y: 70, width: 1180, height: Math.ceil(limite - 50) } },
   );
 
-  // Guardar y comprobar el aviso (el paso 8 del capítulo)
-  const guardar = async () => {
-    await p.evaluate(() => window.scrollTo(0, 0));
-    await p
-      .getByRole("button", { name: /^Guardar$/ })
+  // Para guardar, el nombre pasa a ser el de la fila de prueba (que se borrará al final)
+  await p.locator("#field-nombre").fill(nombreUsado);
+  await p.evaluate(() => window.scrollTo(0, 0));
+  await p
+    .getByRole("button", { name: /^Guardar$/ })
+    .first()
+    .click();
+  // Guardado = la dirección pasa a /modelos-repuesto/<id> o aparece «Ver en el sitio»
+  const guardado = await Promise.any([
+    p.waitForURL(/\/collections\/modelos-repuesto\/\d+/, { timeout: 15_000 }),
+    p
+      .getByRole("link", { name: /Ver en el sitio/i })
       .first()
-      .click();
-    // Guardado = la dirección pasa a /modelos-repuesto/<id> o aparece «Ver en el sitio»
-    // (el aviso «creado correctamente» se cierra solo y no es fiable).
-    return Promise.any([
-      p.waitForURL(/\/collections\/modelos-repuesto\/\d+/, { timeout: 15_000 }),
-      p
-        .getByRole("link", { name: /Ver en el sitio/i })
-        .first()
-        .waitFor({ timeout: 15_000 }),
-    ])
-      .then(() => true)
-      .catch(() => false);
-  };
-  const guardado = await guardar();
+      .waitFor({ timeout: 15_000 }),
+  ])
+    .then(() => true)
+    .catch(() => false);
   if (!guardado) {
-    // Diagnóstico: qué dice el panel y una captura del estado (sin datos reales: es la fila de prueba).
     const avisos = await p
       .locator(".Toastify, .field-error, .tooltip--show, [role='alert']")
       .allInnerTexts()
       .catch(() => []);
     decir(`· el guardado no confirmó. Avisos del panel: ${JSON.stringify(avisos)}`);
     await p.screenshot({ path: path.join(salida, "_depuracion-guardado.png"), fullPage: true });
-  }
-  if (!guardado)
     fallar("El modelo no se guardó (ver _depuracion-guardado.png y los avisos de arriba).");
-  decir("✓ guardado con aviso");
+  }
+  decir("✓ guardado");
+  const idFila = (p.url().match(/modelos-repuesto\/(\d+)/) ?? [])[1];
 
-  // Dirección pública del modelo: la que da «Ver en el sitio»
+  // 04 · zona de acciones del modelo guardado (sin el título, que lleva el nombre de la fila de prueba)
+  const verSitio = p.getByRole("link", { name: /Ver en el sitio/i }).first();
+  await verSitio.waitFor();
+  const caja = await verSitio.boundingBox();
+  await capturar(p, "repuestos-modelo-04-guardado", [{ loc: verSitio, n: 1 }], {
+    clip: { x: Math.max(0, caja.x - 360), y: Math.max(0, caja.y - 50), width: 760, height: 110 },
+  });
+
+  // Borrar la fila de prueba (solo si su nombre empieza por «QA-»)
+  try {
+    if (idFila) {
+      const api = `${base}/api/modelos-repuesto/${idFila}`;
+      const fila = await (await ctx.request.get(api)).json();
+      if (typeof fila.nombre === "string" && fila.nombre.startsWith("QA-")) {
+        const r = await ctx.request.delete(api);
+        decir(
+          r.ok()
+            ? `✓ fila de prueba ${idFila} borrada`
+            : `· no se pudo borrar la fila ${idFila} (HTTP ${r.status()}): anotarla para la lista de JP`,
+        );
+      } else decir(`· la fila ${idFila} no es de prueba: NO se borra`);
+    }
+  } catch (e) {
+    decir(`· no se pudo borrar la fila ${idFila}: ${e.message}`);
+  }
+
+  // Página pública de un modelo REAL que ya existe (el 320D de Caterpillar)
+  await p.goto(`${base}/admin/collections/modelos-repuesto?search=320D`, {
+    waitUntil: "networkidle",
+  });
+  const fila = p
+    .locator("tbody tr")
+    .filter({ hasText: /Caterpillar/i })
+    .filter({ hasText: /320D/i })
+    .first();
+  if (!(await fila.isVisible().catch(() => false)))
+    fallar(
+      "No encuentro un modelo real «Caterpillar 320D» en el preview para la captura de la web.",
+    );
+  await fila.locator("a").first().click();
+  await p.waitForURL(/\/collections\/modelos-repuesto\/\d+/);
   const enlace = await p
     .getByRole("link", { name: /Ver en el sitio/i })
     .first()
     .getAttribute("href");
-  if (!enlace) fallar("No encuentro «Ver en el sitio» en el modelo guardado.");
+  if (!enlace) fallar("No encuentro «Ver en el sitio» en el modelo real.");
   const url = new URL(enlace, base).toString();
 
-  // 04 · web, escritorio
+  // 05 · web, escritorio
   const web = await ctx.newPage();
   await web.goto(url, { waitUntil: "networkidle" });
-  await capturar(web, "repuestos-modelo-04-web", [], { fullPage: false });
+  await capturar(web, "repuestos-modelo-05-web", [], {
+    clip: { x: 200, y: 80, width: 1040, height: 600 },
+  });
   await ctx.close();
 
-  // 05 · web, móvil 390
+  // 06 · web, móvil 390 (solo la parte de arriba)
   const movil = await navegador.newContext({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
@@ -259,15 +302,11 @@ try {
   await instalarDerivacion(movil, origin, bypass);
   const m = await movil.newPage();
   await m.goto(url, { waitUntil: "networkidle" });
-  // Solo la parte de arriba: más abajo salen tarjetas con imágenes de prueba del preview.
-  await capturar(m, "repuestos-modelo-05-web-movil", [], {
+  await capturar(m, "repuestos-modelo-06-web-movil", [], {
     clip: { x: 0, y: 0, width: 390, height: 620 },
   });
   await movil.close();
-  const idFila = (p.url().match(/modelos-repuesto\/(\d+)/) ?? [])[1] ?? "desconocido";
-  decir(
-    `Listo. Capturas en ${salida}. Fila de prueba: «${nombreUsado}», id ${idFila} (apuntar para la lista de JP; no se borra aquí).`,
-  );
+  decir(`Listo. Capturas en ${salida}. Modelo real enseñado: ${url}`);
 } finally {
   await navegador.close();
 }

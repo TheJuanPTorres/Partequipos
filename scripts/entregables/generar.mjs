@@ -10,7 +10,6 @@
  * Salida (FUERA del repositorio): Desktop/partequipos-cierre/entregables/ (`ENTREGABLES_SALIDA` la cambia).
  * Las capturas se leen de <salida>/capturas/ y las genera `npm run entregables:capturas`.
  */
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -27,10 +26,23 @@ const salida =
 const config = JSON.parse(fs.readFileSync(path.join(fuente, "documentos.json"), "utf8"));
 const decir = (t) => process.stdout.write(`${t}\n`);
 
-const commit = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: raiz })
-  .toString()
-  .trim();
-const fecha = new Date().toISOString().slice(0, 10);
+const MESES = [
+  "enero",
+  "febrero",
+  "marzo",
+  "abril",
+  "mayo",
+  "junio",
+  "julio",
+  "agosto",
+  "septiembre",
+  "octubre",
+  "noviembre",
+  "diciembre",
+];
+const hoy = new Date();
+/** «diciembre de 2026»: lo único que lleva la versión del cliente (sin día ni revisión). */
+const fecha = MESES[hoy.getMonth()] + " de " + hoy.getFullYear();
 
 fs.mkdirSync(path.join(salida, "capturas"), { recursive: true });
 fs.mkdirSync(path.join(salida, "marca"), { recursive: true });
@@ -53,6 +65,29 @@ function leerFuente(doc) {
     .join("\n\n");
 }
 
+/**
+ * Dos capturas lado a lado (escritorio ancho, móvil estrecho): una línea
+ * `[[lado-a-lado: capturas/a.png | capturas/b.png | Pie de la figura]]`.
+ * PDF: rejilla de Typst. Word: tabla de dos celdas.
+ */
+const LADO = /^\[\[lado-a-lado:\s*([^|\]]+?)\s*\|\s*([^|\]]+?)\s*\|\s*([^\]]*?)\s*\]\]\s*$/gm;
+function ladoAlado(md, para) {
+  return md.replace(LADO, (_, a, b, pie) => {
+    if (para === "typst") {
+      const caja = (f) =>
+        `box(stroke: 0.6pt + rgb("#d0d0d0"), radius: 3pt, clip: true, image("capturas/${path.basename(f)}", width: 100%))`;
+      return [
+        "",
+        "```{=typst}",
+        `#figure(grid(columns: (10.6cm, 5.4cm), column-gutter: 0.5cm, align: top, ${caja(a)}, ${caja(b)}), caption: [${pie}], kind: "lado", supplement: none)`,
+        "```",
+        "",
+      ].join("\n");
+    }
+    return `\n| ![](${a}){width=10.2cm} | ![](${b}){width=5cm} |\n|:--|:--|\n\n*${pie}*\n`;
+  });
+}
+
 /** Las imágenes que cita el Markdown, como Blob para Pandoc (Word). */
 function imagenesDe(md) {
   const files = {};
@@ -68,8 +103,8 @@ function imagenesDe(md) {
 async function pdf(id, doc, md) {
   const r = await convert(
     { from: "markdown+smart", to: "typst", wrap: "none" },
-    md,
-    imagenesDe(md),
+    ladoAlado(md, "typst"),
+    imagenesDe(ladoAlado(md, "docx")),
   );
   if (r.stderr?.includes("ERROR")) throw new Error(r.stderr);
   const cambios = doc.cambios
@@ -80,7 +115,7 @@ async function pdf(id, doc, md) {
   const principal = `#import "plantilla.typ": documento
 #show: documento.with(
   titulo: ${q(doc.titulo)}, subtitulo: ${q(doc.subtitulo)}, version: ${q(doc.version)},
-  fecha: ${q(fecha)}, autor: ${q(config.autor)}, commit: ${q(commit)},
+  fecha: ${q(fecha)}, autor: ${q(config.autor)}, 
   cambios: (${cambios}),
 )
 ${r.stdout}`;
@@ -93,7 +128,7 @@ ${r.stdout}`;
 
 /** Letra y colores de la marca en el .docx de Pandoc, y encabezado y pie con la página. */
 async function word(id, doc, md) {
-  const meta = `---\ntitle: ${JSON.stringify(doc.titulo)}\nsubtitle: ${JSON.stringify(doc.subtitulo)}\nauthor: ${JSON.stringify(config.autor)}\ndate: ${JSON.stringify(`${fecha} · versión ${doc.version} · revisión ${commit}`)}\nlang: es-CO\n---\n\n`;
+  const meta = `---\ntitle: ${JSON.stringify(doc.titulo)}\nsubtitle: ${JSON.stringify(doc.subtitulo)}\nauthor: ${JSON.stringify(config.autor)}\ndate: ${JSON.stringify(`${fecha} · versión ${doc.version}`)}\nlang: es-CO\n---\n\n`;
   const r = await convert(
     {
       from: "markdown+smart",
@@ -104,8 +139,8 @@ async function word(id, doc, md) {
       "number-sections": true,
     },
     // El sistema de ficheros de pandoc-wasm no crea carpetas: las imágenes van planas (sin «capturas/»).
-    meta + md.replaceAll("](capturas/", "]("),
-    imagenesDe(md),
+    meta + ladoAlado(md, "docx").replaceAll("](capturas/", "]("),
+    imagenesDe(ladoAlado(md, "docx")),
   );
   const zip = await JSZip.loadAsync(await r.files[`${id}.docx`].arrayBuffer());
   let estilos = await zip.file("word/styles.xml").async("string");
@@ -130,7 +165,7 @@ async function word(id, doc, md) {
   );
   zip.file(
     "word/footer1.xml",
-    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ${ns}><w:p><w:pPr><w:jc w:val="right"/></w:pPr><w:r><w:rPr><w:color w:val="6B6B6B"/><w:sz w:val="17"/></w:rPr><w:t xml:space="preserve">${fecha} · revisión ${commit} · página </w:t></w:r><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>`,
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ${ns}><w:p><w:pPr><w:jc w:val="right"/></w:pPr><w:r><w:rPr><w:color w:val="6B6B6B"/><w:sz w:val="17"/></w:rPr><w:t xml:space="preserve">Versión ${doc.version} · ${fecha} · página </w:t></w:r><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>`,
   );
   let rels = await zip.file("word/_rels/document.xml.rels").async("string");
   rels = rels.replace(

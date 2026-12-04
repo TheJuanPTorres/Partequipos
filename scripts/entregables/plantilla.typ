@@ -11,7 +11,6 @@
   version: "",
   fecha: "",
   autor: "",
-  commit: "",
   cambios: (),
   cuerpo,
 ) = {
@@ -19,13 +18,12 @@
   set text(font: ("Inter", "Arial"), size: 10.5pt, lang: "es", fill: tinta)
   set par(justify: false, leading: 0.7em, spacing: 1.1em)
 
-  // PORTADA
+  // PORTADA: fondo blanco, logotipo en color
   page(margin: 0pt, header: none, footer: none)[
-    #rect(width: 100%, height: 9cm, fill: tinta)[
-      #pad(x: 2.2cm, top: 2.2cm)[
-        #image("marca/logo.png", width: 6cm, alt: "Logotipo de Partequipos")
-      ]
+    #pad(x: 2.2cm, top: 2.6cm)[
+      #image("marca/logo.png", width: 7cm, alt: "Logotipo de Partequipos")
     ]
+    #v(5.5cm)
     #rect(width: 100%, height: 0.35cm, fill: rojo)
     #pad(x: 2.2cm, top: 1.6cm)[
       #text(size: 30pt, weight: "bold", fill: tinta)[#titulo]
@@ -39,7 +37,6 @@
         text(fill: gris)[Versión], [#version],
         text(fill: gris)[Fecha], [#fecha],
         text(fill: gris)[Autor], [#autor],
-        text(fill: gris)[Código fuente], [Partequipos, revisión #commit],
       )
     ]
   ]
@@ -72,7 +69,7 @@
         set text(size: 8.5pt, fill: gris)
         grid(
           columns: (1fr, auto),
-          [Partequipos · #titulo], [Versión #version],
+          [Partequipos · #titulo], [],
         )
         v(-0.3em)
         line(length: 100%, stroke: 0.6pt + rojo)
@@ -85,7 +82,7 @@
         v(-0.3em)
         grid(
           columns: (1fr, auto),
-          [Documento regenerable: #fecha · revisión #commit],
+          [Versión #version · #fecha],
           [Página #counter(page).display()],
         )
       }
@@ -135,6 +132,7 @@
     ]
   ]
   show figure.where(kind: table): set block(breakable: true)
+  set table.cell(align: left + top)
   set table(
     stroke: 0.5pt + rgb("#d8d8d8"),
     inset: 6pt,

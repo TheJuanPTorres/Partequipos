@@ -1,7 +1,9 @@
 # Primeros pasos: entrar al panel
 
-> **Probado el: PENDIENTE (se rellena al ejecutar los pasos en el preview), versión \<commit\>.**
-> **Borrador de texto: faltan las capturas y comprobar cada etiqueta en pantalla.**
+<!-- Registro interno:
+Probado el: PENDIENTE (se rellena al ejecutar los pasos en el preview), versión \<commit\>.
+Borrador de texto: faltan las capturas y comprobar cada etiqueta en pantalla.
+-->
 
 El **panel** es la página privada donde cambias los textos, las fotos y los productos de la web. Aquí aprendes a entrar y a moverte por la portada.
 

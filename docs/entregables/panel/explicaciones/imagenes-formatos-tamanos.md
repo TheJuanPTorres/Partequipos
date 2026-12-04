@@ -1,7 +1,9 @@
 # Imágenes: formatos y tamaños
 
-> **Probado el: PENDIENTE (se rellena al ejecutar los pasos en el preview), versión \<commit\>.**
-> **Borrador de texto: es una explicación, no lleva capturas.**
+<!-- Registro interno:
+Probado el: PENDIENTE (se rellena al ejecutar los pasos en el preview), versión \<commit\>.
+Borrador de texto: es una explicación, no lleva capturas.
+-->
 
 Esta página explica qué fotos y archivos acepta el panel y por qué rechaza algunos.
 

@@ -1,8 +1,6 @@
 # Repuestos: añadir un modelo
 
-> **Probado el 2026-12-02, versión 7c117097** (preview del panel, cuenta de editor, modelo de prueba «QA-»).
->
-> **Pendiente de la siguiente tanda de capturas:** el recuadro 2 (botón **Crear**) de la primera imagen.
+<!-- Registro interno: probado el 2026-12-02, versión 7c117097, en el preview; las capturas se regeneran con npm run entregables:capturas. -->
 
 Un **modelo** es una máquina concreta de una marca, por ejemplo «Excavadora Caterpillar 320D». Cada modelo tiene su propia página en la web, con su foto, su descripción y el formulario para cotizar repuestos.
 
@@ -28,7 +26,7 @@ Cuando un cliente busca repuestos para su máquina, entra por la marca, elige el
 
 3. Escribe el **Nombre**: como quieres que salga en la página, por ejemplo «Excavadora Caterpillar 320D». El campo **Dirección web** (a la derecha) se rellena solo al guardar, a partir del nombre. No hace falta escribirlo.
 
-4. Elige la **Marca** en el desplegable. Después elige el **Tipo de equipo**: cada tipo se muestra con su marca («Miniexcavadora · Bobcat»), así que no los confundes. Solo aparecen los tipos de esa marca. Si cambias la marca, vuelve a elegir el tipo.
+4. Elige la **Marca** en el desplegable. Después elige el **Tipo de equipo**: cada tipo se muestra con su marca («Excavadora · Caterpillar»), así que no los confundes. Solo aparecen los tipos de esa marca. Si cambias la marca, vuelve a elegir el tipo.
 
 5. Si lo tienes, escribe el **Código** («320D») y, solo si el tipo tiene series, la **Serie**.
 
@@ -40,14 +38,14 @@ Cuando un cliente busca repuestos para su máquina, entra por la marca, elige el
 
 8. Pulsa **Guardar**, arriba a la derecha. El título pasa a mostrar el modelo guardado y aparece el enlace **Ver en el sitio**. El modelo ya está en la lista.
 
+   ![Modelo guardado, con el enlace «Ver en el sitio»](capturas/repuestos-modelo-04-guardado.png)
+
 ## Resultado esperado y cómo comprobarlo en la web
 
 1. Con el modelo abierto, pulsa **Ver en el sitio**. Se abre la página pública del modelo en otra pestaña.
 2. Comprueba que ves el nombre, la foto y la descripción, y que el formulario de cotización aparece al final.
 
-![Página pública del modelo, en escritorio](capturas/repuestos-modelo-04-web.png)
-
-![Página pública del modelo, en el móvil](capturas/repuestos-modelo-05-web-movil.png)
+[[lado-a-lado: capturas/repuestos-modelo-05-web.png | capturas/repuestos-modelo-06-web-movil.png | Página pública de un modelo, en escritorio y en el móvil]]
 
 > La página puede tardar unos segundos en actualizarse. Si no ves el cambio, recarga con Ctrl + F5.
 

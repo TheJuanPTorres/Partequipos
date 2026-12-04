@@ -1,7 +1,9 @@
 # Qué es este manual y cómo leerlo
 
-> **Probado el: PENDIENTE (se rellena al recorrer la web en el preview), versión \<commit\>.**
-> **Borrador de texto: faltan las capturas.**
+<!-- Registro interno:
+Probado el: PENDIENTE (se rellena al recorrer la web en el preview), versión \<commit\>.
+Borrador de texto: faltan las capturas.
+-->
 
 Este manual te enseña a moverte por la web de Partequipos. Está pensado para el equipo comercial y la gerencia.
 

@@ -123,10 +123,24 @@ async function ir(p, ruta) {
  * Captura una zona. `marcas`: [{ loc, n }] (recuadros rojos numerados); `incluir`: localizadores extra
  * que deben caber en la zona; `ancho`/`alto`: tope en px de CSS. La zona es la unión de las cajas.
  */
+/** Payload solo pinta la pestaña activa: si el campo no está, se prueban las pestañas hasta que aparezca. */
+async function asegurar(p, loc) {
+  if ((await loc.count().catch(() => 0)) > 0) return;
+  const pestanas = p.locator(".tabs-field__tab-button, [role='tab']");
+  const n = await pestanas.count().catch(() => 0);
+  for (let i = 0; i < n; i++) {
+    await pestanas.nth(i).click({ timeout: 3000 }).catch(() => {});
+    await p.waitForTimeout(600);
+    await recorrer(p);
+    if ((await loc.count().catch(() => 0)) > 0) return;
+  }
+}
+
 async function captura(p, id, { marcas = [], incluir = [], ancho = ANCHO_MAX, alto = ALTO_MAX, margen = 28 }) {
   const dib = [];
   const todas = [];
   for (const { loc, n } of marcas) {
+    await asegurar(p, loc);
     const c = await caja(loc);
     if (c) {
       dib.push({ c, n });
@@ -134,6 +148,7 @@ async function captura(p, id, { marcas = [], incluir = [], ancho = ANCHO_MAX, al
     } else decir(`  · ${id}: sin recuadro ${n} (no se ve)`);
   }
   for (const loc of incluir) {
+    await asegurar(p, loc);
     const c = await caja(loc);
     if (c) todas.push(c);
   }
@@ -275,7 +290,7 @@ try {
 
   const ctx = await nuevoContexto();
   const p = await ctx.newPage();
-  p.on("dialog", (d) => d.dismiss().catch(() => {}));
+  p.on("dialog", (d) => (d.type() === "beforeunload" ? d.accept() : d.dismiss()).catch(() => {}));
   await p.goto(`${base}/admin/login`, { waitUntil: "networkidle" });
   await p.locator('input[name="email"]').fill(cuenta[claveCorreo]);
   await p.locator('input[name="password"]').fill(cuenta[claveClave]);

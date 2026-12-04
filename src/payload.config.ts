@@ -240,6 +240,11 @@ export default buildConfig({
          * de «solicitudes» solo cuenta. docs/diseno/decisiones-panel.md §23.
          */
         dashboard: { Component: "/components/admin/portada/Portada" },
+        /*
+         * «Acerca del sitio» (tanda 31, T8): versión, stack, estado de los servicios y
+         * «Reportar incidencia». Solo el Administrador: lo comprueba la propia vista.
+         */
+        acerca: { Component: "/components/admin/acerca/AcercaDelSitio", path: "/acerca" },
       },
     },
   },

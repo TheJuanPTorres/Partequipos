@@ -9,6 +9,15 @@ const nextConfig: NextConfig = {
   // introduce withPayload (CLAUDE.md: Turbopack es el bundler por defecto en Next 16).
   turbopack: {},
   /*
+   * Versión publicada para «Acerca del sitio» (tanda 31, T8; solo el Administrador): el commit y
+   * la hora de ESTE build. Next sustituye `process.env.PQ_*` donde se lee, que es solo
+   * `src/lib/acerca/version.ts` (servidor); no son secretos.
+   */
+  env: {
+    PQ_COMMIT: process.env.VERCEL_GIT_COMMIT_SHA ?? "",
+    PQ_FECHA_DESPLIEGUE: new Date().toISOString(),
+  },
+  /*
    * Las 648 URLs del sitio actual terminan en barra. Con esto las rutas del
    * sitio nuevo quedan IDÉNTICAS a las indexadas: desaparece el 308 de
    * `/ruta/` → `/ruta` que se pagaba en cada visita. Ver ADR 0006.
@@ -76,6 +85,8 @@ const nextConfig: NextConfig = {
       "node_modules/@img/sharp-linux-x64/**/*",
       "node_modules/@img/sharp-libvips-linux-x64/**/*",
     ],
+    // Textos que el panel lee de `docs/entregables/` en tiempo de petición (`src/lib/acerca/fuentes.ts`).
+    "/admin/**": ["docs/entregables/**/*.md", "docs/entregables/documentos.json"],
   },
   /*
    * Bloqueo de indexación por cabecera HTTP.

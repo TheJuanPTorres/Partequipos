@@ -1,9 +1,46 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { claseDeDireccion, excluida } from "./inventario";
+import { claseDeDireccion, excluida, hostDeLaBase, sinCadena } from "./inventario";
 
 describe("inventario de saneamiento", () => {
+  it("una cadena de conexión mal formada no sale en el error", () => {
+    // Inventadas: ninguna es una credencial real.
+    const malas = [
+      "postgres://usuario:CLAVE-INVENTADA@host con espacios/base",
+      "usuario:CLAVE-INVENTADA@host.ejemplo/base",
+      "https://usuario:CLAVE-INVENTADA@host.ejemplo/base",
+      "CLAVE-INVENTADA",
+    ];
+    for (const mala of malas) {
+      assert.throws(
+        () => hostDeLaBase(mala),
+        (e: unknown) => {
+          const texto = `${String(e)} ${JSON.stringify(e, Object.getOwnPropertyNames(e as object))}`;
+          assert.ok(!texto.includes("CLAVE-INVENTADA"), texto);
+          assert.equal((e as Error).cause, undefined);
+          return true;
+        },
+      );
+    }
+  });
+
+  it("de una cadena válida solo da el host", () => {
+    assert.equal(
+      hostDeLaBase("postgresql://usuario:CLAVE-INVENTADA@host.ejemplo:5432/base?sslmode=require"),
+      "host.ejemplo",
+    );
+  });
+
+  it("quita la cadena de un mensaje de error ajeno", () => {
+    const cadena = "postgres://usuario:CLAVE-INVENTADA@host.ejemplo/base";
+    const limpio = sinCadena(
+      `fallo al conectar con ${cadena} (otra: postgresql://a:b@c/d)`,
+      cadena,
+    );
+    assert.ok(!limpio.includes("CLAVE-INVENTADA") && !limpio.includes("a:b@c"), limpio);
+  });
+
   it("no lee las tablas con datos personales ni las internas", () => {
     for (const t of [
       "users",

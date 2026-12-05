@@ -19,7 +19,12 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 
-import { claseDeDireccion, excluida } from "../../src/lib/saneo/inventario";
+import {
+  claseDeDireccion,
+  excluida,
+  hostDeLaBase,
+  sinCadena,
+} from "../../src/lib/saneo/inventario";
 
 type Fila = Record<string, unknown>;
 type Cliente = {
@@ -48,12 +53,21 @@ const [salida] = process.argv.slice(2);
 if (!salida) throw new Error("Uso: inventario-lectura.ts <carpeta-de-salida>");
 const uri = process.env.DATABASE_URI;
 if (!uri) throw new Error("Falta DATABASE_URI.");
+// Antes de nada que pueda fallar con la cadena en el mensaje: su host, con un error propio.
+const host = hostDeLaBase(uri);
 fs.mkdirSync(salida, { recursive: true });
 
 const pg = createRequire(import.meta.url)("pg") as { Client: new (o: object) => Cliente };
-const c = new pg.Client({ connectionString: uri });
-await c.connect();
-console.log(`Base: ${new URL(uri).hostname} · SOLO LECTURA`);
+let c: Cliente;
+try {
+  c = new pg.Client({ connectionString: uri });
+  await c.connect();
+} catch (error) {
+  // Un error nuevo, sin `cause`: el de la conexión puede llevar la cadena en sus propiedades.
+  const motivo = error instanceof Error ? error.message : "error desconocido";
+  throw new Error(`No se pudo conectar a ${host}: ${sinCadena(motivo, uri)}`);
+}
+console.log(`Base: ${host} · SOLO LECTURA`);
 
 try {
   await c.query("BEGIN READ ONLY");

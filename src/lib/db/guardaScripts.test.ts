@@ -26,6 +26,8 @@ export const SIN_GUARDA_POR_RUNBOOK: Record<string, string> = {
   "archivos/referencias-muertas.ts":
     "quita referencias a archivos inexistentes (SIMULAR solo lee); por runbook (tanda 30, T1)",
   "import/import.ts": "importador CSV del catálogo; dirección lo corre por runbook (§10.9)",
+  "saneo/cambios.ts":
+    "saneamiento antes de R2: 2 enlaces a https y despublicar una página de pruebas (SIMULAR solo lee; copia previa y DESHACER); por runbook, solo escribe en 4 celdas",
   "import/seed-paginas.ts": "siembra de las páginas institucionales; por runbook (§10.9)",
   "redirects/verificar-destinos.ts": "solo escribe el estado del destino de cada redirección",
   "usuarios/asignar-rol.ts": "rescate cuando una base se queda sin administrador (§10.17)",

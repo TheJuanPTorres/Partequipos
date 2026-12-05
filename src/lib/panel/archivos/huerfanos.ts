@@ -194,8 +194,9 @@ export type Origen = { origen: string; accion: Accion; motivo: string };
 
 /**
  * DE DÓNDE VIENE un documento sin uso, y qué se hace con él (decisión de JP, 2026-12-05): se borra
- * lo de la importación de WordPress o de pruebas (scripts y cuentas de agentes); lo que una persona
- * subió a mano desde el panel se CONSERVA aunque no se use; si el origen no se sabe, se conserva.
+ * lo de una cuenta de agente, y lo que no tiene cuenta pero lleva en el nombre la marca de
+ * importación o de prueba (wp-, kit-, qa-, demo-, prueba, test-); lo que una persona subió a mano
+ * desde el panel se CONSERVA aunque no se use; sin cuenta y sin esa marca, «desconocido», se conserva.
  */
 export function origenDe({
   creador,
@@ -228,25 +229,23 @@ export function origenDe({
           motivo: `subido a mano desde el panel por la cuenta ${cuenta} el ${fecha}`,
         };
   }
-  if (creado >= DESDE_ULTIMO_EDITOR) {
-    return {
-      origen: "script",
-      accion: "borrar",
-      motivo: "guardado sin sesión: importación o script",
-    };
-  }
+  // Sin cuenta (dirección, 2026-12-05): solo se borra con la MARCA de importación o de prueba en el
+  // nombre. Sin cuenta puede ser también una persona cuya cuenta se borró (la clave foránea queda en
+  // null), así que sin esa marca se conserva, sea cual sea la fecha.
   if (NOMBRE_DE_IMPORTACION_O_PRUEBA.test(nombreBase(nombre))) {
     return {
-      origen: "script (por el nombre)",
+      origen: "script (sin cuenta, nombre de importación o de prueba)",
       accion: "borrar",
-      motivo: "anterior al registro del último editor; el nombre es de importación o de prueba",
+      motivo: "sin cuenta y con nombre de importación o de prueba",
     };
   }
   return {
     origen: "desconocido",
     accion: "conservar",
     motivo:
-      "anterior al registro del último editor y sin nombre de importación: no se sabe quién lo subió",
+      creado >= DESDE_ULTIMO_EDITOR
+        ? "sin cuenta y sin nombre de importación: puede ser una persona con la cuenta borrada"
+        : "anterior al registro del último editor y sin nombre de importación: no se sabe quién lo subió",
   };
 }
 

@@ -137,12 +137,19 @@ describe("origenDe", () => {
     assert.equal(origenDe({ ...base, creador: 3, editor: 7 }).accion, "conservar");
   });
 
-  it("cuenta de agente o script (sin sesión, desde que existe el campo): se borra", () => {
+  it("cuenta de agente: se borra", () => {
     assert.equal(origenDe({ ...base, editor: 7 }).accion, "borrar");
-    assert.equal(origenDe(base).origen, "script");
   });
 
-  it("anterior al campo: por el nombre, y si no, se conserva", () => {
+  it("sin cuenta y sin marca de importación: se conserva aunque sea reciente (cuenta borrada)", () => {
+    const o = origenDe(base);
+    assert.equal(o.accion, "conservar");
+    assert.equal(o.origen, "desconocido");
+    assert.match(o.motivo, /cuenta borrada/);
+    assert.equal(origenDe({ ...base, nombre: "wp-foto.jpg" }).accion, "borrar");
+  });
+
+  it("sin cuenta, de cualquier fecha: por el nombre, y si no, se conserva", () => {
     assert.equal(
       origenDe({ ...base, creado: antiguo, nombre: "carpeta/wp-real-x.jpg" }).accion,
       "borrar",

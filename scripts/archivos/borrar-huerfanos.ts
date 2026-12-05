@@ -305,13 +305,26 @@ try {
         console.log(`  ${nombre}, ${acc}: ${ys.length} (${suma(ys)} MB)`);
       }
     }
-    const porMotivo = new Map<string, number>();
+    // Resumen por origen para JP; «sin cuenta» va en dos categorías aparte (con y sin marca).
+    const categoria = (d: DocPlan) => {
+      if (d.accion === "revisar") return "dudoso en el informe: revisión de JP (no se toca)";
+      if (!d.origen)
+        return `conservar · ${d.motivo.replace(/^hoy es dudoso: .*/, "hoy es dudoso")}`;
+      if (d.origen.includes("(agente)")) return "borrar · subido por una cuenta de agente";
+      if (d.origen.startsWith("cuenta"))
+        return "conservar · subido a mano por una persona del cliente";
+      if (d.origen.startsWith("script"))
+        return "borrar · SIN CUENTA, con nombre de importación o de prueba";
+      return "conservar · SIN CUENTA y sin marca de importación (desconocido)";
+    };
+    const porCategoria = new Map<string, { n: number; bytes: number }>();
     for (const d of documentos) {
-      const k = `${d.accion} · ${d.motivo.replace(/cuenta \d+ el [\d-]+/, "una cuenta")}`;
-      porMotivo.set(k, (porMotivo.get(k) ?? 0) + 1);
+      const x = porCategoria.get(categoria(d)) ?? { n: 0, bytes: 0 };
+      porCategoria.set(categoria(d), { n: x.n + 1, bytes: x.bytes + d.bytes });
     }
-    console.log("Documentos por motivo:");
-    for (const [k, n] of [...porMotivo].sort()) console.log(`  ${String(n).padStart(4)}  ${k}`);
+    console.log("Documentos por origen:");
+    for (const [k, x] of [...porCategoria].sort())
+      console.log(`  ${String(x.n).padStart(4)}  ${mb(x.bytes).padStart(8)} MB  ${k}`);
     const porCuenta = new Map<number, number>();
     for (const d of documentos) {
       const m = /cuenta (\d+)/.exec(d.origen);
@@ -342,6 +355,17 @@ try {
       throw new Error(`Ya existe ${carpeta}: no se sobrescribe una copia.`);
 
     await c.query("BEGIN");
+    // 0. Bloquear ANTES del análisis las filas candidatas: una referencia nueva con clave foránea
+    //    hacia ellas (desde el panel) espera a que esta transacción termine, así que no puede
+    //    colarse entre el análisis y el DELETE.
+    const candidatas = new Map<string, number[]>();
+    for (const d of plan.documentos.filter((x) => x.accion === "borrar")) {
+      if (!NOMBRE_SEGURO.test(d.tabla)) throw new Error(`Tabla no válida: ${d.tabla}`);
+      candidatas.set(d.tabla, [...(candidatas.get(d.tabla) ?? []), d.id]);
+    }
+    for (const [t, ids] of candidatas) {
+      await c.query(`SELECT id FROM "${t}" WHERE id = ANY($1::int[]) FOR UPDATE`, [ids]);
+    }
     // 1. Lo que hoy sigue siendo huérfano y seguro (el plan puede haberse quedado viejo).
     const a = await analizarHuerfanos(c, opciones);
     const sinUso = new Map(
@@ -447,9 +471,11 @@ try {
         throw new Error(`PARA: la copia de ${f.ruta} no coincide. No se ha borrado nada.`);
       }
     }
-    for (const d of releido.documentos) {
+    for (const [i, d] of releido.documentos.entries()) {
       if (!d.filas.some((f) => f.tabla === d.tabla))
         throw new Error(`PARA: falta la fila de ${d.tabla} ${d.id}.`);
+      if (d.filas.length !== copiaDocs[i]!.filas.length)
+        throw new Error(`PARA: faltan filas hijas de ${d.tabla} ${d.id} en la copia.`);
     }
     const bytesCopia = releido.ficheros.reduce((s, f) => s + f.bytes, 0);
     console.log(

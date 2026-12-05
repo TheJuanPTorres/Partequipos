@@ -26,6 +26,7 @@ import { fileURLToPath } from "node:url";
 
 import { Pool } from "pg";
 
+import { partesDeConexion } from "../../src/lib/db/conexion";
 import { veredictoMigraciones } from "../../src/lib/db/veredictoMigraciones";
 
 /*
@@ -65,6 +66,13 @@ async function main(): Promise<number> {
     );
     return 1;
   }
+  // Antes de conectar: el error de una cadena malformada (de `new URL` o de `pg`) la lleva
+  // entera, con la contraseña, y acabaría en el registro del build.
+  const partes = partesDeConexion(connectionString);
+  if (!partes) {
+    console.error("✗ DATABASE_URI no es una URL válida (no se imprime).");
+    return 1;
+  }
 
   const pool = new Pool({ connectionString, connectionTimeoutMillis: 20000 });
 
@@ -81,9 +89,8 @@ async function main(): Promise<number> {
      * confusión de entorno es el error que más caro sale en este proyecto
      * (ver CLAUDE.md §10.9). Saber el host de un vistazo lo previene.
      */
-    const u = new URL(connectionString);
-    console.log(`BASE DE DATOS: ${u.hostname}`);
-    console.log(`Nombre       : ${u.pathname.slice(1)}
+    console.log(`BASE DE DATOS: ${partes.host}`);
+    console.log(`Nombre       : ${partes.base}
 `);
 
     const filas = hayTabla

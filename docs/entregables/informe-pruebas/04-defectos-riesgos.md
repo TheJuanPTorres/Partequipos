@@ -56,5 +56,3 @@ Los pasos del lanzamiento están en su propio documento. De ellos, afectan a est
 3. Sustituir o licenciar las imágenes provisionales.
 4. Abrir el sitio a los buscadores y repetir la comprobación de SEO técnico.
 5. Cambiar el dominio y comprobar las redirecciones desde las direcciones del sitio actual.
-6. Revisar el destino de «Transporte» del menú: hoy lleva a una dirección del dominio actual del
-   cliente, que cambia de web con el lanzamiento.

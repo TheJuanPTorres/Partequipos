@@ -1,8 +1,8 @@
 # Anexo E. Cambios de datos en el sitio publicado del 2026-12-04
 
 Resultado de los tres runbooks que el responsable del proyecto ejecutó en el sitio publicado el
-2026-12-04, entre las 19:00 y las 19:10, y la comprobación posterior. Cierran el punto 22 del QA
-externo (capítulo 3) y el defecto de la página de Dynapac (capítulo 4 y anexo D).
+2026-12-04, entre las 19:00 y las 19:10, y la comprobación posterior. Tratan el punto 22 del QA
+externo (capítulo 3) y cierran el defecto de la página de Dynapac (capítulo 4 y anexo D).
 
 | Dato   | Valor                                                                                     |
 | ------ | ----------------------------------------------------------------------------------------- |
@@ -22,17 +22,22 @@ despliegue.
 | «Industrial»          | Oculto en el menú. La fila se conserva en el panel, para cuando tenga destino      |
 | Resultado del runbook | Correcto                                                                           |
 
-**Comprobación posterior** (2026-12-04, sitio publicado, petición GET anónima, lectura del HTML de la
-búsqueda sin resultados):
+**Decisión posterior del responsable del proyecto (2026-12-04).** «Transporte» lleva al inicio de la
+web nueva e «Industrial» se oculta hasta que el cliente tenga destino para ellos. Por esa decisión,
+lo que aplicó el runbook para «Transporte» **se revirtió a mano** en el panel el mismo día: el
+enlace vuelve a `/`. Cómo cambiarlo más adelante está en el manual del panel.
+
+**Comprobación posterior a la reversión** (2026-12-04, sitio publicado, peticiones GET anónimas,
+lectura del HTML de la portada, Nosotros y la búsqueda sin resultados):
 
 ```
-Transporte -> https://partequipos.com/transporte/inicio/
+Transporte -> /
+Industrial -> /
 ```
 
-«Industrial» no aparece en esa página (0 veces).
-
-**Sigue abierto para el lanzamiento:** el destino de «Transporte» es una dirección del dominio
-actual del cliente. Cuando ese dominio pase a la web nueva hay que revisarlo (capítulo 4, §4.4).
+«Transporte» lleva al inicio, como se decidió. **«Industrial» vuelve a mostrarse**, también hacia el
+inicio: no está oculto, como pide la decisión. Falta volver a desmarcar «Mostrar en el menú» en su
+fila y repetir esta comprobación.
 
 ## E.2 Dynapac: la página de compactadores
 
@@ -73,5 +78,5 @@ apuntando a él. No escribe nada.
 ## E.4 Límites
 
 - Las comprobaciones posteriores de E.1 y E.2 leen el HTML y los códigos de respuesta, sin navegador:
-  no se ha pulsado el enlace de «Transporte» ni se ha mirado el menú del móvil en esta comprobación.
+  no se ha mirado el menú con navegador ni en el móvil en esta comprobación.
 - E.3 no se puede repetir sin acceso a la base del sitio publicado: el dato es el del runbook.

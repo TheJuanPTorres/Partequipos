@@ -98,21 +98,21 @@ lienzo de las campañas. De esas 36:
 | ----------------------------------- | ------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | Categorías y subcategorías antiguas | 20      | 17 a su categoría técnica; 1 al índice; 1 a Aditamentos; 1 a Servicio técnico | El sitio nuevo tiene 10 categorías técnicas, las de la página de categorías de WordPress |
 | Marca Ammann y su tipo              | 2       | Índice de marcas                                                              | Marca oculta a petición del cliente; sigue en el panel, sin borrar                       |
-| Marca «PES»                         | 1       | Índice de marcas                                                              | Sin página en el sitio nuevo. **Motivo por confirmar**                                   |
+| Marca «PES»                         | 1       | Índice de marcas                                                              | En el sitio actual era una página sin contenido propio (copia de Filtros Donaldson)      |
 | Duplicados `-copy`                  | 2       | Su página original                                                            | Borradores publicados por error                                                          |
 | Variantes con guion bajo o `-old`   | 4       | Su página original (3) o su tipo (1)                                          | Duplicados antiguos del mismo modelo                                                     |
 
 ### Maquinaria (27 redirecciones)
 
-| Qué eran                                                                                  | Cuántas | Adónde llevan                     | Por qué                                                      |
-| ----------------------------------------------------------------------------------------- | ------- | --------------------------------- | ------------------------------------------------------------ |
-| Fichas de Case (bulldozers, minicargadores, motoniveladoras y retrocargadoras)            | 17      | El tipo de la marca               | Sin ficha propia en el sitio nuevo. **Motivo por confirmar** |
-| Fichas de miniexcavadora Yanmar                                                           | 2       | El tipo de la marca               | Sin ficha propia en el sitio nuevo. **Motivo por confirmar** |
-| Índice de maquinaria nueva                                                                | 1       | Página de tipos                   | Decisión del cliente: sin página intermedia                  |
-| «Cargadores» de nueva                                                                     | 1       | El tipo «Cargadores» de Case      | Sin categoría general de cargadores; lleva al tipo de Case   |
-| `excavadoras-propuesta2025` y `excavadoras4`                                              | 2       | Su categoría                      | Duplicados                                                   |
-| Tipo «Aditamentos» dentro de su marca                                                     | 1       | Categoría «Aditamentos» de usados | Redirección creada en el panel. **Motivo por confirmar**     |
-| Categorías de usados «compactadores», «vibrocompactadores» y la página antigua de «otros» | 3       | «Otros» de usados                 | Usados se organiza en Excavadoras, Aditamentos y «Otros»     |
+| Qué eran                                                                                  | Cuántas | Adónde llevan                     | Por qué                                                                                                              |
+| ----------------------------------------------------------------------------------------- | ------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Fichas de Case (bulldozers, minicargadores, motoniveladoras y retrocargadoras)            | 17      | El tipo de la marca               | No se republican: tras la importación, el cliente ha editado el catálogo en el panel y se mantiene su versión actual |
+| Fichas de miniexcavadora Yanmar                                                           | 2       | El tipo de la marca               | No se republican: tras la importación, el cliente ha editado el catálogo en el panel y se mantiene su versión actual |
+| Índice de maquinaria nueva                                                                | 1       | Página de tipos                   | Decisión del cliente: sin página intermedia                                                                          |
+| «Cargadores» de nueva                                                                     | 1       | El tipo «Cargadores» de Case      | Sin categoría general de cargadores; lleva al tipo de Case                                                           |
+| `excavadoras-propuesta2025` y `excavadoras4`                                              | 2       | Su categoría                      | Duplicados                                                                                                           |
+| Tipo «Aditamentos» dentro de su marca                                                     | 1       | Categoría «Aditamentos» de usados | Los aditamentos se agrupan en la categoría Aditamentos de usados                                                     |
+| Categorías de usados «compactadores», «vibrocompactadores» y la página antigua de «otros» | 3       | «Otros» de usados                 | Usados se organiza en Excavadoras, Aditamentos y «Otros»                                                             |
 
 ### Lo que no era una dirección pública
 

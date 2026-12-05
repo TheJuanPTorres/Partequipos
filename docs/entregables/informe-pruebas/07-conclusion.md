@@ -24,13 +24,13 @@
   la portada). En escritorio sí: las 4, por encima de 95.
 - Que funciona en Safari y en Firefox.
 - Que los avisos por correo llegan.
-- Que el contenido migrado está completo: 648 de las 650 direcciones del sitio actual responden en
-  el sitio publicado con su página o su redirección (las otras 2 son una página de prueba y una
-  página de Dynapac que da 404, defecto abierto), y los recuentos de artículos, modelos y unidades
+- Que el contenido migrado está completo: 649 de las 650 direcciones del sitio actual responden en
+  el sitio publicado con su página o su redirección (la otra es una página de prueba, que no se
+  migra; la página de Dynapac que daba 404 se corrigió el 2026-12-04), y los recuentos de artículos, modelos y unidades
   usadas cuadran en la vista previa; pero no se ha comparado el contenido de cada página con su
   original ni se ha contado en la base del sitio publicado.
 - El resultado de 14 de los 35 puntos del QA externo: el PDF recibido no los trae. De los 21 que
-  sí trae, quedan 2 abiertos (son datos del panel) y 4 por comprobar con navegador.
+  sí trae, queda 1 abierto en parte (el 9, datos del catálogo del cliente) y 4 por comprobar con navegador.
 
 ## 7.3 Recomendación
 

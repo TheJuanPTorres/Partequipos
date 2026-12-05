@@ -361,7 +361,9 @@ Aquí las redirecciones sí se aplican, y se siguió cada una hasta su destino:
   - `/maquinaria-pesada/test/`, la página de prueba del sitio actual, que no se migra.
   - `/maquinaria-pesada/maquinaria-pesada-nueva/marcas/dynapac/compactadores/`. En la vista previa
     responde 200; en el sitio publicado, 404 (la marca y su página de pavimentadoras responden 200).
-    **Es un defecto abierto** (capítulo 4): falta en los datos del sitio publicado.
+    Era un defecto de los datos del sitio publicado (capítulo 4). **Corregido el 2026-12-04**
+    (anexo E): la dirección responde 200. Con ello son 649 de 650; la tabla de arriba es la del
+    2026-12-02.
 - Las cifras difieren de las de la vista previa porque las dos bases no son idénticas: en el sitio
   publicado hay más direcciones de maquinaria que son redirección y no página.
 - Se repite con la versión congelada.

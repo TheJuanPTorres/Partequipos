@@ -3,12 +3,12 @@
 Qué contenido del WordPress actual pasó al sitio nuevo, qué no pasó y por qué. Complementa el
 apartado 2.8 de `02-resultados.md`, que trae las cifras del cruce.
 
-| Dato                | Valor                                                                                     |
-| ------------------- | ----------------------------------------------------------------------------------------- |
-| Estado              | Borrador                                                                                  |
-| Inventario de base  | `docs/url-map.csv`: 650 direcciones del sitio actual, todas con respuesta 200             |
-| Cruce               | 2026-12-02, dominio publicado, despliegue de `575276a4` (`scripts/qa/cruce-publicado.ts`) |
-| Comprobado de nuevo | 2026-12-04: las dos direcciones sin página ni redirección y la marca oculta (§D.4, §D.5)  |
+| Dato                | Valor                                                                                                                                |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Estado              | Borrador                                                                                                                             |
+| Inventario de base  | `docs/url-map.csv`: 650 direcciones del sitio actual, todas con respuesta 200                                                        |
+| Cruce               | 2026-12-02, dominio publicado, despliegue de `575276a4` (`scripts/qa/cruce-publicado.ts`)                                            |
+| Comprobado de nuevo | 2026-12-04: las dos direcciones sin página ni redirección y la marca oculta (§D.4, §D.5); la de Dynapac, otra vez tras su corrección |
 
 **Cómo leerlo.** «Migrado» quiere decir que la dirección del sitio actual responde 200 en el sitio
 nuevo con su contenido. «Redirigido», que responde 301 y su destino responde 200. El cruce
@@ -31,7 +31,8 @@ documento de su importación, que se cita en cada apartado.
   «Hitachi LANDCROS», §D.3). Su contenido sí se migró.
 - Las otras **80** son contenido que no se trajo como página: campañas, páginas de «gracias»,
   duplicados, categorías reorganizadas, una marca oculta y fichas sin página propia (§D.4).
-- Las **2** sin nada están en §D.5.
+- Las **2** sin nada están en §D.5. Una se corrigió el 2026-12-04: desde entonces son **649 de
+  650** (74 de maquinaria con página), y solo queda sin nada la página de prueba.
 
 ## D.2 Qué se migró
 
@@ -129,12 +130,12 @@ No se migró, a propósito:
 - **Redirecciones de WordPress:** la exportación no las trae. Si existían en un plugin, no se
   conocen.
 
-## D.5 Sin página ni redirección (2)
+## D.5 Sin página ni redirección (2 en el cruce; 1 desde el 2026-12-04)
 
-| Dirección                                                                  | Estado el 2026-12-04 | Qué es                                                                                                    |
-| -------------------------------------------------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------- |
-| `/maquinaria-pesada/test/`                                                 | 404                  | Página de prueba del sitio actual. No se migra ni se redirige, a propósito                                |
-| `/maquinaria-pesada/maquinaria-pesada-nueva/marcas/dynapac/compactadores/` | 404                  | Tipo «paraguas» de Dynapac. **Abierto:** corrección preparada (runbook de Dynapac), pendiente de ejecutar |
+| Dirección                                                                  | Estado el 2026-12-04 | Qué es                                                                                                                                                                                                                       |
+| -------------------------------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/maquinaria-pesada/test/`                                                 | 404                  | Página de prueba del sitio actual. No se migra ni se redirige, a propósito                                                                                                                                                   |
+| `/maquinaria-pesada/maquinaria-pesada-nueva/marcas/dynapac/compactadores/` | 200                  | Tipo «paraguas» de Dynapac. En el cruce daba 404: su dirección en el sitio publicado era `compactador`. **Corregido y comprobado el 2026-12-04** (anexo E): responde 200, y `…/dynapac/compactador/` responde 301 hacia ella |
 
 ## D.6 Límites
 

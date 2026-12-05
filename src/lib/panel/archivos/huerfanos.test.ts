@@ -3,6 +3,8 @@ import { describe, it } from "node:test";
 
 import {
   aCsv,
+  leerCsv,
+  origenDe,
   documentosEnUso,
   nombresEnTexto,
   rutasEscritas,
@@ -110,5 +112,61 @@ describe("aCsv", () => {
   it("separa con «;», escapa comillas y saltos, y lleva BOM", () => {
     const csv = aCsv(["a", "b"], [["x;y", 'di "hola"']]);
     assert.equal(csv, '﻿a;b\r\n"x;y";"di ""hola"""\r\n');
+  });
+});
+
+describe("origenDe", () => {
+  const nuevo = new Date("2026-10-20T00:00:00Z");
+  const antiguo = new Date("2026-10-01T00:00:00Z");
+  const base = {
+    creador: null,
+    editor: null,
+    creado: nuevo,
+    nombre: "foto.png",
+    agentes: new Set([7]),
+  };
+
+  it("subido a mano por una persona: se conserva, aunque el nombre sea de importación", () => {
+    const o = origenDe({ ...base, editor: 3, nombre: "wp-logo.png" });
+    assert.equal(o.accion, "conservar");
+    assert.match(o.motivo, /cuenta 3 el 2026-10-20/);
+  });
+
+  it("el registro de actividad manda sobre el último editor", () => {
+    assert.equal(origenDe({ ...base, creador: 7, editor: 3 }).accion, "borrar");
+    assert.equal(origenDe({ ...base, creador: 3, editor: 7 }).accion, "conservar");
+  });
+
+  it("cuenta de agente o script (sin sesión, desde que existe el campo): se borra", () => {
+    assert.equal(origenDe({ ...base, editor: 7 }).accion, "borrar");
+    assert.equal(origenDe(base).origen, "script");
+  });
+
+  it("anterior al campo: por el nombre, y si no, se conserva", () => {
+    assert.equal(
+      origenDe({ ...base, creado: antiguo, nombre: "carpeta/wp-real-x.jpg" }).accion,
+      "borrar",
+    );
+    assert.equal(origenDe({ ...base, creado: antiguo, nombre: "QA-prueba.png" }).accion, "borrar");
+    assert.equal(
+      origenDe({ ...base, creado: antiguo, nombre: "hero-dynapac-movil.jpg" }).accion,
+      "conservar",
+    );
+  });
+});
+
+describe("leerCsv", () => {
+  it("lee lo que escribe aCsv", () => {
+    const csv = aCsv(
+      ["a", "b"],
+      [
+        ["x;y", 'di "hola"'],
+        ["1", "2"],
+      ],
+    );
+    assert.deepEqual(leerCsv(csv), [
+      { a: "x;y", b: 'di "hola"' },
+      { a: "1", b: "2" },
+    ]);
   });
 });

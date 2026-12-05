@@ -59,6 +59,11 @@ export function cadenaDesviada(cadena: string): string | null {
   if (!/^[a-z0-9.-]+$/i.test(u.hostname)) {
     return "el host de la cadena de conexión no es un nombre normal.";
   }
+  // Con usuario y base escritos: si faltan, el cliente los toma de variables del entorno
+  // (`PGUSER`, `PGDATABASE`) y la conexión iría a otra base del mismo host.
+  if (!u.username || u.pathname.length < 2) {
+    return "la cadena de conexión no trae el usuario o el nombre de la base.";
+  }
   const admitidos: readonly string[] = PARAMETROS_ADMITIDOS;
   const sobran = [...new Set([...u.searchParams.keys()])].filter(
     (k) => !admitidos.includes(k) || !/^[a-z_]+$/.test(k),

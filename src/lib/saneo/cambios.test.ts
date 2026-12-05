@@ -83,6 +83,16 @@ describe("cambios de saneamiento", () => {
       assert.ok(motivo, cola);
       assert.ok(!/CLAVE-INVENTADA|host-b|10\.0\.0\.5|otr[ao]/.test(motivo), motivo);
     }
+    // Sin usuario o sin base: el cliente los tomaría del entorno.
+    assert.match(cadenaDesviada("postgresql://host-a.ejemplo.tech/base")!, /usuario o el nombre/);
+    assert.match(
+      cadenaDesviada("postgresql://usuario@host-a.ejemplo.tech")!,
+      /usuario o el nombre/,
+    );
+    assert.match(
+      cadenaDesviada("postgresql://usuario@host-a.ejemplo.tech/")!,
+      /usuario o el nombre/,
+    );
     // Un host codificado (ruta de socket) o una cadena que no es una URL.
     assert.ok(cadenaDesviada("postgresql://usuario:CLAVE-INVENTADA@%2Fvar%2Frun/base"));
     const rota = cadenaDesviada("postgresql://usuario:CLAVE-INVENTADA@host con espacios/base");

@@ -18,7 +18,9 @@
  * Solo puede escribir en las celdas de `CELDAS` (`src/lib/saneo/cambios.ts`). No revalida el
  * sitio: eso lo hace el runbook después (POST /api/revalidar/).
  *
- * La base sale de `DATABASE_URI`. No imprime la cadena de conexión: solo el host.
+ * La base sale de `DATABASE_URI`. No imprime la cadena de conexión: solo el host. APLICAR y
+ * DESHACER exigen además `SANEO_HOST_ESPERADO` (el host de la base, o su primer segmento, que
+ * escribe a mano quien ejecuta el runbook): si falta o no es el de la cadena, para sin conectar.
  */
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -30,6 +32,7 @@ import {
   CELDAS,
   ENLACES_A_HTTPS,
   PAGINA_DEMO,
+  hostNoEsperado,
   validarCopia,
 } from "../../src/lib/saneo/cambios";
 import { codigoDeError, hostDeLaBase } from "../../src/lib/saneo/inventario";
@@ -56,6 +59,13 @@ if (modo === "DESHACER" && !fs.existsSync(copia!)) {
 const uri = process.env.DATABASE_URI;
 if (!uri) throw new Error("Falta DATABASE_URI.");
 const host = hostDeLaBase(uri);
+// GUARDA DE LA BASE: para escribir, quien lo lanza tiene que haber dicho a qué base va
+// (`SANEO_HOST_ESPERADO`: el host, o su primer segmento) y tiene que ser la de la cadena. Se
+// comprueba ANTES de conectar. SIMULAR solo lee y no la exige.
+if (modo !== "SIMULAR") {
+  const motivo = hostNoEsperado(host, process.env.SANEO_HOST_ESPERADO);
+  if (motivo) throw new Error(`PARA: ${motivo} No se ha conectado ni escrito nada.`);
+}
 
 const pg = createRequire(import.meta.url)("pg") as { Client: new (o: object) => Cliente };
 let c: Cliente;

@@ -33,6 +33,22 @@ export type Cambio = {
   motivo: string;
 };
 
+/**
+ * LA GUARDA DE LA BASE. `esperado` es lo que escribió a mano quien ejecuta el runbook: el host de
+ * la base o su primer segmento (hasta el primer punto). Devuelve el motivo para parar, o `null` si
+ * coincide con el host de la cadena de conexión. Sin distinguir mayúsculas; nada de coincidencias
+ * parciales.
+ */
+export function hostNoEsperado(host: string, esperado: string | undefined): string | null {
+  const dicho = (esperado ?? "").trim().toLowerCase();
+  if (!dicho) return "falta SANEO_HOST_ESPERADO (el host de la base, escrito a mano).";
+  const real = host.trim().toLowerCase();
+  const primero = real.split(".")[0]!;
+  if (real && (dicho === real || dicho === primero)) return null;
+  // Sin repetir lo que se escribió: si alguien pega ahí la cadena por error, no sale en pantalla.
+  return `el host esperado no es el de la cadena de conexión («${real}»).`;
+}
+
 export const celdaDe = (tabla: string, columna: string): Celda | undefined =>
   CELDAS.find((c) => c.tabla === tabla && c.columna === columna);
 

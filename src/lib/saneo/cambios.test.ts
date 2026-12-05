@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { aHttps, celdaDe, validarCopia } from "./cambios";
+import { aHttps, celdaDe, hostNoEsperado, validarCopia } from "./cambios";
 
 describe("cambios de saneamiento", () => {
   it("pasa a https solo los dos enlaces previstos", () => {
@@ -33,6 +33,33 @@ describe("cambios de saneamiento", () => {
     // Sí: seguido de barra, de comillas o de un punto final de frase.
     assert.equal(aHttps('{"a":"http://maquitecno.co/x"}')!.cambiados, 1);
     assert.equal(aHttps('{"a":"Visita http://tumaquinaria.com.co. Gracias"}')!.cambiados, 1);
+  });
+
+  it("la guarda de la base: solo pasa el host entero o su primer segmento", () => {
+    const host = "ep-ejemplo-123-pooler.c-1.region.aws.ejemplo.tech";
+    assert.equal(hostNoEsperado(host, host), null);
+    assert.equal(hostNoEsperado(host, "ep-ejemplo-123-pooler"), null);
+    assert.equal(hostNoEsperado(host, "  EP-Ejemplo-123-Pooler "), null);
+  });
+
+  it("la guarda de la base: para si falta o no coincide", () => {
+    const host = "ep-ejemplo-123-pooler.c-1.region.aws.ejemplo.tech";
+    assert.match(hostNoEsperado(host, undefined)!, /falta/);
+    assert.match(hostNoEsperado(host, "")!, /falta/);
+    assert.match(hostNoEsperado(host, "   ")!, /falta/);
+    // Otra base, un trozo, un segmento que no es el primero, o el host con algo más.
+    for (const otro of [
+      "ep-otra-456-pooler",
+      "ep-ejemplo",
+      "ep-ejemplo-123",
+      "c-1",
+      "ejemplo.tech",
+      `${host}.otro`,
+      "ep-ejemplo-123-pooler.c-1",
+    ]) {
+      assert.match(hostNoEsperado(host, otro)!, /no es el de la cadena/, otro);
+    }
+    assert.match(hostNoEsperado("", "algo")!, /no es el de la cadena/);
   });
 
   it("solo conoce las cuatro celdas que toca", () => {

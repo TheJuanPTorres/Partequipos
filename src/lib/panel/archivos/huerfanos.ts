@@ -178,3 +178,109 @@ export function aCsv(cabecera: readonly string[], filas: readonly (readonly unkn
 
 /** Bytes en MB con coma decimal. */
 export const mb = (b: number) => (b / (1024 * 1024)).toFixed(2).replace(".", ",");
+
+/**
+ * Desde cuándo un documento guardado sin sesión (un script) se distingue de uno subido a mano: el
+ * campo «último editor» (`actualizado_por_id`) llegó con la migración `20261006_224101`. Con margen:
+ * lo creado antes de esta fecha sin editor tiene el origen desconocido.
+ */
+export const DESDE_ULTIMO_EDITOR = new Date("2026-10-08T00:00:00Z");
+
+/** Nombres de la importación de WordPress, de la copia de demostración o de pruebas. */
+const NOMBRE_DE_IMPORTACION_O_PRUEBA = /^(wp-|qa-|kit-|demo-|prueba|test-)|prueba/i;
+
+export type Accion = "borrar" | "conservar";
+export type Origen = { origen: string; accion: Accion; motivo: string };
+
+/**
+ * DE DÓNDE VIENE un documento sin uso, y qué se hace con él (decisión de JP, 2026-12-05): se borra
+ * lo de una cuenta de agente, y lo que no tiene cuenta pero lleva en el nombre la marca de
+ * importación o de prueba (wp-, kit-, qa-, demo-, prueba, test-); lo que una persona subió a mano
+ * desde el panel se CONSERVA aunque no se use; sin cuenta y sin esa marca, «desconocido», se conserva.
+ */
+export function origenDe({
+  creador,
+  editor,
+  creado,
+  nombre,
+  agentes,
+}: {
+  /** Quién lo creó según el registro de actividad (desde el 2026-11-28), o `null`. */
+  creador: number | null;
+  /** Último editor (`actualizado_por_id`), o `null`. */
+  editor: number | null;
+  creado: Date;
+  nombre: string;
+  /** Ids de las cuentas de agentes (las da dirección; nunca se deducen). */
+  agentes: ReadonlySet<number>;
+}): Origen {
+  const cuenta = creador ?? editor;
+  const fecha = creado.toISOString().slice(0, 10);
+  if (cuenta !== null) {
+    return agentes.has(cuenta)
+      ? {
+          origen: `cuenta ${cuenta} (agente)`,
+          accion: "borrar",
+          motivo: "subido por una cuenta de agente",
+        }
+      : {
+          origen: `cuenta ${cuenta}`,
+          accion: "conservar",
+          motivo: `subido a mano desde el panel por la cuenta ${cuenta} el ${fecha}`,
+        };
+  }
+  // Sin cuenta (dirección, 2026-12-05): solo se borra con la MARCA de importación o de prueba en el
+  // nombre. Sin cuenta puede ser también una persona cuya cuenta se borró (la clave foránea queda en
+  // null), así que sin esa marca se conserva, sea cual sea la fecha.
+  if (NOMBRE_DE_IMPORTACION_O_PRUEBA.test(nombreBase(nombre))) {
+    return {
+      origen: "script (sin cuenta, nombre de importación o de prueba)",
+      accion: "borrar",
+      motivo: "sin cuenta y con nombre de importación o de prueba",
+    };
+  }
+  return {
+    origen: "desconocido",
+    accion: "conservar",
+    motivo:
+      creado >= DESDE_ULTIMO_EDITOR
+        ? "sin cuenta y sin nombre de importación: puede ser una persona con la cuenta borrada"
+        : "anterior al registro del último editor y sin nombre de importación: no se sabe quién lo subió",
+  };
+}
+
+/** Lee un CSV de `aCsv` (con «;», comillas dobles y BOM). Devuelve filas con la cabecera como claves. */
+export function leerCsv(texto: string): Record<string, string>[] {
+  const filas: string[][] = [];
+  let fila: string[] = [];
+  let celda = "";
+  let comillas = false;
+  const t = texto.replace(/^\uFEFF/, "");
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i]!;
+    if (comillas) {
+      if (ch === '"' && t[i + 1] === '"') {
+        celda += '"';
+        i++;
+      } else if (ch === '"') comillas = false;
+      else celda += ch;
+    } else if (ch === '"') comillas = true;
+    else if (ch === ";") {
+      fila.push(celda);
+      celda = "";
+    } else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && t[i + 1] === "\n") i++;
+      fila.push(celda);
+      filas.push(fila);
+      fila = [];
+      celda = "";
+    } else celda += ch;
+  }
+  if (celda !== "" || fila.length) {
+    fila.push(celda);
+    filas.push(fila);
+  }
+  const [cabecera, ...resto] = filas.filter((f) => f.some((x) => x !== ""));
+  if (!cabecera) return [];
+  return resto.map((f) => Object.fromEntries(cabecera.map((k, i) => [k, f[i] ?? ""])));
+}

@@ -26,6 +26,7 @@ import {
   plegadoMasReciente,
 } from "@/lib/panel/barraLateral";
 import { CLAVE_ORDEN_MENU, leerOrdenMenu } from "@/lib/panel/ordenMenu";
+import { reqDelMenu } from "@/lib/panel/reqDelMenu";
 import { esAdministrador } from "@/lib/seguridad/acceso";
 
 import { BarraLateral } from "./BarraLateral";
@@ -156,7 +157,7 @@ export default async function Nav(props: { req?: PayloadRequest } & ServerProps)
     params,
     payload,
     permissions,
-    req,
+    req: reqRecibida,
     searchParams,
     user,
     viewType,
@@ -168,6 +169,9 @@ export default async function Nav(props: { req?: PayloadRequest } & ServerProps)
   if (!payload?.config || !i18n || !visibleEntities || !permissions) {
     return null;
   }
+
+  // Sin `req` (la 404 de Payload no lo pasa), una con el usuario: `src/lib/panel/reqDelMenu.ts`.
+  const req = await reqDelMenu({ payload, req: reqRecibida, user });
 
   const {
     admin: {
@@ -248,8 +252,11 @@ export default async function Nav(props: { req?: PayloadRequest } & ServerProps)
   }
   const directas = new Map<string, EntradaMenu[]>();
   for (const d of ENTRADAS_DIRECTAS) {
+    if (d.soloAdministrador && !admin) continue;
     let href: string | null = null;
-    if ("pagina" in d) {
+    if ("vista" in d) {
+      href = ruta(d.vista);
+    } else if ("pagina" in d) {
       const id = idDePagina.get(d.pagina);
       if (id !== undefined) href = ruta(`/collections/paginas/${id}`);
     } else if ((visibleEntities.globals as string[]).includes(d.global)) {

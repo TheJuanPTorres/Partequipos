@@ -133,6 +133,7 @@ export const ETIQUETAS_DEL_MENU: Record<string, string> = {
   animaciones: "Animaciones",
   fuentes: "Fuentes",
   "apariencia-panel": "Apariencia del panel",
+  "vista-acerca": "Acerca del sitio",
 };
 
 /** Lo técnico: solo lo ve en el menú el Administrador (el acceso de cada colección no cambia). */
@@ -147,13 +148,16 @@ export const SOLO_ADMINISTRADOR = new Set([
 
 /**
  * Entradas que llevan a UNA ficha concreta desde otro grupo. `pagina`: la página con esa dirección
- * (su ficha, buscada por `slug`); `global`: el global entero.
+ * (su ficha, buscada por `slug`); `global`: el global entero; `vista`: una vista propia del panel
+ * (su ruta bajo `/admin`). `soloAdministrador`: solo se pinta para el Administrador (la vista lo
+ * comprueba además en el servidor).
  */
 export type EntradaDirecta = {
   grupo: GrupoDelMenu;
   etiqueta: string;
   clave: string;
-} & ({ pagina: string } | { global: string });
+  soloAdministrador?: boolean;
+} & ({ pagina: string } | { global: string } | { vista: `/${string}` });
 
 export const ENTRADAS_DIRECTAS: EntradaDirecta[] = [
   { grupo: "Portada", etiqueta: "Portada", clave: "pagina-inicio", pagina: "inicio" },
@@ -168,6 +172,17 @@ export const ENTRADAS_DIRECTAS: EntradaDirecta[] = [
     etiqueta: "Datos de la empresa y redes",
     clave: "global-seo-empresa",
     global: "seo",
+  },
+  /*
+   * «Acerca del sitio» (tanda 31, T8): versión publicada, stack, estado de los servicios y
+   * «Reportar incidencia». Solo el Administrador (`src/components/admin/acerca/`).
+   */
+  {
+    grupo: "Configuración",
+    etiqueta: "Acerca del sitio",
+    clave: "vista-acerca",
+    vista: "/acerca",
+    soloAdministrador: true,
   },
 ];
 

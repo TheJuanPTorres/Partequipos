@@ -25,7 +25,9 @@ function cargarPlaywright() {
       /* siguiente */
     }
   }
-  throw new Error("No encuentro playwright-core. Usa: npm run entregables:capturas-publicas -- <url>");
+  throw new Error(
+    "No encuentro playwright-core. Usa: npm run entregables:capturas-publicas -- <url>",
+  );
 }
 const { chromium } = cargarPlaywright();
 const decir = (t) => process.stdout.write(`${t}\n`);
@@ -45,7 +47,8 @@ if (
   fallar(`Solo contra un preview del proyecto (*.vercel.app), no «${hostname}».`);
 }
 const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET ?? "";
-if (!bypass) fallar("Falta el token de la protección: ejecútalo con npm run entregables:capturas-publicas.");
+if (!bypass)
+  fallar("Falta el token de la protección: ejecútalo con npm run entregables:capturas-publicas.");
 
 const salida = path.join(
   process.env.ENTREGABLES_SALIDA ??
@@ -72,8 +75,17 @@ const L = {
   "03-1": {
     ruta: "/",
     zona: ["alto", 130, 130],
-    marcas: ["header a[aria-label*='Inicio']", "header nav[aria-label='Navegación principal']", "texto:Contáctanos", "header button[aria-label='Buscar'], header form button[aria-label='Buscar']"],
-    marcasMovil: ["header a[aria-label*='Inicio']", "header form button[aria-label='Buscar']", "header button[aria-label='Abrir menú']"],
+    marcas: [
+      "header a[aria-label*='Inicio']",
+      "header nav[aria-label='Navegación principal']",
+      "texto:Contáctanos",
+      "header button[aria-label='Buscar'], header form button[aria-label='Buscar']",
+    ],
+    marcasMovil: [
+      "header a[aria-label*='Inicio']",
+      "header form button[aria-label='Buscar']",
+      "header button[aria-label='Abrir menú']",
+    ],
   },
   "03-2": {
     ruta: "/",
@@ -81,7 +93,11 @@ const L = {
       if (ancho > 800) await p.locator("header nav button:has-text('Repuestos')").first().hover();
       else {
         await p.locator("button[aria-label='Abrir menú']").first().click();
-        await p.getByRole("button", { name: /Maquinaria Pesada/i }).first().click().catch(() => {});
+        await p
+          .getByRole("button", { name: /Maquinaria Pesada/i })
+          .first()
+          .click()
+          .catch(() => {});
       }
       await p.waitForTimeout(900);
     },
@@ -101,13 +117,20 @@ const L = {
   "08-2": { ruta: "/lubricantes/lubricantes-eni/engranajes/", zona: ["alto", 1300, 1800] },
   "09-1": { ruta: "/servicio-tecnico/", zona: ["alto", 2600, 5200] },
   "10-1": { ruta: "/noticias/", zona: ["alto", 1300, 1800] },
-  "10-2": { ruta: "/tornamesa-de-excavadora-sintomas-de-falla-y-cuando-cambiarla/", zona: ["alto", 1600, 2000] },
+  "10-2": {
+    ruta: "/tornamesa-de-excavadora-sintomas-de-falla-y-cuando-cambiarla/",
+    zona: ["alto", 1600, 2000],
+  },
   "11-1": { ruta: "/nosotros/", zona: ["alto", 2600, 5200] },
   "11-2": { ruta: "/contactanos/", zona: ["alto", 1700, 2400] },
   "12-1": {
     ruta: "/",
     antes: async (p) => {
-      await p.locator("header button[aria-label='Buscar']").filter({ visible: true }).first().click();
+      await p
+        .locator("header button[aria-label='Buscar']")
+        .filter({ visible: true })
+        .first()
+        .click();
       const campo = p.locator("#cab-buscar");
       await campo.fill("zx130");
       await p.waitForTimeout(1500);

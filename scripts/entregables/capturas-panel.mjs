@@ -58,7 +58,8 @@ if (
   fallar(`Solo contra un preview del proyecto (*.vercel.app), no «${hostname}».`);
 }
 const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET ?? "";
-if (!bypass) fallar("Falta el token de la protección: ejecútalo con npm run entregables:capturas-panel.");
+if (!bypass)
+  fallar("Falta el token de la protección: ejecútalo con npm run entregables:capturas-panel.");
 
 const cuenta = {};
 const ficheroCuenta = path.resolve(".env.editor-preview.local");
@@ -129,14 +130,21 @@ async function asegurar(p, loc) {
   const pestanas = p.locator(".tabs-field__tab-button, [role='tab']");
   const n = await pestanas.count().catch(() => 0);
   for (let i = 0; i < n; i++) {
-    await pestanas.nth(i).click({ timeout: 3000 }).catch(() => {});
+    await pestanas
+      .nth(i)
+      .click({ timeout: 3000 })
+      .catch(() => {});
     await p.waitForTimeout(600);
     await recorrer(p);
     if ((await loc.count().catch(() => 0)) > 0) return;
   }
 }
 
-async function captura(p, id, { marcas = [], incluir = [], ancho = ANCHO_MAX, alto = ALTO_MAX, margen = 28 }) {
+async function captura(
+  p,
+  id,
+  { marcas = [], incluir = [], ancho = ANCHO_MAX, alto = ALTO_MAX, margen = 28 },
+) {
   const dib = [];
   const todas = [];
   for (const { loc, n } of marcas) {
@@ -163,7 +171,8 @@ async function captura(p, id, { marcas = [], incluir = [], ancho = ANCHO_MAX, al
     width: Math.min(ancho, Math.ceil(x1 - Math.max(0, x0))),
     height: Math.min(alto, Math.ceil(y1 - Math.max(0, y0))),
   };
-  if (x1 - x0 > ancho + 40) decir(`  · ${id}: la zona mide ${Math.round(x1 - x0)} px; se recorta a ${ancho}`);
+  if (x1 - x0 > ancho + 40)
+    decir(`  · ${id}: la zona mide ${Math.round(x1 - x0)} px; se recorta a ${ancho}`);
   await p.evaluate((lista) => {
     lista.forEach(({ c, n }) => {
       const d = document.createElement("div");
@@ -185,7 +194,9 @@ async function captura(p, id, { marcas = [], incluir = [], ancho = ANCHO_MAX, al
       .toBuffer();
     fs.writeFileSync(path.join(salida, `${id}.jpg`), jpg);
   } finally {
-    await p.evaluate(() => document.querySelectorAll("[data-entregable]").forEach((e) => e.remove()));
+    await p.evaluate(() =>
+      document.querySelectorAll("[data-entregable]").forEach((e) => e.remove()),
+    );
   }
   hechas++;
   decir(`✓ ${id}.jpg (${dib.length} recuadros)`);
@@ -225,7 +236,10 @@ const lista = (p, etiqueta) =>
 async function abrirPrimeraFila(p, cont) {
   await cont.scrollIntoViewIfNeeded().catch(() => {});
   const t = cont.locator(".collapsible__toggle").first();
-  if ((await t.count()) && (await t.getAttribute("aria-expanded").catch(() => "true")) === "false") {
+  if (
+    (await t.count()) &&
+    (await t.getAttribute("aria-expanded").catch(() => "true")) === "false"
+  ) {
     await t.click().catch(() => {});
     await p.waitForTimeout(600);
   }
@@ -253,7 +267,9 @@ async function emborronarPersonales(p) {
   await p.evaluate(() => {
     const th = [...document.querySelectorAll("thead th")];
     const idx = th
-      .map((h, i) => (/nombre|correo|tel[eé]fono|empresa|mensaje|email/i.test(h.textContent || "") ? i : -1))
+      .map((h, i) =>
+        /nombre|correo|tel[eé]fono|empresa|mensaje|email/i.test(h.textContent || "") ? i : -1,
+      )
       .filter((i) => i >= 0);
     document.querySelectorAll("tbody tr").forEach((tr) => {
       idx.forEach((i) => {
@@ -266,7 +282,8 @@ async function emborronarPersonales(p) {
 
 // ---------- la pasada ----------
 const navegador = await chromium.launch({
-  executablePath: process.env.CHROME_PATH || "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  executablePath:
+    process.env.CHROME_PATH || "C:/Program Files/Google/Chrome/Application/chrome.exe",
   headless: true,
 });
 try {
@@ -318,7 +335,9 @@ try {
     await ir(p, "/admin");
     // Los asuntos de los mensajes de prueba no deben verse: se emborronan los enlaces bajo «Mensajes».
     await p.evaluate(() => {
-      const h = [...document.querySelectorAll("h2, h3")].find((e) => /^Mensajes/.test(e.textContent || ""));
+      const h = [...document.querySelectorAll("h2, h3")].find((e) =>
+        /^Mensajes/.test(e.textContent || ""),
+      );
       let n = h?.nextElementSibling;
       while (n && !/^H[23]$/.test(n.tagName)) {
         n.querySelectorAll("a").forEach((a) => {
@@ -354,7 +373,11 @@ try {
     // grupo «Repuestos» desplegado (si está plegado)
     const enlaceModelos = p.locator("#nav-modelos-repuesto").filter({ visible: true }).first();
     if ((await enlaceModelos.count()) === 0) {
-      await p.locator('[data-grupo="Repuestos"]').first().click().catch(() => {});
+      await p
+        .locator('[data-grupo="Repuestos"]')
+        .first()
+        .click()
+        .catch(() => {});
       await p.waitForTimeout(600);
     }
     await captura(p, "repuestos-modelo-01-lista", {
@@ -386,9 +409,14 @@ try {
   });
   await paso("panel-buscar-2", async () => {
     await ir(p, "/admin/collections/modelos-repuesto");
-    await boton(p, /^Filtros/).first().click();
+    await boton(p, /^Filtros/)
+      .first()
+      .click();
     await p.waitForTimeout(500);
-    await boton(p, /Añadir filtro/i).first().click().catch(() => {});
+    await boton(p, /Añadir filtro/i)
+      .first()
+      .click()
+      .catch(() => {});
     await p.waitForTimeout(500);
     await captura(p, "panel-buscar-2", {
       marcas: [
@@ -415,11 +443,15 @@ try {
     if (!articulo) articulo = await abrirFila(p, "articulos");
     else await ir(p, articulo);
     await p
-      .locator(".form-submit .popup-button, .form-submit [class*='chevron'], .form-submit .popup button")
+      .locator(
+        ".form-submit .popup-button, .form-submit [class*='chevron'], .form-submit .popup button",
+      )
       .first()
       .click();
     await p.waitForTimeout(500);
-    await texto(p, /Programar publicaci/i).first().click();
+    await texto(p, /Programar publicaci/i)
+      .first()
+      .click();
     await p.waitForTimeout(900);
     await captura(p, "panel-borrador-2", {
       marcas: [
@@ -459,7 +491,9 @@ try {
   await paso("panel-duplicar-1", async () => {
     await ir(p, modelo ?? "/admin/collections/modelos-repuesto/1262");
     await p
-      .locator(".doc-controls__popup .popup-button, .doc-controls .popup-button, button[aria-label*='cciones' i]")
+      .locator(
+        ".doc-controls__popup .popup-button, .doc-controls .popup-button, button[aria-label*='cciones' i]",
+      )
       .first()
       .click();
     await p.waitForTimeout(500);
@@ -472,11 +506,18 @@ try {
   await paso("panel-bloque-1", async () => {
     await ir(p, "/admin/collections/equipos-usados");
     const marcas = p.locator("tbody tr input[type='checkbox'], tbody tr [class*='checkbox']");
-    for (let i = 0; i < 3; i++) await marcas.nth(i).check({ force: true }).catch(() => {});
+    for (let i = 0; i < 3; i++)
+      await marcas
+        .nth(i)
+        .check({ force: true })
+        .catch(() => {});
     await p.waitForTimeout(500);
     await captura(p, "panel-bloque-1", {
       marcas: [
-        { loc: p.locator("tbody tr").first().locator("input[type='checkbox'], [class*='checkbox']"), n: 1 },
+        {
+          loc: p.locator("tbody tr").first().locator("input[type='checkbox'], [class*='checkbox']"),
+          n: 1,
+        },
         { loc: texto(p, /Cambios en bloque/i), n: 2 },
         { loc: boton(p, /Marcar vendida/i), n: 3 },
       ],
@@ -492,7 +533,10 @@ try {
       marcas: [
         { loc: p.getByRole("link", { name: /^Nuevas/ }).or(boton(p, /^Nuevas/)), n: 1 },
         { loc: p.locator("thead th").filter({ hasText: /^Estado/ }), n: 2 },
-        { loc: p.getByRole("link", { name: /Descargar Excel/i }).or(boton(p, /Descargar Excel/i)), n: 3 },
+        {
+          loc: p.getByRole("link", { name: /Descargar Excel/i }).or(boton(p, /Descargar Excel/i)),
+          n: 3,
+        },
       ],
       incluir: [p.locator("tbody tr").nth(2)],
     });
@@ -515,8 +559,15 @@ try {
   await paso("panel-portada-1", async () => {
     inicio = await abrirFila(p, "paginas", /inicio/i);
     // abre la primera diapositiva del hero
-    await texto(p, /Hero de la portada/i).first().scrollIntoViewIfNeeded().catch(() => {});
-    await p.locator(".collapsible__toggle, [class*='collapsible__toggle']").first().click().catch(() => {});
+    await texto(p, /Hero de la portada/i)
+      .first()
+      .scrollIntoViewIfNeeded()
+      .catch(() => {});
+    await p
+      .locator(".collapsible__toggle, [class*='collapsible__toggle']")
+      .first()
+      .click()
+      .catch(() => {});
     await p.waitForTimeout(500);
     await captura(p, "panel-portada-1", {
       marcas: [
@@ -529,7 +580,11 @@ try {
   });
   await paso("panel-portada-2", async () => {
     if (inicio) await ir(p, inicio);
-    await p.locator(".collapsible__toggle, [class*='collapsible__toggle']").first().click().catch(() => {});
+    await p
+      .locator(".collapsible__toggle, [class*='collapsible__toggle']")
+      .first()
+      .click()
+      .catch(() => {});
     await p.waitForTimeout(500);
     await captura(p, "panel-portada-2", {
       marcas: [
@@ -634,7 +689,11 @@ try {
   // 11 · lubricantes · 12 · servicio técnico
   await paso("panel-lubricantes-1", async () => {
     await abrirFila(p, "categorias-lubricante");
-    await p.locator(".collapsible__toggle, [class*='collapsible__toggle']").first().click().catch(() => {});
+    await p
+      .locator(".collapsible__toggle, [class*='collapsible__toggle']")
+      .first()
+      .click()
+      .catch(() => {});
     await p.waitForTimeout(500);
     await captura(p, "panel-lubricantes-1", {
       marcas: [
@@ -647,8 +706,15 @@ try {
   });
   await paso("panel-servicio-1", async () => {
     await abrirFila(p, "paginas", /servicio/i);
-    await texto(p, /Bloques de la página/i).first().scrollIntoViewIfNeeded().catch(() => {});
-    await p.locator(".collapsible__toggle, [class*='collapsible__toggle']").first().click().catch(() => {});
+    await texto(p, /Bloques de la página/i)
+      .first()
+      .scrollIntoViewIfNeeded()
+      .catch(() => {});
+    await p
+      .locator(".collapsible__toggle, [class*='collapsible__toggle']")
+      .first()
+      .click()
+      .catch(() => {});
     await p.waitForTimeout(500);
     await captura(p, "panel-servicio-1", {
       marcas: [
@@ -725,7 +791,10 @@ try {
   // 16 · fotos y archivos
   await paso("panel-archivos-1", async () => {
     await ir(p, "/admin/collections/media/create");
-    await campo(p, /Texto alternativo/i).locator("input, textarea").first().fill("Excavadora Caterpillar 320D trabajando en una obra");
+    await campo(p, /Texto alternativo/i)
+      .locator("input, textarea")
+      .first()
+      .fill("Excavadora Caterpillar 320D trabajando en una obra");
     await captura(p, "panel-archivos-1", {
       marcas: [
         { loc: p.locator("[class*='dropzone'], [class*='file-field']").first(), n: 1 },
@@ -763,4 +832,5 @@ try {
   await navegador.close();
 }
 decir(`\n${hechas} capturas. Fallos: ${fallos.length ? fallos.join(", ") : "ninguno"}.`);
-if (fallos.length) decir("Repite solo esas: npm run entregables:capturas-panel -- <preview> <id> …");
+if (fallos.length)
+  decir("Repite solo esas: npm run entregables:capturas-panel -- <preview> <id> …");

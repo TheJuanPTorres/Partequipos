@@ -11,13 +11,13 @@ La web nueva conserva la estructura de direcciones de la web anterior: los clien
 
 ## Qué cambió
 
-| Antes                                                    | Ahora                                                                       |
-| -------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Antes                                                                                | Ahora                                                                                                |
+| ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
 | Una página intermedia de maquinaria nueva, con dos tarjetas «Por marca» y «Por tipo» | `/maquinaria-pesada/maquinaria-pesada-nueva/` lleva sola a `/…/tipos/`, la página principal de nueva |
-| La marca Hitachi                                         | Hitachi LANDCROS, también en las direcciones (`…/hitachi-landcros/…`)       |
-| `/maquinaria/`                                           | Lleva a `/maquinaria-pesada/`                                               |
-| Lubricantes con secciones de una sola página             | Cada línea de lubricantes tiene su página propia                            |
-| Trabaja con nosotros, que llevaba a otro portal           | Página propia con las vacantes, en `/nosotros/trabaja-con-nosotros/`        |
+| La marca Hitachi                                                                     | Hitachi LANDCROS, también en las direcciones (`…/hitachi-landcros/…`)                                |
+| `/maquinaria/`                                                                       | Lleva a `/maquinaria-pesada/`                                                                        |
+| Lubricantes con secciones de una sola página                                         | Cada línea de lubricantes tiene su página propia                                                     |
+| Trabaja con nosotros, que llevaba a otro portal                                      | Página propia con las vacantes, en `/nosotros/trabaja-con-nosotros/`                                 |
 
 ## Qué pasa con una dirección antigua
 

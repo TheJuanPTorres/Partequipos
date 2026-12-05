@@ -26,6 +26,7 @@ Con esta guía cambias un teléfono o un horario, añades una sede al mapa o apa
 > Esta misma ficha tiene también **Logo** e **Imagen al compartir por defecto**: mira «Ajustes del sitio › Buscadores e imágenes del sitio».
 
 <!-- ayuda: sedes -->
+
 ## Pasos: añadir una sede
 
 1. Entra a **Empresa y sedes › Sedes** y pulsa **Crear**.
@@ -39,6 +40,7 @@ Con esta guía cambias un teléfono o un horario, añades una sede al mapa o apa
 ![Ficha de una sede con Nombre, Ciudad, Departamento, Latitud, Longitud y una línea de negocio abierta](capturas/panel-empresa-2.jpg)
 
 <!-- ayuda: vacantes-buk -->
+
 ## Trabaja con nosotros
 
 La página `/nosotros/trabaja-con-nosotros/` muestra las vacantes que lee del portal de empleo de Buk. En **Empresa y sedes › Trabaja con nosotros**:
@@ -55,9 +57,9 @@ Los textos de esa página (títulos, foto de fondo) se cambian en «Textos de la
 
 ## Errores frecuentes
 
-| Qué ves | Por qué pasa | Qué hacer |
-| --- | --- | --- |
-| La sede no aparece en el mapa | Falta **Latitud** o **Longitud**, o están al revés | Revisa los dos números |
-| «Ver en Google Maps» lleva a un sitio aproximado | No hay **Enlace de Google Maps** | Pega el enlace de «Compartir» |
-| Una red social no sale en el pie | No es de las seis del pie, o no tiene la dirección completa | Pon la dirección entera del perfil oficial |
-| No salen vacantes | **Leer vacantes de Buk** desmarcado, o Buk no tiene vacantes | Revisa la casilla y **Error del último intento** |
+| Qué ves                                          | Por qué pasa                                                 | Qué hacer                                        |
+| ------------------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------ |
+| La sede no aparece en el mapa                    | Falta **Latitud** o **Longitud**, o están al revés           | Revisa los dos números                           |
+| «Ver en Google Maps» lleva a un sitio aproximado | No hay **Enlace de Google Maps**                             | Pega el enlace de «Compartir»                    |
+| Una red social no sale en el pie                 | No es de las seis del pie, o no tiene la dirección completa  | Pon la dirección entera del perfil oficial       |
+| No salen vacantes                                | **Leer vacantes de Buk** desmarcado, o Buk no tiene vacantes | Revisa la casilla y **Error del último intento** |

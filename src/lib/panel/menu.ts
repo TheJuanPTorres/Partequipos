@@ -133,6 +133,7 @@ export const ETIQUETAS_DEL_MENU: Record<string, string> = {
   animaciones: "Animaciones",
   fuentes: "Fuentes",
   "apariencia-panel": "Apariencia del panel",
+  "vista-acerca": "Acerca del sitio",
 };
 
 /** Lo técnico: solo lo ve en el menú el Administrador (el acceso de cada colección no cambia). */
@@ -171,6 +172,17 @@ export const ENTRADAS_DIRECTAS: EntradaDirecta[] = [
     etiqueta: "Datos de la empresa y redes",
     clave: "global-seo-empresa",
     global: "seo",
+  },
+  /*
+   * «Acerca del sitio» (tanda 31, T8): versión publicada, stack, estado de los servicios y
+   * «Reportar incidencia». Solo el Administrador (`src/components/admin/acerca/`).
+   */
+  {
+    grupo: "Configuración",
+    etiqueta: "Acerca del sitio",
+    clave: "vista-acerca",
+    vista: "/acerca",
+    soloAdministrador: true,
   },
   // «Ayuda» (tanda 31, T7): el manual del panel, para todo el personal (`components/admin/ayuda/`).
   { grupo: "Configuración", etiqueta: "Ayuda", clave: "vista-ayuda", vista: "/ayuda" },

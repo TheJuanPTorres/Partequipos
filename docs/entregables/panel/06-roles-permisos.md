@@ -14,22 +14,22 @@ Tu rol está en tu perfil. Un administrador lo cambia en **Usuarios**; un editor
 
 ## Qué puede hacer cada rol
 
-| Acción | Editor | Administrador |
-| --- | --- | --- |
-| Entrar al panel | Sí | Sí |
-| Crear y editar contenido (máquinas, modelos, marcas, categorías, artículos, páginas, sedes, testimonios, imágenes, documentos…) | Sí | Sí |
-| Editar la cabecera, el pie, los textos de las páginas índice, los datos de la empresa y el SEO | Sí | Sí |
-| Ver y atender solicitudes (cambiar su estado, responsable y notas) | Sí | Sí |
-| Descargar las solicitudes en Excel (CSV) | Sí | Sí |
-| **Eliminar** cualquier registro | **No** | Sí |
-| **Eliminar** solicitudes | **No** | Sí |
-| Crear usuarios, cambiar roles o contraseñas ajenas | **No** | Sí |
-| Ver a los demás usuarios | **No** (solo se ve a sí mismo) | Sí |
-| Redirecciones, registro de actividad, animaciones, fuentes y apariencia del panel | **No** (ni aparecen en el menú) | Sí |
-| Correo de los formularios (destinatarios y envío de correo) | Puede verlo, no cambiarlo | Sí, por completo |
-| Ver la pestaña **Avanzado** de las fichas | **No** | Sí |
-| Cambiar la dirección web de algo ya publicado | Solo con permiso especial | Sí |
-| Usar el modo «Código» de las páginas y el bloque «HTML» | Solo con permiso especial | Sí |
+| Acción                                                                                                                          | Editor                          | Administrador    |
+| ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ---------------- |
+| Entrar al panel                                                                                                                 | Sí                              | Sí               |
+| Crear y editar contenido (máquinas, modelos, marcas, categorías, artículos, páginas, sedes, testimonios, imágenes, documentos…) | Sí                              | Sí               |
+| Editar la cabecera, el pie, los textos de las páginas índice, los datos de la empresa y el SEO                                  | Sí                              | Sí               |
+| Ver y atender solicitudes (cambiar su estado, responsable y notas)                                                              | Sí                              | Sí               |
+| Descargar las solicitudes en Excel (CSV)                                                                                        | Sí                              | Sí               |
+| **Eliminar** cualquier registro                                                                                                 | **No**                          | Sí               |
+| **Eliminar** solicitudes                                                                                                        | **No**                          | Sí               |
+| Crear usuarios, cambiar roles o contraseñas ajenas                                                                              | **No**                          | Sí               |
+| Ver a los demás usuarios                                                                                                        | **No** (solo se ve a sí mismo)  | Sí               |
+| Redirecciones, registro de actividad, animaciones, fuentes y apariencia del panel                                               | **No** (ni aparecen en el menú) | Sí               |
+| Correo de los formularios (destinatarios y envío de correo)                                                                     | Puede verlo, no cambiarlo       | Sí, por completo |
+| Ver la pestaña **Avanzado** de las fichas                                                                                       | **No**                          | Sí               |
+| Cambiar la dirección web de algo ya publicado                                                                                   | Solo con permiso especial       | Sí               |
+| Usar el modo «Código» de las páginas y el bloque «HTML»                                                                         | Solo con permiso especial       | Sí               |
 
 ## Los dos permisos especiales
 
@@ -50,13 +50,13 @@ Sabes si lo que quieres hacer lo puedes hacer tú o hay que pedirlo, y a quién.
 
 ## Errores frecuentes
 
-| Qué ves | Por qué pasa | Qué hacer |
-| --- | --- | --- |
-| No hay botón para eliminar | Eres editor | Oculta la ficha con **Mostrar en la web**, o pide la eliminación a un administrador |
-| No ves **Redirecciones** ni **Usuarios** | Son solo para administradores | Pídelo a un administrador |
-| El campo **Dirección web** no se deja cambiar | Ya está publicada y no tienes el permiso especial | Pide el permiso o que lo haga un administrador |
-| No ves el modo «Código» | No tienes el permiso «Puede usar código» | Pídelo a un administrador |
-| Cambiaste algo en tu perfil y el **Rol** no se mueve | El rol solo lo cambia un administrador | Pídelo |
+| Qué ves                                              | Por qué pasa                                      | Qué hacer                                                                           |
+| ---------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| No hay botón para eliminar                           | Eres editor                                       | Oculta la ficha con **Mostrar en la web**, o pide la eliminación a un administrador |
+| No ves **Redirecciones** ni **Usuarios**             | Son solo para administradores                     | Pídelo a un administrador                                                           |
+| El campo **Dirección web** no se deja cambiar        | Ya está publicada y no tienes el permiso especial | Pide el permiso o que lo haga un administrador                                      |
+| No ves el modo «Código»                              | No tienes el permiso «Puede usar código»          | Pídelo a un administrador                                                           |
+| Cambiaste algo en tu perfil y el **Rol** no se mueve | El rol solo lo cambia un administrador            | Pídelo                                                                              |
 
 ## Para saber más
 

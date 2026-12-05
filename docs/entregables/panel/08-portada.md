@@ -32,12 +32,12 @@ Para **ordenar** las diapositivas, arrastra cada fila. Con una sola diapositiva 
 
 ![Ficha de la portada con «Hero de la portada» y una diapositiva abierta](capturas/panel-portada-1.jpg)
 
-
 ### Cómo comprobarlo en la web
 
 Abre la portada en otra pestaña con **Ver en el sitio** y recarga con Ctrl + F5. Comprueba la diapositiva en escritorio y en el móvil: título legible sobre la foto, sin cortes.
 
 <!-- ayuda: testimonios -->
+
 ## Guía 2: añadir un testimonio
 
 1. Entra a **Portada › Testimonios** y pulsa **Crear**.
@@ -54,6 +54,7 @@ El **Orden** se cambia arrastrando las filas de la lista.
 ![Ficha de un testimonio](capturas/panel-portada-3.jpg)
 
 <!-- ayuda: preguntas-frecuentes -->
+
 ## Guía 3: añadir una pregunta frecuente
 
 1. Entra a **Portada › Preguntas frecuentes** y pulsa **Crear**.
@@ -67,14 +68,14 @@ Abre la portada con **Ver en el sitio** y baja hasta las secciones de testimonio
 
 ## Errores frecuentes
 
-| Qué ves | Por qué pasa | Qué hacer |
-| --- | --- | --- |
-| «La primera diapositiva no tiene imagen para móvil.» | Subiste solo la foto de escritorio | Sube la **Imagen de fondo para móvil (vertical)** |
-| El título se corta o no se lee | La foto de fondo es muy clara u oscura | Prueba con otra foto, o con otro recorte de la misma |
-| «No se puede publicar sin la autorización de uso marcada…» | Falta la autorización | Marca la autorización o la casilla del vídeo del cliente |
-| La pregunta no sale en la web | **Publicada** está desmarcada | Márcala |
-| El «+» no aparece | Falta el **Enlace del «+»**, o la casilla del recuadro está desmarcada | Escribe el enlace y marca **Mostrar recuadro de descripción** |
-| «Usa una ruta del sitio que empiece por «/»…» | El enlace no es válido | Escríbelo así: `/contactanos/` o `https://…` |
+| Qué ves                                                    | Por qué pasa                                                           | Qué hacer                                                     |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------- |
+| «La primera diapositiva no tiene imagen para móvil.»       | Subiste solo la foto de escritorio                                     | Sube la **Imagen de fondo para móvil (vertical)**             |
+| El título se corta o no se lee                             | La foto de fondo es muy clara u oscura                                 | Prueba con otra foto, o con otro recorte de la misma          |
+| «No se puede publicar sin la autorización de uso marcada…» | Falta la autorización                                                  | Marca la autorización o la casilla del vídeo del cliente      |
+| La pregunta no sale en la web                              | **Publicada** está desmarcada                                          | Márcala                                                       |
+| El «+» no aparece                                          | Falta el **Enlace del «+»**, o la casilla del recuadro está desmarcada | Escribe el enlace y marca **Mostrar recuadro de descripción** |
+| «Usa una ruta del sitio que empiece por «/»…»              | El enlace no es válido                                                 | Escríbelo así: `/contactanos/` o `https://…`                  |
 
 ## Para saber más
 

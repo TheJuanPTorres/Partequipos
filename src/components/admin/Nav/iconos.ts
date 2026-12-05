@@ -38,6 +38,7 @@ import {
   IconDroplet,
   IconFiles,
   IconHome,
+  IconInfoCircle,
   IconInbox,
   IconNews,
   IconPhoto,
@@ -142,6 +143,7 @@ export const ICONOS_DE_ENTRADA: Record<string, Icon> = {
   animaciones: IconSparkles,
   fuentes: IconTypography,
   "apariencia-panel": IconPalette,
+  "vista-acerca": IconInfoCircle,
   "vista-ayuda": IconHelpCircle,
 };
 

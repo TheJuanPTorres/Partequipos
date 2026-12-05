@@ -246,6 +246,11 @@ export default buildConfig({
          */
         dashboard: { Component: "/components/admin/portada/Portada" },
         /*
+         * «Acerca del sitio» (tanda 31, T8): versión, stack, estado de los servicios y
+         * «Reportar incidencia». Solo el Administrador: lo comprueba la propia vista.
+         */
+        acerca: { Component: "/components/admin/acerca/AcercaDelSitio", path: "/acerca" },
+        /*
          * «Ayuda» (tanda 31, T7): el manual del panel de D (`docs/entregables/`), navegable y con
          * buscador, para todo el personal.
          */

@@ -12,10 +12,10 @@ Con esta guía sabes cuándo un cambio ya está en la web y cuándo todavía no,
 
 Una regla sencilla:
 
-| Qué editas | Qué pasa al guardar |
-| --- | --- |
-| **Artículos del blog** y **Páginas** | Puedes **Guardar borrador** (no se ve en la web) o **Publicar** (se ve) |
-| Máquinas, modelos, marcas, categorías, sedes, testimonios… | **Guardar** publica: en cuanto alguien recarga la web, lo ve |
+| Qué editas                                                 | Qué pasa al guardar                                                     |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------- |
+| **Artículos del blog** y **Páginas**                       | Puedes **Guardar borrador** (no se ve en la web) o **Publicar** (se ve) |
+| Máquinas, modelos, marcas, categorías, sedes, testimonios… | **Guardar** publica: en cuanto alguien recarga la web, lo ve            |
 
 En las fichas de producto no hay borrador. Si quieres que algo no se vea mientras lo preparas, desmarca **Mostrar en la web** (mira «Ocultar en vez de borrar»).
 
@@ -45,6 +45,7 @@ Para retirar algo de la web sin borrarlo, pulsa **Despublicar**. Para publicar o
 5. En el mismo cuadro, la lista **Próximos eventos** enseña lo programado y deja quitarlo.
 
 <!-- REVISAR-CRON: hoy no hay ejecución automática de lo programado en main (#632, a la espera de la decisión de JP). Cuando se decida, ajustar este párrafo y la fila de errores. -->
+
 Puedes dejar programada una publicación, pero **no cuentes con que salga sola a la hora elegida**: si es importante, publícala tú a mano a esa hora. El equipo técnico te avisará cuando la publicación automática esté en marcha.
 
 ![Desplegable junto a «Publicar» con «Programar publicación» y el cuadro con la fecha y la hora](capturas/panel-borrador-2.jpg)
@@ -56,13 +57,13 @@ Puedes dejar programada una publicación, pero **no cuentes con que salga sola a
 
 ## Errores frecuentes
 
-| Qué ves | Por qué pasa | Qué hacer |
-| --- | --- | --- |
-| Publicaste y la web no cambia | La página tarda unos segundos en actualizarse | Espera y recarga con Ctrl + F5 |
-| Guardaste un borrador y alguien no lo ve | Solo quien tiene sesión en el panel lo ve | Es lo esperado: publícalo cuando esté listo |
-| Lo programado no salió a la hora | La publicación automática de lo programado aún no está en marcha | Publícalo a mano y avisa al equipo técnico |
-| Programaste y lo que salió no era lo último | Se publica lo último **guardado** | Guarda el borrador antes de programar |
-| Publicaste algo a medias en una ficha de producto | Las fichas no tienen borrador: **Guardar** publica | Desmarca **Mostrar en la web** hasta que esté lista |
+| Qué ves                                           | Por qué pasa                                                     | Qué hacer                                           |
+| ------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------- |
+| Publicaste y la web no cambia                     | La página tarda unos segundos en actualizarse                    | Espera y recarga con Ctrl + F5                      |
+| Guardaste un borrador y alguien no lo ve          | Solo quien tiene sesión en el panel lo ve                        | Es lo esperado: publícalo cuando esté listo         |
+| Lo programado no salió a la hora                  | La publicación automática de lo programado aún no está en marcha | Publícalo a mano y avisa al equipo técnico          |
+| Programaste y lo que salió no era lo último       | Se publica lo último **guardado**                                | Guarda el borrador antes de programar               |
+| Publicaste algo a medias en una ficha de producto | Las fichas no tienen borrador: **Guardar** publica               | Desmarca **Mostrar en la web** hasta que esté lista |
 
 ## Para saber más
 

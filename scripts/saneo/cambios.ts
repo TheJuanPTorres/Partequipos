@@ -32,6 +32,7 @@ import {
   CELDAS,
   ENLACES_A_HTTPS,
   PAGINA_DEMO,
+  cadenaDesviada,
   hostNoEsperado,
   validarCopia,
 } from "../../src/lib/saneo/cambios";
@@ -63,7 +64,8 @@ const host = hostDeLaBase(uri);
 // (`SANEO_HOST_ESPERADO`: el host, o su primer segmento) y tiene que ser la de la cadena. Se
 // comprueba ANTES de conectar. SIMULAR solo lee y no la exige.
 if (modo !== "SIMULAR") {
-  const motivo = hostNoEsperado(host, process.env.SANEO_HOST_ESPERADO);
+  // Y la cadena no puede llevar parámetros que manden la conexión a otro sitio que ese host.
+  const motivo = cadenaDesviada(uri) ?? hostNoEsperado(host, process.env.SANEO_HOST_ESPERADO);
   if (motivo) throw new Error(`PARA: ${motivo} No se ha conectado ni escrito nada.`);
 }
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { aHttps, celdaDe, hostNoEsperado, validarCopia } from "./cambios";
+import { aHttps, cadenaDesviada, celdaDe, hostNoEsperado, validarCopia } from "./cambios";
 
 describe("cambios de saneamiento", () => {
   it("pasa a https solo los dos enlaces previstos", () => {
@@ -60,6 +60,33 @@ describe("cambios de saneamiento", () => {
       assert.match(hostNoEsperado(host, otro)!, /no es el de la cadena/, otro);
     }
     assert.match(hostNoEsperado("", "algo")!, /no es el de la cadena/);
+  });
+
+  it("la cadena no puede mandar la conexión a otro sitio con sus parámetros", () => {
+    // Inventadas: ninguna es una credencial real.
+    const base = "postgresql://usuario:CLAVE-INVENTADA@host-a.ejemplo.tech/base";
+    assert.equal(cadenaDesviada(base), null);
+    assert.equal(cadenaDesviada(`${base}?sslmode=require&channel_binding=require`), null);
+    for (const cola of [
+      "?host=host-b.ejemplo.tech",
+      "?sslmode=require&host=host-b.ejemplo.tech",
+      "?hostaddr=10.0.0.5",
+      "?port=6543",
+      "?user=otro",
+      "?password=otra",
+      "?database=otra",
+      "?dbname=otra",
+      "?options=-c%20search_path%3Dotro",
+      "?HOST=host-b.ejemplo.tech",
+    ]) {
+      const motivo = cadenaDesviada(base + cola);
+      assert.ok(motivo, cola);
+      assert.ok(!/CLAVE-INVENTADA|host-b|10\.0\.0\.5|otr[ao]/.test(motivo), motivo);
+    }
+    // Un host codificado (ruta de socket) o una cadena que no es una URL.
+    assert.ok(cadenaDesviada("postgresql://usuario:CLAVE-INVENTADA@%2Fvar%2Frun/base"));
+    const rota = cadenaDesviada("postgresql://usuario:CLAVE-INVENTADA@host con espacios/base");
+    assert.ok(rota && !rota.includes("CLAVE-INVENTADA"));
   });
 
   it("solo conoce las cuatro celdas que toca", () => {

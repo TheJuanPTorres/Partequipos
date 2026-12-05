@@ -33,6 +33,44 @@ export type Cambio = {
   motivo: string;
 };
 
+/** Los únicos parámetros que puede llevar la cadena de conexión: ninguno cambia a qué base va. */
+export const PARAMETROS_ADMITIDOS = [
+  "sslmode",
+  "channel_binding",
+  "uselibpqcompat",
+  "application_name",
+  "connect_timeout",
+] as const;
+
+/**
+ * LA CADENA NO PUEDE DESVIAR LA CONEXIÓN. El cliente de Postgres copia los parámetros de la cadena
+ * (`?host=…`, `?port=…`, `?user=…`) por encima de lo que dice su parte principal: con
+ * `…@hostA/base?host=hostB` la guarda vería `hostA` y la conexión iría a `hostB`. Por eso solo se
+ * admiten los parámetros de `PARAMETROS_ADMITIDOS` y un host normal (sin `%`: un host codificado
+ * es una ruta de socket). Devuelve el motivo para parar, sin la cadena ni valores, o `null`.
+ */
+export function cadenaDesviada(cadena: string): string | null {
+  let u: URL;
+  try {
+    u = new URL(cadena);
+  } catch {
+    return "la cadena de conexión no es válida (no se muestra).";
+  }
+  if (!/^[a-z0-9.-]+$/i.test(u.hostname)) {
+    return "el host de la cadena de conexión no es un nombre normal.";
+  }
+  const admitidos: readonly string[] = PARAMETROS_ADMITIDOS;
+  const sobran = [...new Set([...u.searchParams.keys()])].filter(
+    (k) => !admitidos.includes(k) || !/^[a-z_]+$/.test(k),
+  );
+  if (sobran.length) {
+    // Solo los NOMBRES, y solo si son letras: nunca un valor.
+    const nombres = sobran.filter((k) => /^[a-z_]{1,30}$/i.test(k));
+    return `la cadena de conexión lleva parámetros que este script no admite (${nombres.join(", ") || "con nombre raro"}). Usa la cadena tal como la da el panel de la base.`;
+  }
+  return null;
+}
+
 /**
  * LA GUARDA DE LA BASE. `esperado` es lo que escribió a mano quien ejecuta el runbook: el host de
  * la base o su primer segmento (hasta el primer punto). Devuelve el motivo para parar, o `null` si

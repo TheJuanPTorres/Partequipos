@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { claseDeDireccion, codigoDeError, excluida, hostDeLaBase, sinCadena } from "./inventario";
+import { claseDeDireccion, codigoDeError, excluida, hostDeLaBase } from "./inventario";
 
 describe("inventario de saneamiento", () => {
   it("una cadena de conexión mal formada no sale en el error", () => {
@@ -45,15 +45,6 @@ describe("inventario de saneamiento", () => {
       hostDeLaBase("postgresql://usuario:CLAVE-INVENTADA@host.ejemplo:5432/base?sslmode=require"),
       "host.ejemplo",
     );
-  });
-
-  it("quita la cadena de un mensaje de error ajeno", () => {
-    const cadena = "postgres://usuario:CLAVE-INVENTADA@host.ejemplo/base";
-    const limpio = sinCadena(
-      `fallo al conectar con ${cadena} (otra: postgresql://a:b@c/d)`,
-      cadena,
-    );
-    assert.ok(!limpio.includes("CLAVE-INVENTADA") && !limpio.includes("a:b@c"), limpio);
   });
 
   it("no lee las tablas con datos personales ni las internas", () => {

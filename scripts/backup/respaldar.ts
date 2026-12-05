@@ -38,6 +38,7 @@ import { createGzip } from "node:zlib";
 import { Client } from "pg";
 
 import { leerConexion, nombreDeEntorno } from "./comun";
+import { partesDeConexion } from "../../src/lib/db/conexion";
 import { nombreRespaldo } from "../../src/lib/backup/retencion";
 
 /**
@@ -57,6 +58,12 @@ async function main(): Promise<number> {
   const conexion = leerConexion();
   if (!conexion) {
     console.error("✗ Falta DATABASE_URI.");
+    return 1;
+  }
+  // Antes de conectar: el error de una cadena malformada (de `new URL` o de `pg`) la lleva entera.
+  const partes = partesDeConexion(conexion);
+  if (!partes) {
+    console.error("✗ DATABASE_URI no es una URL válida (no se imprime).");
     return 1;
   }
 
@@ -99,8 +106,8 @@ async function main(): Promise<number> {
       fecha: ahora.toISOString(),
       entorno,
       // NUNCA la cadena completa: lleva usuario y contraseña.
-      servidor: new URL(conexion).hostname,
-      base: new URL(conexion).pathname.slice(1),
+      servidor: partes.host,
+      base: partes.base,
       sinDatosPersonales: SIN_PERSONALES,
       migraciones: migraciones.map((m) => `${m.name}#${m.batch}`),
       tablas: tablas.map((t) => t.nombre),

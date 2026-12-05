@@ -3,10 +3,16 @@ name: CI
 # En Next 16 `next build` ya NO ejecuta el linter (ver ADR 0001), así que un
 # error de lint o de tipos podría llegar a main sin que nadie lo note.
 # Este workflow es el que lo impide.
+#
+# MINUTOS DE ACTIONS (2026-12-04, antes de pasar el repositorio a privado): en un PR, la CI corre
+# solo cuando el PR NO es borrador. Se lanza al marcarlo «listo» (`ready_for_review`) y en cada
+# push posterior. La rutina de fusion no cambia: la CI tiene que estar en verde en el ULTIMO commit
+# antes de fusionar. En `main`, siempre. «Migrar desde cero» vive en `migrar.yml`.
 on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
 
 # Si se empuja dos veces seguidas a la misma rama, cancela la ejecución anterior:
 # solo interesa el resultado del último commit.
@@ -17,6 +23,8 @@ concurrency:
 jobs:
   verificar:
     name: Tipos, lint, formato y tests
+    # Un PR en borrador no gasta minutos: el trabajo sale como «skipped».
+    if: github.event_name == 'push' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     # Red de todo el job (fase 5): un paso colgado no puede retener el runner
     # más de esto. Hoy el job tarda ~4 min; el paso de deriva tiene además el
@@ -96,54 +104,3 @@ jobs:
             echo "::error::La deriva no terminó en 2 min (cuelgue): ver CLAUDE.md §10.25"
           fi
           exit $codigo
-
-  migrar-desde-cero:
-    # Aplica TODAS las migraciones a un Postgres vacío con el mismo comando que
-    # el build de Vercel (`deploy:migrate`) y exige que la estructura resultante
-    # coincida con el snapshot de la última (CLAUDE.md §10.33 p.5). Atrapa una
-    # migración que solo funciona sobre la base donde se escribió (§10.33 p.13).
-    # No cubre: bases con datos, valores por defecto, `down` ni lo propio de Neon.
-    name: Migrar desde cero
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    services:
-      postgres:
-        # Supuesto: Neon usa Postgres 17 en proyectos nuevos (no se pudo leer
-        # la versión del proyecto al escribir esto).
-        image: postgres:17
-        env:
-          POSTGRES_USER: ci
-          POSTGRES_PASSWORD: ci
-          POSTGRES_DB: ci
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U ci"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-    env:
-      # Base efímera del job y secreto de relleno: nada real.
-      DATABASE_URI: postgres://ci:ci@127.0.0.1:5432/ci
-      PAYLOAD_SECRET: ci-sin-secreto
-      PAYLOAD_DISABLE_PUSH: "true"
-    steps:
-      - name: Descargar el repositorio
-        uses: actions/checkout@v7
-
-      - name: Configurar Node
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-
-      - name: Instalar dependencias
-        run: npm ci
-
-      - name: Migrar con el comando del build
-        run: npm run deploy:migrate < /dev/null
-
-      - name: Comparar la estructura con el snapshot
-        run: npx tsx scripts/db/estructura-ci.ts

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { claseDeDireccion, excluida, hostDeLaBase, sinCadena } from "./inventario";
+import { claseDeDireccion, codigoDeError, excluida, hostDeLaBase, sinCadena } from "./inventario";
 
 describe("inventario de saneamiento", () => {
   it("una cadena de conexión mal formada no sale en el error", () => {
@@ -23,6 +23,21 @@ describe("inventario de saneamiento", () => {
         },
       );
     }
+  });
+
+  it("de un error de conexión solo sale el código, nunca el mensaje", () => {
+    const e = Object.assign(new Error('password authentication failed for user "usuario"'), {
+      code: "28P01",
+    });
+    assert.equal(codigoDeError(e), "28P01");
+    assert.equal(codigoDeError(new Error("usuario")), "desconocido");
+    assert.equal(codigoDeError({ code: 'x" usuario' }), "desconocido");
+    assert.equal(codigoDeError(null), "desconocido");
+  });
+
+  it("no lee los destinatarios de los avisos de los formularios", () => {
+    assert.equal(excluida("correo_formularios"), true);
+    assert.equal(excluida("correo_formularios_destinatarios"), true);
   });
 
   it("de una cadena válida solo da el host", () => {

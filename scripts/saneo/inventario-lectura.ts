@@ -22,8 +22,8 @@ import path from "node:path";
 import {
   claseDeDireccion,
   excluida,
+  codigoDeError,
   hostDeLaBase,
-  sinCadena,
 } from "../../src/lib/saneo/inventario";
 
 type Fila = Record<string, unknown>;
@@ -63,14 +63,16 @@ try {
   c = new pg.Client({ connectionString: uri });
   await c.connect();
 } catch (error) {
-  // Un error nuevo, sin `cause`: el de la conexión puede llevar la cadena en sus propiedades.
-  const motivo = error instanceof Error ? error.message : "error desconocido";
-  throw new Error(`No se pudo conectar a ${host}: ${sinCadena(motivo, uri)}`);
+  // Un error nuevo, sin `cause` y SIN el mensaje del original: el de Postgres nombra al usuario
+  // («password authentication failed for user …») o la base, que son partes de la cadena.
+  // Solo sale el código (28P01, 3D000, ECONNREFUSED…), que no lleva datos.
+  throw new Error(`No se pudo conectar a ${host} (código ${codigoDeError(error)}).`);
 }
 console.log(`Base: ${host} · SOLO LECTURA`);
 
 try {
   await c.query("BEGIN READ ONLY");
+  let sinLeer = 0;
 
   const columnas = (
     await c.query(
@@ -79,7 +81,13 @@ try {
     )
   ).rows
     .map((f) => ({ tabla: String(f.t), columna: String(f.c), tipo: String(f.d) }))
-    .filter((x) => NOMBRE_SEGURO.test(x.tabla) && NOMBRE_SEGURO.test(x.columna));
+    .filter((x) => {
+      const segura = NOMBRE_SEGURO.test(x.tabla) && NOMBRE_SEGURO.test(x.columna);
+      if (!segura) sinLeer++;
+      return segura;
+    });
+  if (sinLeer)
+    console.log(`AVISO: ${sinLeer} columna(s) con un nombre no esperado: no se leyeron.`);
   const porTabla = new Map<string, { columna: string; tipo: string }[]>();
   for (const x of columnas) {
     if (excluida(x.tabla)) continue;

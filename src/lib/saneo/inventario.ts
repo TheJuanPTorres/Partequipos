@@ -9,6 +9,8 @@ export const EXCLUIDAS = [
   "solicitudes",
   "registro_actividad",
   "busquedas_sin_resultado",
+  // Destinatarios de los avisos de los formularios: correos de personas de la empresa.
+  "correo_formularios",
   "payload_preferences",
   "payload_locked_documents",
   "payload_migrations",
@@ -37,6 +39,12 @@ export function hostDeLaBase(cadena: string): string {
     );
   }
   return host;
+}
+
+/** El código de un error de conexión (`28P01`, `ECONNREFUSED`…), y nada más: sin su mensaje. */
+export function codigoDeError(error: unknown): string {
+  const codigo = (error as { code?: unknown } | null)?.code;
+  return typeof codigo === "string" && /^[A-Za-z0-9_]{1,24}$/.test(codigo) ? codigo : "desconocido";
 }
 
 /** Quita de un texto cualquier cadena de conexión y la contraseña que lleve. */

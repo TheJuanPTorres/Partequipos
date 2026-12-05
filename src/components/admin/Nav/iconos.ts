@@ -144,6 +144,7 @@ export const ICONOS_DE_ENTRADA: Record<string, Icon> = {
   fuentes: IconTypography,
   "apariencia-panel": IconPalette,
   "vista-acerca": IconInfoCircle,
+  "vista-ayuda": IconHelpCircle,
 };
 
 /** Icono de una entrada por su `clave` del menú (`coleccion-<slug>`, `global-<slug>` o directa). */

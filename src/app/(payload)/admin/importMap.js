@@ -81,6 +81,7 @@ import { default as default_2f74b216bdaff3354c93592e0c5fa496 } from '../../../co
 import { default as default_965175d01b56876a09418037afb35340 } from '../../../components/admin/Nav'
 import { default as default_dfe4008080d895d460898c3a6155e9ba } from '../../../components/admin/Icon'
 import { default as default_91a09b539d3c86b0aebf520e7564ce08 } from '../../../components/admin/Logo'
+import { default as default_be715d49231815e5a40c3781b1cb220d } from '../../../components/admin/ayuda/ComoSeUsa'
 import { default as default_426d496ad050846e3e363b775e19801e } from '../../../components/admin/TraducirAvisos'
 import { default as default_7bf832f8f048dc261bbbd69513f7439f } from '../../../components/admin/avisos/PilaAvisos'
 import { default as default_45bafba0e5836e37b7c2606d5d305236 } from '../../../components/admin/tema/TemaPanel'
@@ -89,6 +90,7 @@ import { ManejadorSubidaDirecta as ManejadorSubidaDirecta_50ab0ed780cf9cdd6f7f88
 import { default as default_f96219a7d8f8d4b4be2a5fe5a468a16d } from '../../../components/admin/acceso/Acceso'
 import { default as default_c67881d3814123d86ea324bd8f04842d } from '../../../components/admin/portada/Portada'
 import { default as default_a503bd58de533dc652c45cf053afa445 } from '../../../components/admin/acerca/AcercaDelSitio'
+import { default as default_e93e08822226a099b2bf06235eba1326 } from '../../../components/admin/ayuda/AyudaDelPanel'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
 
@@ -177,6 +179,7 @@ export const importMap = {
   "/components/admin/Nav#default": default_965175d01b56876a09418037afb35340,
   "/components/admin/Icon#default": default_dfe4008080d895d460898c3a6155e9ba,
   "/components/admin/Logo#default": default_91a09b539d3c86b0aebf520e7564ce08,
+  "/components/admin/ayuda/ComoSeUsa#default": default_be715d49231815e5a40c3781b1cb220d,
   "/components/admin/TraducirAvisos#default": default_426d496ad050846e3e363b775e19801e,
   "/components/admin/avisos/PilaAvisos#default": default_7bf832f8f048dc261bbbd69513f7439f,
   "/components/admin/tema/TemaPanel#default": default_45bafba0e5836e37b7c2606d5d305236,
@@ -185,6 +188,7 @@ export const importMap = {
   "/components/admin/acceso/Acceso#default": default_f96219a7d8f8d4b4be2a5fe5a468a16d,
   "/components/admin/portada/Portada#default": default_c67881d3814123d86ea324bd8f04842d,
   "/components/admin/acerca/AcercaDelSitio#default": default_a503bd58de533dc652c45cf053afa445,
+  "/components/admin/ayuda/AyudaDelPanel#default": default_e93e08822226a099b2bf06235eba1326,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e
 }

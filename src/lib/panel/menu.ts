@@ -184,6 +184,8 @@ export const ENTRADAS_DIRECTAS: EntradaDirecta[] = [
     vista: "/acerca",
     soloAdministrador: true,
   },
+  // «Ayuda» (tanda 31, T7): el manual del panel, para todo el personal (`components/admin/ayuda/`).
+  { grupo: "Configuración", etiqueta: "Ayuda", clave: "vista-ayuda", vista: "/ayuda" },
 ];
 
 /**
@@ -266,6 +268,7 @@ export const SUELTAS_DE_SISTEMA: Record<string, string> = {
   users: "Usuarios",
   "registro-actividad": "Registro de actividad",
   "apariencia-panel": "Apariencia del panel",
+  "vista-ayuda": "Ayuda",
 };
 
 const GRUPOS_DE_SISTEMA = new Set([AJUSTES_DEL_SITIO, ...Object.values(SUELTAS_DE_SISTEMA)]);

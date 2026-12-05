@@ -4717,3 +4717,308 @@ html[data-theme="dark"] {
     }
   }
 }
+
+/* -------------------------------------------------------------------------
+ * «AYUDA» (tanda 31, T7; `components/admin/ayuda/`): el manual del panel navegable.
+ * ----------------------------------------------------------------------- */
+.pq-como-se-usa {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--pq-foreground);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+
+  &:focus-visible {
+    outline: var(--accessibility-outline);
+    outline-offset: 2px;
+  }
+}
+
+/*
+ * En móvil la cabecera de una ficha no tiene sitio (a 390 se salía de la pantalla): solo el icono,
+ * con un área de 32 px para el dedo; el texto sigue para lectores de pantalla.
+ */
+@media (max-width: 768px) {
+  /*
+   * Las migas (`.step-nav`) no encogían: con el nombre largo de una ficha la cabecera ya se salía
+   * 27 px a 390 antes del icono, y el avatar quedaba fuera. Ahora ceden su sitio y se desplazan.
+   */
+  .app-header__step-nav-wrapper {
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .pq-como-se-usa {
+    justify-content: center;
+    min-width: 32px;
+    min-height: 32px;
+  }
+
+  .pq-como-se-usa__texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+.pq-ayuda {
+  padding-block: 24px 48px;
+  color: var(--pq-foreground);
+
+  a:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible {
+    outline: var(--accessibility-outline);
+    outline-offset: 2px;
+  }
+
+  &__titulo {
+    margin: 0 0 12px;
+    font-size: 30px;
+    font-weight: 500;
+    line-height: 36px;
+    letter-spacing: -0.025em;
+  }
+
+  &__cuerpo {
+    display: grid;
+    grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+
+  &__indice {
+    position: sticky;
+    top: 16px;
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  &__buscar {
+    display: grid;
+    gap: 4px;
+
+    label {
+      font-weight: 600;
+    }
+  }
+
+  &__caja {
+    display: flex;
+    min-width: 0;
+
+    input {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 32px;
+      padding: 0 8px;
+      border: 1px solid var(--pq-campo-borde);
+      border-right: 0;
+      border-radius: var(--pq-radius) 0 0 var(--pq-radius);
+      background: var(--pq-background);
+      color: var(--pq-foreground);
+      font: inherit;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      border: 1px solid var(--pq-campo-borde);
+      border-radius: 0 var(--pq-radius) var(--pq-radius) 0;
+      background: var(--pq-secondary, var(--pq-background));
+      color: var(--pq-foreground);
+      cursor: pointer;
+    }
+
+    input:focus-visible,
+    button:focus-visible {
+      outline: var(--accessibility-outline);
+      outline-offset: 2px;
+    }
+  }
+
+  &__capitulos {
+    summary {
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    ol {
+      display: grid;
+      gap: 2px;
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    a {
+      display: block;
+      padding: 4px 8px;
+      border-radius: var(--pq-radius);
+      color: var(--pq-foreground);
+      font-size: 13px;
+      line-height: 18px;
+      text-decoration: none;
+
+      &:hover {
+        background: var(--pq-accent, var(--theme-elevation-50));
+      }
+
+      &[aria-current="page"] {
+        background: var(--pq-accent, var(--theme-elevation-100));
+        font-weight: 600;
+      }
+    }
+  }
+
+  &__contenido {
+    min-width: 0;
+    max-width: 760px;
+    font-size: 14px;
+    line-height: 1.6;
+
+    h1 {
+      margin: 0 0 16px;
+      font-size: 28px;
+      font-weight: 500;
+      line-height: 34px;
+    }
+
+    h2 {
+      margin: 32px 0 8px;
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 28px;
+    }
+
+    h3 {
+      margin: 24px 0 8px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    h1,
+    h2,
+    h3 {
+      scroll-margin-top: 16px;
+    }
+
+    p,
+    ul,
+    ol {
+      margin: 0 0 12px;
+    }
+
+    ul,
+    ol {
+      padding-left: 24px;
+    }
+
+    li > ul,
+    li > ol {
+      margin: 4px 0 0;
+    }
+
+    code {
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: var(--theme-elevation-100);
+      font-size: 0.92em;
+    }
+
+    a {
+      color: var(--pq-foreground);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  &__nota {
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    border-left: 3px solid var(--pq-primary);
+    border-radius: 0 var(--pq-radius) var(--pq-radius) 0;
+    background: var(--theme-elevation-50);
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  &__captura {
+    color: var(--pq-muted-foreground);
+    font-size: 13px;
+  }
+
+  &__tabla {
+    max-width: 100%;
+    margin: 0 0 16px;
+    overflow-x: auto;
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--pq-border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      font-weight: 600;
+    }
+  }
+
+  &__resultados {
+    display: grid;
+    gap: 16px;
+    padding: 0 !important;
+    list-style: none;
+
+    p {
+      margin: 4px 0 0;
+      color: var(--pq-muted-foreground);
+    }
+  }
+
+  &__en,
+  &__nota-busqueda {
+    color: var(--pq-muted-foreground);
+  }
+
+  &__vecinos {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 1px solid var(--pq-border);
+  }
+}
+
+@media (max-width: 1023px) {
+  .pq-ayuda__cuerpo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .pq-ayuda__indice {
+    position: static;
+  }
+}

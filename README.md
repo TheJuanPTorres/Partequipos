@@ -174,7 +174,12 @@ npm run deploy:migrate && npm run build
 
 ## 5. Integración continua
 
-`.github/workflows/ci.yml` se ejecuta en **cada push a `main` y en cada PR**.
+`.github/workflows/ci.yml` se ejecuta en **cada push a `main` y en cada PR que
+no esté en borrador** (al marcarlo «listo» y en cada push posterior; desde el
+2026-12-04, para no gastar minutos de Actions en borradores). «Migrar desde
+cero» va aparte, en `migrar.yml`: en `main` siempre, y en un PR listo solo si
+toca migraciones, colecciones, globales, la configuración de Payload,
+`scripts/db/` o las dependencias.
 Existe porque en Next 16 `next build` ya no ejecuta el linter (ADR 0001): sin
 esto, un error de lint o de tipos llegaría a `main` sin que nadie lo note.
 

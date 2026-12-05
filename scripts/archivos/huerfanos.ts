@@ -69,7 +69,14 @@ const entorno = almacen === ALMACEN_PREVIEW ? "preview" : "publicado";
 const ahora = new Date();
 const sello = ahora.toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-");
 
-console.log(`Base: ${new URL(uri).hostname} · almacén: ${almacen} (${entorno})`);
+// El error de `new URL` lleva la cadena entera (con la contraseña): no se deja salir.
+let host: string;
+try {
+  host = new URL(uri).hostname;
+} catch {
+  throw new Error("DATABASE_URI no es una URL válida (no se imprime).");
+}
+console.log(`Base: ${host} · almacén: ${almacen} (${entorno})`);
 
 const pg = createRequire(import.meta.url)("pg") as { Client: new (o: object) => Cliente };
 const c = new pg.Client({ connectionString: uri });

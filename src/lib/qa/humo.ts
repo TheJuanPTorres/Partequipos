@@ -187,3 +187,5 @@ export function veredicto(resultados: Resultado[]): Veredicto {
     total: resultados.length,
   };
 }
+
+// Prueba del #681: cambio de codigo sin esquema. Esta rama no se fusiona.

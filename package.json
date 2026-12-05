@@ -173,6 +173,10 @@
     "qa:seguimiento": "payload run scripts/qa/verificar-seguimiento.ts",
     "qa:ficha": "payload run scripts/qa/verificar-ficha.ts",
     "media:alt-flojos": "payload run scripts/media/alt-flojos.ts",
+    "entregables": "node scripts/entregables/generar.mjs",
+    "entregables:capturas": "tsx scripts/preview/con-entorno.ts npx -y -p playwright-core@1.63.0 node scripts/entregables/capturas.mjs",
+    "entregables:capturas-panel": "tsx scripts/preview/con-entorno.ts npx -y -p playwright-core@1.63.0 node scripts/entregables/capturas-panel.mjs",
+    "entregables:capturas-publicas": "tsx scripts/preview/con-entorno.ts npx -y -p playwright-core@1.63.0 node scripts/entregables/capturas-publicas.mjs",
     "panel:revision": "tsx scripts/preview/con-entorno.ts npx -y -p playwright-core@1.63.0 node scripts/qa/revision-panel.mjs",
     "rol": "payload run scripts/usuarios/asignar-rol.ts",
     "rol:admin": "payload run scripts/usuarios/asignar-rol.ts",
@@ -212,6 +216,7 @@
     "zod": "4.6.6"
   },
   "devDependencies": {
+    "@myriaddreamin/typst-ts-node-compiler": "0.7.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -220,6 +225,8 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.11",
     "eslint-config-prettier": "10.1.8",
+    "jszip": "3.10.2",
+    "pandoc-wasm": "1.1.0",
     "prettier": "3.9.6",
     "sass": "1.77.4",
     "tailwindcss": "^4",

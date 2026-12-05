@@ -1,0 +1,75 @@
+{
+  "autor": "Juan Pablo Torres",
+  "documentos": {
+    "muestra": {
+      "titulo": "Manual de usuario del panel",
+      "subtitulo": "Capítulo de muestra: Repuestos, añadir un modelo",
+      "version": "1.0",
+      "ficheros": ["panel/repuestos-anadir-modelo.md"],
+      "cambios": [["1.0", "diciembre de 2026", "Primera edición.", "Juan Pablo Torres"]]
+    },
+    "manual-panel": {
+      "titulo": "Manual de usuario del panel",
+      "subtitulo": "Cómo gestionar el contenido de partequipos.com",
+      "version": "1.0",
+      "ficheros": [
+        "panel/01-entrar.md",
+        "panel/02-buscar-filtrar-ordenar.md",
+        "panel/03-borrador-publicar-programar.md",
+        "panel/04-vista-previa-versiones-restaurar.md",
+        "panel/05-duplicar-bloque-ver-en-el-sitio.md",
+        "panel/06-roles-permisos.md",
+        "panel/07-solicitudes-y-contacto.md",
+        "panel/08-portada.md",
+        "panel/09-maquinaria-nueva.md",
+        "panel/09-maquinaria-usada.md",
+        "panel/repuestos-anadir-modelo.md",
+        "panel/10-repuestos-editar-ocultar-modelo.md",
+        "panel/10-repuestos-marcas-tipos-categorias.md",
+        "panel/11-lubricantes.md",
+        "panel/12-servicio-tecnico.md",
+        "panel/13-blog.md",
+        "panel/14-paginas.md",
+        "panel/15-empresa-y-sedes.md",
+        "panel/16-fotos-y-archivos.md",
+        "panel/17-configuracion.md",
+        "panel/18-referencia-campos.md",
+        "panel/19-explicacion-ocultar-en-vez-de-borrar.md",
+        "panel/20-explicacion-direcciones-web.md",
+        "panel/21-explicacion-orden-arrastrando.md",
+        "panel/22-explicacion-imagenes-formatos-tamanos.md",
+        "panel/23-explicacion-seo-basico.md",
+        "panel/24-explicacion-datos-personales.md",
+        "panel/25-solucion-de-problemas.md",
+        "panel/26-glosario.md",
+        "panel/27-a-quien-acudir.md"
+      ],
+      "cambios": [["1.0", "diciembre de 2026", "Primera edición.", "Juan Pablo Torres"]]
+    },
+    "manual-navegacion": {
+      "titulo": "Manual de navegación",
+      "subtitulo": "Cómo moverse por partequipos.com",
+      "version": "1.0",
+      "ficheros": [
+        "navegacion/01-como-leer-este-manual.md",
+        "navegacion/02-mapa-del-sitio.md",
+        "navegacion/03-cabecera-y-megamenu.md",
+        "navegacion/04-portada.md",
+        "navegacion/05-maquinaria-nueva.md",
+        "navegacion/06-maquinaria-usada.md",
+        "navegacion/07-repuestos.md",
+        "navegacion/08-lubricantes.md",
+        "navegacion/09-servicio-tecnico.md",
+        "navegacion/10-blog.md",
+        "navegacion/11-paginas-institucionales-y-contacto.md",
+        "navegacion/12-el-buscador.md",
+        "navegacion/13-las-formas-de-cotizar.md",
+        "navegacion/14-tienda-y-pie.md",
+        "navegacion/15-rutas-tipicas-de-un-cliente.md",
+        "navegacion/16-que-cambio-frente-a-la-web-anterior.md",
+        "navegacion/17-glosario.md"
+      ],
+      "cambios": [["1.0", "diciembre de 2026", "Primera edición.", "Juan Pablo Torres"]]
+    }
+  }
+}

@@ -128,15 +128,15 @@ try {
     ];
     for (const b of bloques) {
       for (const f of (await c.query(b.sql, [patron])).rows) {
-        const despues = aHttps(String(f.v));
-        if (!despues) continue;
+        const hecho = aHttps(String(f.v));
+        if (!hecho) continue;
         cambios.push({
           tabla: b.tabla,
           columna: "texto",
           id: String(f.id),
           antes: String(f.v),
-          despues,
-          motivo: b.motivo,
+          despues: hecho.texto,
+          motivo: `${b.motivo}: ${hecho.cambiados} enlace(s)`,
         });
       }
     }
@@ -215,5 +215,6 @@ try {
   await c.query("ROLLBACK").catch(() => {});
   throw error;
 } finally {
-  await c.end();
+  // Sin dejar que un fallo al cerrar la conexión parezca un fallo del cambio (ya confirmado).
+  await c.end().catch(() => {});
 }

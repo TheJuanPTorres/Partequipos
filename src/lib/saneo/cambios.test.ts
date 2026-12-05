@@ -10,7 +10,8 @@ describe("cambios de saneamiento", () => {
       b: [{ url: "http://maquitecno.co/" }],
       c: "http://otro-sitio.ejemplo",
     });
-    const despues = aHttps(antes)!;
+    const { texto: despues, cambiados } = aHttps(antes)!;
+    assert.equal(cambiados, 2);
     assert.deepEqual(JSON.parse(despues), {
       a: "https://tumaquinaria.com.co",
       b: [{ url: "https://maquitecno.co/" }],
@@ -22,7 +23,16 @@ describe("cambios de saneamiento", () => {
     assert.equal(aHttps('{"a":"https://tumaquinaria.com.co"}'), null);
     assert.equal(aHttps('{"a":"http://otro-sitio.ejemplo"}'), null);
     const una = aHttps('{"a":"http://maquitecno.co"}')!;
-    assert.equal(aHttps(una), null);
+    assert.equal(aHttps(una.texto), null);
+  });
+
+  it("no toca una dirección más larga que empiece igual", () => {
+    assert.equal(aHttps('{"a":"http://maquitecno.com"}'), null);
+    assert.equal(aHttps('{"a":"http://tumaquinaria.com.co.otro.sitio/x"}'), null);
+    assert.equal(aHttps('{"a":"http://maquitecno.co-otro"}'), null);
+    // Sí: seguido de barra, de comillas o de un punto final de frase.
+    assert.equal(aHttps('{"a":"http://maquitecno.co/x"}')!.cambiados, 1);
+    assert.equal(aHttps('{"a":"Visita http://tumaquinaria.com.co. Gracias"}')!.cambiados, 1);
   });
 
   it("solo conoce las cuatro celdas que toca", () => {
@@ -38,6 +48,31 @@ describe("cambios de saneamiento", () => {
       { tabla: "paginas", columna: "_status", id: "11", antes: "published", despues: "draft" },
     ];
     assert.deepEqual(validarCopia(copia), [{ ...copia[0], motivo: "" }]);
+  });
+
+  it("rechaza una copia con un cambio que el script no hace, aunque la celda sea suya", () => {
+    const estado = { tabla: "paginas", columna: "_status", id: "5" };
+    // Publicar una página, o un estado inventado.
+    assert.throws(() => validarCopia([{ ...estado, antes: "draft", despues: "published" }]));
+    assert.throws(() => validarCopia([{ ...estado, antes: "published", despues: "otro" }]));
+    // Otro texto en un bloque, que no es pasar esos dos enlaces a https.
+    const texto = { tabla: "paginas_blocks_presentacion_imagen", columna: "texto", id: "x" };
+    assert.throws(() => validarCopia([{ ...texto, antes: '{"a":"1"}', despues: '{"a":"2"}' }]));
+    assert.throws(() =>
+      validarCopia([
+        { ...texto, antes: '{"a":"http://maquitecno.co"}', despues: '{"a":"https://otro.sitio"}' },
+      ]),
+    );
+    assert.equal(
+      validarCopia([
+        {
+          ...texto,
+          antes: '{"a":"http://maquitecno.co"}',
+          despues: '{"a":"https://maquitecno.co"}',
+        },
+      ]).length,
+      1,
+    );
   });
 
   it("rechaza una copia que nombra otra tabla, otra columna o viene mal formada", () => {

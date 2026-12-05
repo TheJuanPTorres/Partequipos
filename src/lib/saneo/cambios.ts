@@ -36,21 +36,41 @@ export type Cambio = {
 export const celdaDe = (tabla: string, columna: string): Celda | undefined =>
   CELDAS.find((c) => c.tabla === tabla && c.columna === columna);
 
-/** Un JSON (como texto) con los dos enlaces en https. `null` si no hay nada que cambiar. */
-export function aHttps(json: string): string | null {
-  let salida = json;
+/**
+ * Un JSON (como texto) con los dos enlaces en https, y cuántos se cambiaron. `null` si no hay nada
+ * que cambiar. Solo el enlace exacto: no toca una dirección más larga que empiece igual
+ * (`http://maquitecno.com`, `http://tumaquinaria.com.co.otro.sitio`).
+ */
+export function aHttps(json: string): { texto: string; cambiados: number } | null {
+  let texto = json;
+  let cambiados = 0;
   for (const enlace of ENLACES_A_HTTPS) {
-    salida = salida.split(enlace).join(enlace.replace(/^http:/, "https:"));
+    const trozos = texto.split(enlace);
+    let salida = trozos[0]!;
+    for (const resto of trozos.slice(1)) {
+      // El enlace sigue (otro dominio) si después viene letra, número, guion o «.algo».
+      const sigue = /^([\w-]|\.[\w-])/.test(resto);
+      if (!sigue) cambiados++;
+      salida += (sigue ? enlace : enlace.replace(/^http:/, "https:")) + resto;
+    }
+    texto = salida;
   }
-  if (salida === json) return null;
-  // Sigue siendo JSON válido: solo cambia una letra dentro de cadenas.
-  JSON.parse(salida);
-  return salida;
+  if (!cambiados) return null;
+  // Sigue siendo JSON válido: solo se añade una letra dentro de cadenas.
+  JSON.parse(texto);
+  return { texto, cambiados };
+}
+
+/** ¿Es `despues` exactamente lo que este script haría con `antes` en esa celda? */
+export function cambioPrevisto(c: Pick<Cambio, "columna" | "antes" | "despues">): boolean {
+  if (c.columna === "texto") return aHttps(c.antes)?.texto === c.despues;
+  return c.antes === "published" && c.despues === "draft";
 }
 
 /**
- * La copia previa, leída de un fichero: solo vale si CADA cambio apunta a una celda permitida.
- * Así un fichero equivocado o tocado a mano no puede hacer escribir en otra tabla.
+ * La copia previa, leída de un fichero: solo vale si CADA cambio apunta a una celda permitida y es
+ * uno de los que hace este script. Así un fichero equivocado o tocado a mano no puede hacer
+ * escribir en otra tabla ni otro valor.
  */
 export function validarCopia(dato: unknown): Cambio[] {
   if (!Array.isArray(dato)) throw new Error("La copia no es una lista de cambios.");
@@ -69,6 +89,11 @@ export function validarCopia(dato: unknown): Cambio[] {
     }
     if (!celdaDe(c.tabla!, c.columna!)) {
       throw new Error(`La copia nombra una celda que este script no toca (n.º ${i + 1}).`);
+    }
+    // Y solo los cambios que hace este script: publicado → borrador, o http → https en esos dos
+    // enlaces. Así una copia tocada a mano no puede escribir otro valor en esas celdas.
+    if (!cambioPrevisto({ columna: c.columna!, antes: c.antes!, despues: c.despues! })) {
+      throw new Error(`La copia trae un cambio que este script no hace (n.º ${i + 1}).`);
     }
     return {
       tabla: c.tabla!,

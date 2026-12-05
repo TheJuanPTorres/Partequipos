@@ -27,6 +27,8 @@ const { default: config } = await import("../../src/payload.config");
 
 import { getPayload } from "payload";
 
+import { hostParaMostrar, partesDeConexion } from "../../src/lib/db/conexion";
+
 const EMAIL = process.env.ROL_EMAIL?.trim();
 const ROL = (process.env.ROL?.trim() || "administrador") as "administrador" | "editor";
 
@@ -40,8 +42,8 @@ const payload = await getPayload({ config });
 // Se enseña SIEMPRE contra qué base se está actuando: es la confusión que más
 // caro sale (ver CLAUDE.md §10.9).
 const uri = process.env.DATABASE_URI ?? "";
-console.log(`\nBase de datos: ${uri ? new URL(uri).hostname : "(según .env)"}`);
-console.log(`Nombre       : ${uri ? new URL(uri).pathname.slice(1) : "—"}\n`);
+console.log(`\nBase de datos: ${uri ? hostParaMostrar(uri) : "(según .env)"}`);
+console.log(`Nombre       : ${partesDeConexion(uri)?.base || "—"}\n`);
 
 const { docs } = await payload.find({ collection: "users", limit: 0, depth: 0 });
 

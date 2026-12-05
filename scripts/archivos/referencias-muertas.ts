@@ -22,6 +22,7 @@
 import fs from "node:fs";
 import { createRequire } from "node:module";
 
+import { partesDeConexion } from "../../src/lib/db/conexion";
 import { tablaDeSlug } from "../../src/lib/panel/archivos/dondeSeUsa";
 import { idDe, quitarReferencias } from "../../src/lib/panel/archivos/referencias";
 
@@ -45,11 +46,14 @@ if (!["SIMULAR", "APLICAR", "REVERTIR"].includes(modo)) {
 if (modo !== "SIMULAR" && !copia) throw new Error(`${modo} necesita la ruta del fichero de copia.`);
 const uri = process.env.DATABASE_URI;
 if (!uri) throw new Error("Falta DATABASE_URI.");
+// Antes de conectar: el error de una cadena malformada (de `new URL` o de `pg`) la lleva entera.
+const host = partesDeConexion(uri)?.host;
+if (!host) throw new Error("DATABASE_URI no es una URL válida (no se imprime).");
 
 const pg = createRequire(import.meta.url)("pg") as { Client: new (o: object) => Cliente };
 const c = new pg.Client({ connectionString: uri });
 await c.connect();
-console.log(`Base: ${new URL(uri).hostname} · modo ${modo}`);
+console.log(`Base: ${host} · modo ${modo}`);
 
 type Celda = {
   tabla: string;

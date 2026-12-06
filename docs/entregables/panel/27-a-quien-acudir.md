@@ -10,6 +10,12 @@
 | Que la web falle, no cargue o se vea mal                                                                      | El **equipo técnico de Partequipos**: su contacto está en «Acerca del sitio», en el panel |
 | Una duda de cómo usar este manual                                                                             | Quien te lo entregó                                                                       |
 
+## Dónde está el contacto de soporte
+
+Un administrador lo ve en **Acerca del sitio** y lo cambia en **Ajustes del sitio › Soporte**: un correo y un WhatsApp. Si están vacíos, **Acerca del sitio** dice «Soporte sin configurar» y **Reportar incidencia** solo prepara el texto para copiarlo.
+
+<!-- ayuda: soporte -->
+
 ## Qué contar al pedir ayuda
 
 1. Qué hacías (en qué lista, en qué ficha).

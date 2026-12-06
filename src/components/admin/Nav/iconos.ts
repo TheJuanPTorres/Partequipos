@@ -17,6 +17,7 @@ import {
   IconLayoutBottombar,
   IconLayoutList,
   IconLayoutNavbar,
+  IconLifebuoy,
   IconListDetails,
   IconMail,
   IconMapPin,
@@ -143,6 +144,7 @@ export const ICONOS_DE_ENTRADA: Record<string, Icon> = {
   animaciones: IconSparkles,
   fuentes: IconTypography,
   "apariencia-panel": IconPalette,
+  soporte: IconLifebuoy,
   "vista-acerca": IconInfoCircle,
   "vista-ayuda": IconHelpCircle,
 };

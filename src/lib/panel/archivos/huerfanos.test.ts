@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import {
   aCsv,
   leerCsv,
+  leerSeleccion,
   origenDe,
   documentosEnUso,
   nombresEnTexto,
@@ -175,5 +176,18 @@ describe("leerCsv", () => {
       { a: "x;y", b: 'di "hola"' },
       { a: "1", b: "2" },
     ]);
+  });
+});
+
+describe("leerSeleccion", () => {
+  it("entiende una o varias colecciones y no repite", () => {
+    assert.deepEqual(leerSeleccion("media:88, 1870,1870"), ["media:88", "media:1870"]);
+    assert.deepEqual(leerSeleccion("media:1,videos:3,4"), ["media:1", "videos:3", "videos:4"]);
+  });
+
+  it("no adivina: sin colección o con basura, error", () => {
+    for (const t of ["88", "media:", "media:1;2", "media:1,x", ""]) {
+      assert.throws(() => leerSeleccion(t));
+    }
   });
 });

@@ -19,9 +19,3 @@ export async function cargarPlantillaIncidencia(): Promise<PlantillaIncidencia |
     return null;
   }
 }
-
-/**
- * CONTACTO DE SOPORTE. MARCADOR hasta que lo dé JP: con `null`, «Acerca del sitio» lo dice y la
- * incidencia solo se puede copiar (no se manda por correo a una dirección inventada).
- */
-export const CONTACTO_SOPORTE: { nombre: string; correo: string } | null = null;

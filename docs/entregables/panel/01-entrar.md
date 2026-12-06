@@ -50,7 +50,7 @@ El menú está a la izquierda, en una tarjeta con dos bloques con título.
 - **Contenido:** **Solicitudes y contacto**, **Portada**, **Maquinaria**, **Repuestos**, **Lubricantes**, **Página de Servicio técnico**, **Blog**, **Páginas**, **Empresa y sedes** y **Fotos y archivos**.
 - **Configuración y sistema:** **Ajustes del sitio**, **Usuarios**, **Registro de actividad** y **Apariencia del panel**.
 
-Un grupo con varias listas se abre como un acordeón al pulsarlo: al abrir uno, se cierra el anterior. Un grupo con una sola lista (por ejemplo **Solicitudes y contacto** o **Páginas**) es un enlace directo. Solo ves lo que tu rol permite: **Usuarios**, **Registro de actividad** y **Apariencia del panel**, y en **Ajustes del sitio** las redirecciones, las animaciones y las fuentes, son solo para administradores.
+Un grupo con varias listas se abre como un acordeón al pulsarlo: al abrir uno, se cierra el anterior. Un grupo con una sola lista (por ejemplo **Solicitudes y contacto** o **Páginas**) es un enlace directo. Solo ves lo que tu rol permite: **Usuarios**, **Registro de actividad** y **Apariencia del panel**, y en **Ajustes del sitio** las redirecciones, las animaciones, las fuentes y el soporte, son solo para administradores.
 
 En el resto de este manual, un camino como **Repuestos › Modelos** significa: abre el grupo **Repuestos** y, dentro, entra a **Modelos**. Un camino de un solo nombre, como **Usuarios**, es un enlace directo del menú.
 

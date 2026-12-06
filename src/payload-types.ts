@@ -172,6 +172,7 @@ export interface Config {
     buscador: Buscador;
     'correo-formularios': CorreoFormulario;
     'apariencia-panel': AparienciaPanel;
+    soporte: Soporte;
   };
   globalsSelect: {
     cabecera: CabeceraSelect<false> | CabeceraSelect<true>;
@@ -184,6 +185,7 @@ export interface Config {
     buscador: BuscadorSelect<false> | BuscadorSelect<true>;
     'correo-formularios': CorreoFormulariosSelect<false> | CorreoFormulariosSelect<true>;
     'apariencia-panel': AparienciaPanelSelect<false> | AparienciaPanelSelect<true>;
+    soporte: SoporteSelect<false> | SoporteSelect<true>;
   };
   locale: null;
   widgets: {
@@ -588,7 +590,7 @@ export interface MarcasMaquinaria {
     ogImage?: (number | null) | Media;
   };
   /**
-   * «Plantilla 1»: una tarjeta por tipo, como las demás marcas. «Aditamentos»: la plantilla de Andrés de la marca de aditamentos, con un bloque por tipo y sus productos, el contacto, la franja de servicios, «Nuestro compromiso» y las sedes. «Kit de marca»: el diseño nuevo del cliente (2026-10-25) con la cabecera partida en el color de la marca, la píldora de navegación, la cinta de tipos y una sección por tipo; usa el «Color de la marca», la foto de fondo y el emblema de abajo.
+   * «Plantilla 1»: una tarjeta por tipo, como las demás marcas. «Aditamentos»: el de la marca de aditamentos, con un bloque por tipo y sus productos, el contacto, la franja de servicios, «Nuestro compromiso» y las sedes. «Kit de marca»: el diseño con la cabecera partida en el color de la marca, la píldora de navegación, la cinta de tipos y una sección por tipo; usa el «Color de la marca», la foto de fondo y el emblema de abajo.
    */
   disenoPagina?: ('plantilla1' | 'aditamentos' | 'kit') | null;
   /**
@@ -2076,7 +2078,7 @@ export interface Pagina {
   };
   seccionSedes?: {
     /**
-     * ux-9 no pinta título en esta sección; este lo leen los lectores de pantalla.
+     * Esta sección no pinta título; este lo leen los lectores de pantalla.
      */
     titulo?: string | null;
   };
@@ -2847,7 +2849,7 @@ export interface Sede {
         localidad?: string | null;
         direccion: string;
         /**
-         * Opcional: en ux-9, tres sedes no tienen teléfono. Con indicativo. Ej. (601) 492 62 60.
+         * Opcional: si la sede no tiene teléfono, déjalo vacío. Con indicativo. Ej. (601) 492 62 60.
          */
         telefono?: string | null;
         /**
@@ -2870,7 +2872,7 @@ export interface Sede {
    */
   tipo?: ('principal' | 'secundaria') | null;
   /**
-   * Menor primero.
+   * Ya no se usa: la web pone las sedes en el orden de la lista. Para cambiarlo, arrastra las filas por su asa en la lista de Sedes.
    */
   orden?: number | null;
   actualizadoPor?: (number | null) | User;
@@ -2945,7 +2947,7 @@ export interface RegistroActividad {
   coleccion: string;
   documentoId?: string | null;
   /**
-   * El título en el momento del cambio. Vacío en Solicitudes, Respuestas y Usuarios (datos personales).
+   * El título en el momento del cambio. Vacío en Solicitudes y Usuarios (datos personales).
    */
   titulo?: string | null;
   /**
@@ -4770,7 +4772,7 @@ export interface Seo {
     direccion?: string | null;
     ciudad?: string | null;
     /**
-     * La dirección completa de cada perfil oficial. En el pie salen LinkedIn, X, Facebook, Instagram, TikTok y YouTube, en el orden en que estén aquí; las demás solo las leen los buscadores.
+     * La dirección completa de cada perfil oficial. En el pie salen LinkedIn, X, Facebook, Instagram, TikTok y YouTube, en el orden en que estén aquí (arrastra una fila por su asa para moverla); las demás solo las leen los buscadores.
      */
     redes?:
       | {
@@ -5015,7 +5017,7 @@ export interface PaginasIndice {
      */
     fondo?: (number | null) | Media;
     /**
-     * «Provisional»: «Por ahora no hay unidades disponibles», con enlace a Contáctanos y WhatsApp. «Diseño propio»: el nuestro, con alternativas y «Avísame»; aprobado por dirección como excepción (2026-10-19), es el elegido en el sitio publicado.
+     * «Aviso sencillo»: «Por ahora no hay unidades disponibles», con enlace a Contáctanos y WhatsApp. «Con alternativas»: las máquinas parecidas que sí hay y «Avísame cuando llegue una».
      */
     estadoVacio: 'provisional' | 'propio';
   };
@@ -5039,7 +5041,7 @@ export interface PaginasIndice {
     imagenTarjeta?: (number | null) | Media;
   };
   /**
-   * La página /lubricantes/ (plantilla de Andrés). Un campo vacío usa el texto del diseño.
+   * La página /lubricantes/. Un campo vacío usa el texto del diseño.
    */
   lubricantes?: {
     antetitulo?: string | null;
@@ -5060,7 +5062,7 @@ export interface PaginasIndice {
     textoBoton?: string | null;
   };
   /**
-   * La página /nosotros/trabaja-con-nosotros/ (plantilla de Andrés). Un campo vacío usa el texto del diseño. Las vacantes se leen de Buk: su interruptor está en «Vacantes de Buk».
+   * La página /nosotros/trabaja-con-nosotros/. Un campo vacío usa el texto del diseño. Las vacantes se leen de Buk: su interruptor está en «Vacantes de Buk».
    */
   trabaja?: {
     antetitulo?: string | null;
@@ -5080,7 +5082,7 @@ export interface PaginasIndice {
     imagenHojaDeVida?: (number | null) | Media;
   };
   /**
-   * El índice del blog usa la plantilla «Blog» de Andrés. El artículo, que Andrés no diseñó, tiene un diseño nuestro que se enciende aquí cuando se apruebe.
+   * Textos e imagen del índice del blog (/noticias/) y de sus categorías.
    */
   blog: {
     /**
@@ -5236,6 +5238,25 @@ export interface AparienciaPanel {
    * La que sale a la izquierda de la pantalla para entrar al panel, solo en computador. Mejor una imagen cuadrada o vertical y oscura, porque lleva texto blanco encima. Si la dejas vacía, sale un fondo rojo degradado.
    */
   imagenAcceso?: (number | null) | Media;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * A quién se pide ayuda cuando la web o el panel fallan. Sale en «Acerca del sitio», solo para administradores; nunca en la web.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "soporte".
+ */
+export interface Soporte {
+  id: number;
+  /**
+   * «Reportar incidencia» prepara el correo a esta dirección.
+   */
+  correo?: string | null;
+  /**
+   * Con indicativo de país. Opcional.
+   */
+  whatsapp?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -5600,6 +5621,17 @@ export interface CorreoFormulariosSelect<T extends boolean = true> {
  */
 export interface AparienciaPanelSelect<T extends boolean = true> {
   imagenAcceso?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "soporte_select".
+ */
+export interface SoporteSelect<T extends boolean = true> {
+  correo?: T;
+  whatsapp?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

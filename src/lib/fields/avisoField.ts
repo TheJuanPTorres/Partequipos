@@ -17,7 +17,8 @@ export function avisoField(
     | "AvisoContrasteTitulo"
     | "AvisoCorreoHojasDeVida"
     | "AvisoMarcaEnlaceExterno"
-    | "AvisoNombreDePrueba",
+    | "AvisoNombreDePrueba"
+    | "AvisoEnlacesMenu",
   { sidebar = false }: { sidebar?: boolean } = {},
 ): Field {
   return {

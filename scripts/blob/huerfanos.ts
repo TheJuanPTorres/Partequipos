@@ -28,6 +28,7 @@
 import { list } from "@vercel/blob";
 
 import { ALMACEN_PREVIEW, almacenDeToken } from "../../src/lib/blob/almacen";
+import { partesDeConexion } from "../../src/lib/db/conexion";
 import {
   huerfanos,
   nombreDeUrl,
@@ -43,7 +44,10 @@ process.env.PAYLOAD_SIN_GENERAR_TIPOS = "true";
 exigirAlmacen("[huérfanos]");
 const token = process.env.BLOB_READ_WRITE_TOKEN ?? "";
 const almacen = almacenDeToken(token);
-const base = new URL(process.env.DATABASE_URI ?? "postgres://x/").hostname;
+// Antes de cargar Payload: el error de una cadena malformada la lleva entera (con la contraseña).
+const base = partesDeConexion(process.env.DATABASE_URI)?.host;
+if (!base)
+  throw new Error("[huérfanos] DATABASE_URI falta o no es una URL válida (no se imprime).");
 process.stdout.write(`[huérfanos] base: ${base}\n`);
 
 // 1. El almacén entero (solo nombres, tamaños y fechas).

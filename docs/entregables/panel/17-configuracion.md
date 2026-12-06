@@ -26,6 +26,18 @@ En **Ajustes del sitio › Cabecera y menú** se cambia la barra de arriba de to
 
 ![Ficha «Cabecera y menú» con «Enlaces del menú» abierto](capturas/panel-config-1.jpg)
 
+### Cambiar el destino de Transporte e Industrial
+
+Hoy **Transporte** lleva al inicio del sitio (`/`) e **Industrial** está oculto, hasta que haya una página para cada uno. Cuando la tengan:
+
+1. Entra en **Ajustes del sitio › Cabecera y menú** y abre **Enlaces del menú**.
+2. En la fila **Transporte**, escribe en **Enlace** el destino. Si es una página de este sitio, la ruta (`/…/`). Si es otro sitio, la dirección completa con `https://`.
+3. En la fila **Industrial**, escribe su **Enlace** y marca **Mostrar en el menú**.
+4. Pulsa **Guardar**.
+5. Comprueba en el sitio que el enlace aparece en el menú de escritorio y en el del móvil, y que lleva a donde esperas.
+
+<!-- CAPTURA-PENDIENTE: aviso de B junto a «Enlaces del menú», cuando esté publicado. -->
+
 <!-- ayuda: pie -->
 
 ## Pie de página

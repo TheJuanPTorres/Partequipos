@@ -1,15 +1,14 @@
 # A quién acudir
 
-<!-- CONTACTO-SOPORTE: pendiente de JP (canal y horario de soporte). -->
-<!-- Registro interno: sin nombres ni datos de contacto personales; el contacto de soporte se completa antes de la entrega con el que acuerde dirección. -->
+<!-- Registro interno: sin nombres ni datos de contacto personales; el contacto de soporte no se escribe aquí: está en «Acerca del sitio» del panel. -->
 
-| Si necesitas…                                                                                                 | Acude a…                                                          |
-| ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Algo que un editor no puede hacer: eliminar, cambiar una dirección web publicada, usar código, crear usuarios | Un **administrador** del panel de tu empresa                      |
-| Un permiso especial («Puede cambiar direcciones web ya publicadas», «Puede usar código»)                      | Un administrador: lo concede en tu ficha de usuario               |
-| El correo de los formularios, las redirecciones, el registro de actividad                                     | Un administrador                                                  |
-| Que la web falle, no cargue o se vea mal                                                                      | El **equipo técnico de Partequipos**, según el acuerdo de soporte |
-| Una duda de cómo usar este manual                                                                             | Quien te lo entregó                                               |
+| Si necesitas…                                                                                                 | Acude a…                                                                                  |
+| ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Algo que un editor no puede hacer: eliminar, cambiar una dirección web publicada, usar código, crear usuarios | Un **administrador** del panel de tu empresa                                              |
+| Un permiso especial («Puede cambiar direcciones web ya publicadas», «Puede usar código»)                      | Un administrador: lo concede en tu ficha de usuario                                       |
+| El correo de los formularios, las redirecciones, el registro de actividad                                     | Un administrador                                                                          |
+| Que la web falle, no cargue o se vea mal                                                                      | El **equipo técnico de Partequipos**: su contacto está en «Acerca del sitio», en el panel |
+| Una duda de cómo usar este manual                                                                             | Quien te lo entregó                                                                       |
 
 ## Dónde está el contacto de soporte
 

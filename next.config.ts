@@ -9,6 +9,12 @@ const nextConfig: NextConfig = {
   // introduce withPayload (CLAUDE.md: Turbopack es el bundler por defecto en Next 16).
   turbopack: {},
   /*
+   * Sin la cabecera `X-Powered-By`. No aporta nada al visitante y dice con qué está hecho el
+   * sitio. Con `false`, Next no la pone y `withPayload` tampoco añade la suya («Next.js,
+   * Payload»): la suya solo va si esta opción no es `false`.
+   */
+  poweredByHeader: false,
+  /*
    * Versión publicada para «Acerca del sitio» (tanda 31, T8; solo el Administrador): el commit y
    * la hora de ESTE build. Next sustituye `process.env.PQ_*` donde se lee, que es solo
    * `src/lib/acerca/version.ts` (servidor); no son secretos.

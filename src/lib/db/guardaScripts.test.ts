@@ -23,11 +23,16 @@ const GUARDAS =
 
 /** Scripts de runbook o de rescate, que escriben sin guarda a propósito. Ruta desde `scripts/`. */
 export const SIN_GUARDA_POR_RUNBOOK: Record<string, string> = {
+  "archivos/borrar-huerfanos.ts":
+    "borra archivos huérfanos con copia previa y DESHACER (SIMULAR solo lee; base y almacén " +
+    "comprobados contra el plan y exigirAlmacen); por runbook (saneamiento, punto 1)",
   "archivos/referencias-muertas.ts":
     "quita referencias a archivos inexistentes (SIMULAR solo lee); por runbook (tanda 30, T1)",
   "import/import.ts": "importador CSV del catálogo; dirección lo corre por runbook (§10.9)",
   "import/seed-paginas.ts": "siembra de las páginas institucionales; por runbook (§10.9)",
   "redirects/verificar-destinos.ts": "solo escribe el estado del destino de cada redirección",
+  "saneo/cambios.ts":
+    "saneamiento antes de R2: 2 enlaces a https y despublicar una página de pruebas (SIMULAR solo lee; copia previa y DESHACER); por runbook, solo escribe en 4 celdas",
   "usuarios/asignar-rol.ts": "rescate cuando una base se queda sin administrador (§10.17)",
   "usuarios/borrar-preferencia.ts": "borra UNA preferencia por id, por runbook (§10.26)",
 };

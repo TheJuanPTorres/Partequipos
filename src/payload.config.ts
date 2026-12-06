@@ -66,6 +66,7 @@ import { PaginasIndice } from "./globals/PaginasIndice";
 import { RepuestosMarca } from "./globals/RepuestosMarca";
 import { Buscador } from "./globals/Buscador";
 import { AparienciaPanel } from "./globals/AparienciaPanel";
+import { Soporte } from "./globals/Soporte";
 import { VacantesBuk } from "./globals/VacantesBuk";
 import { CorreoFormularios } from "./globals/CorreoFormularios";
 import { adaptadorCorreo } from "./lib/correo/adaptador";
@@ -344,6 +345,7 @@ export default buildConfig({
         Buscador,
         CorreoFormularios,
         AparienciaPanel,
+        Soporte,
       ]),
     ),
   ),

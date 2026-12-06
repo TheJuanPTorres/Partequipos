@@ -4,8 +4,9 @@ import { notFound, redirect } from "next/navigation";
 import type { AdminViewServerProps } from "payload";
 
 import { ALMACEN_EN_USO } from "@/lib/acerca/almacenamiento";
-import { cargarPlantillaIncidencia, CONTACTO_SOPORTE } from "@/lib/acerca/fuentes";
+import { cargarPlantillaIncidencia } from "@/lib/acerca/fuentes";
 import { estadoDeLosServicios, type Nivel } from "@/lib/acerca/servicios";
+import { cargarContactoSoporte } from "@/lib/acerca/soporte";
 import { stackDeclarado, versionPublicada } from "@/lib/acerca/version";
 import { esAdministrador } from "@/lib/seguridad/acceso";
 
@@ -45,9 +46,10 @@ export default async function AcercaDelSitio(props: AdminViewServerProps) {
   if (!user) redirect(`${payload.config.routes.admin}/login`);
   if (!esAdministrador(user)) notFound();
 
-  const [servicios, plantilla] = await Promise.all([
+  const [servicios, plantilla, soporte] = await Promise.all([
     estadoDeLosServicios(payload),
     cargarPlantillaIncidencia(),
+    cargarContactoSoporte(payload),
   ]);
   const version = versionPublicada();
   const stack = stackDeclarado();
@@ -133,22 +135,39 @@ export default async function AcercaDelSitio(props: AdminViewServerProps) {
 
         <section aria-labelledby="pq-acerca-soporte" className="pq-acerca__seccion">
           <h2 id="pq-acerca-soporte">Soporte</h2>
-          {CONTACTO_SOPORTE ? (
-            <p>
-              {CONTACTO_SOPORTE.nombre}:{" "}
-              <a href={`mailto:${CONTACTO_SOPORTE.correo}`}>{CONTACTO_SOPORTE.correo}</a>
-            </p>
+          {soporte ? (
+            <dl className="pq-acerca__datos">
+              {soporte.correo ? (
+                <div className="pq-acerca__par">
+                  <dt>Correo</dt>
+                  <dd>
+                    <a href={`mailto:${soporte.correo}`}>{soporte.correo}</a>
+                  </dd>
+                </div>
+              ) : null}
+              {soporte.whatsapp ? (
+                <div className="pq-acerca__par">
+                  <dt>WhatsApp</dt>
+                  <dd>
+                    <a href={soporte.whatsapp.href} rel="noopener noreferrer" target="_blank">
+                      {soporte.whatsapp.numero}
+                    </a>
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
           ) : (
-            <Aviso tono="info" titulo="Contacto de soporte pendiente">
+            <Aviso tono="info" titulo="Soporte sin configurar">
               <p>
-                Falta el contacto de soporte. Mientras tanto, «Reportar incidencia» prepara el texto
-                para copiarlo.
+                Escribe el correo y el WhatsApp de soporte en{" "}
+                <a href={`${payload.config.routes.admin}/globals/soporte`}>Soporte</a>. Mientras
+                tanto, «Reportar incidencia» prepara el texto para copiarlo.
               </p>
             </Aviso>
           )}
           {plantilla ? (
             <ReportarIncidencia
-              correoSoporte={CONTACTO_SOPORTE?.correo ?? null}
+              correoSoporte={soporte?.correo ?? null}
               plantilla={plantilla}
               version={textoVersion}
             />

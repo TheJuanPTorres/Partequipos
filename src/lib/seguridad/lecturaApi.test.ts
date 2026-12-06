@@ -81,7 +81,8 @@ describe("la API no se lee sin sesión ni token", () => {
       // 29 colecciones («Atributos de ficha», 2026-11-24) + 10 globales («Apariencia del panel», 2026-11-19). Si cambia, revisa el
       // acceso de la nueva.
       // 30 colecciones desde el registro de actividad (2026-11-28), solo para el Administrador.
-      assert.equal(todas.length, 40);
+      // 11 globales desde «Soporte» (2026-12-04), solo para el Administrador.
+      assert.equal(todas.length, 41);
       for (const c of todas) {
         const anonimo = await leer(c.access?.read as Access, new Headers());
         assert.equal(anonimo, false, `«${c.slug}» se lee por la API sin sesión ni token`);
@@ -93,6 +94,7 @@ describe("la API no se lee sin sesión ni token", () => {
         "redirects",
         "correo-formularios",
         "apariencia-panel",
+        "soporte",
         "registro-actividad",
       ]);
       for (const c of todas.filter((c) => !privadas.has(c.slug))) {

@@ -86,6 +86,7 @@ export const ORDEN_DE_ENTRADAS = [
   "animaciones",
   "fuentes",
   "apariencia-panel",
+  "soporte",
 ] as const;
 
 /**
@@ -133,6 +134,7 @@ export const ETIQUETAS_DEL_MENU: Record<string, string> = {
   animaciones: "Animaciones",
   fuentes: "Fuentes",
   "apariencia-panel": "Apariencia del panel",
+  soporte: "Soporte",
   "vista-acerca": "Acerca del sitio",
 };
 
@@ -144,6 +146,7 @@ export const SOLO_ADMINISTRADOR = new Set([
   "animaciones",
   "fuentes",
   "apariencia-panel",
+  "soporte",
 ]);
 
 /**

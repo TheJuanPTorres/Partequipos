@@ -73,6 +73,7 @@ import { default as default_9af1848d5dcab59a1614e613a8bc44fd } from '../../../co
 import { default as default_0604e18642c27ecd6ca2215e67065d1c } from '../../../components/admin/celdas/CeldaDocumentoRegistro'
 import { default as default_5ea6968477e949016fe76d3e3e5a79d3 } from '../../../components/admin/celdas/CeldaCamposRegistro'
 import { CampoJson as CampoJson_69f4a1928d8b253eea9b6a957c313ee4 } from '../../../components/admin/codigo/CampoMonaco'
+import { default as default_51a90a7bf036b86ce5aa9f9eb3eaaec3 } from '../../../components/admin/aviso/AvisoEnlacesMenu'
 import { default as default_2f5078d45d23f67b4dc8ace54c1bd9c9 } from '../../../components/admin/aviso/AvisoBuscadores'
 import { default as default_3ca9d3a75dd33d68037bdb3d2a6d2387 } from '../../../components/admin/aviso/AvisoCorreoHojasDeVida'
 import { default as default_1ab4a54a9fa0b36805f90f61950f69d3 } from '../../../components/admin/correo/EstadoSmtp'
@@ -171,6 +172,7 @@ export const importMap = {
   "/components/admin/celdas/CeldaDocumentoRegistro#default": default_0604e18642c27ecd6ca2215e67065d1c,
   "/components/admin/celdas/CeldaCamposRegistro#default": default_5ea6968477e949016fe76d3e3e5a79d3,
   "/components/admin/codigo/CampoMonaco#CampoJson": CampoJson_69f4a1928d8b253eea9b6a957c313ee4,
+  "/components/admin/aviso/AvisoEnlacesMenu#default": default_51a90a7bf036b86ce5aa9f9eb3eaaec3,
   "/components/admin/aviso/AvisoBuscadores#default": default_2f5078d45d23f67b4dc8ace54c1bd9c9,
   "/components/admin/aviso/AvisoCorreoHojasDeVida#default": default_3ca9d3a75dd33d68037bdb3d2a6d2387,
   "/components/admin/correo/EstadoSmtp#default": default_1ab4a54a9fa0b36805f90f61950f69d3,

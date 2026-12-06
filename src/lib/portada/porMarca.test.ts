@@ -11,21 +11,19 @@ const DIR = path.join(process.cwd(), "scripts", "portada");
 const SCRIPTS = fs.readdirSync(DIR).filter((f) => f.endsWith(".ts"));
 const leer = (f: string) => fs.readFileSync(path.join(DIR, f), "utf8");
 
-/** Las marcas de verdad, leídas de los propios scripts (así no se desfasan). */
+/**
+ * Las marcas de las siembras: las de los scripts que quedan (si alguno declara `const MARCA…`) y las
+ * de las fases ya retiradas, que siguen siendo el caso difícil (comparten el prefijo «PRUEBA FASE»).
+ */
 const MARCAS = [
   ...SCRIPTS.flatMap((f) =>
     [...leer(f).matchAll(/const MARCA(?:_\w+)? = "([^"]+)"/g)].map((m) => m[1]!),
   ),
+  ...["E", "F", "G", "H"].map((fase) => `PRUEBA FASE ${fase} —`),
   MARCA_EJEMPLO,
 ];
 
 describe("cada script encuentra solo lo suyo", () => {
-  it("las marcas se leen de los scripts (al menos las 4 fases)", () => {
-    for (const fase of ["E", "F", "G", "H"]) {
-      assert.ok(MARCAS.includes(`PRUEBA FASE ${fase} —`), `falta la marca de la fase ${fase}`);
-    }
-  });
-
   it("con documentos de TODAS las marcas, cada marca selecciona solo los suyos", () => {
     const docs = MARCAS.flatMap((m) =>
       Array.from({ length: 15 }, (_, i) => ({ alt: `${m} imagen ${i}` })),

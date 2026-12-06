@@ -18,9 +18,13 @@
  *       id), comprueba la copia releyéndola del disco y, solo si está completa, borra las filas y
  *       confirma. Después borra los ficheros del Blob y comprueba que ya no están. Si la copia no
  *       está completa, PARA sin borrar nada.
- *   DESHACER <carpeta-de-la-copia>
- *       Vuelve a subir los ficheros que falten (mismo nombre) y vuelve a insertar las filas que
- *       falten (mismo id), desde la copia, comprobando su sha256.
+ *   DESHACER <carpeta-de-la-copia> [solo=media:88,1870,…] [APLICAR]
+ *       SIN la palabra APLICAR solo lee: enseña, por documento, si se restauraría, con cada fichero
+ *       (ruta, tamaño, sha256 de la copia y si hoy falta o ya está). CON APLICAR vuelve a subir los
+ *       ficheros que falten (mismo nombre) y a insertar las filas que falten (mismo id), comprobando
+ *       antes el sha256 de la copia. `solo=` restaura solo esos documentos (con sus ficheros; ningún
+ *       suelto); un id que no esté en la copia, PARA. Lo que ya exista no se toca: una fila con ese id
+ *       se deja, y si en la ruta de un fichero hay otro distinto, ese documento no se restaura.
  *
  * Orden para no dejar referencias: al borrar, primero las filas (nada vuelve a apuntar al fichero)
  * y después los ficheros; al deshacer, primero los ficheros y después las filas.
@@ -39,7 +43,14 @@ import { del, list, put } from "@vercel/blob";
 import { ALMACEN_PREVIEW, almacenDeToken } from "../../src/lib/blob/almacen";
 import { rutaNormal } from "../../src/lib/blob/huerfanos";
 import { partesDeConexion } from "../../src/lib/db/conexion";
-import { aCsv, leerCsv, mb, origenDe, type Accion } from "../../src/lib/panel/archivos/huerfanos";
+import {
+  aCsv,
+  leerCsv,
+  leerSeleccion,
+  mb,
+  origenDe,
+  type Accion,
+} from "../../src/lib/panel/archivos/huerfanos";
 import { exigirAlmacen } from "../blob/exigirAlmacen";
 import {
   analizarHuerfanos,
@@ -98,8 +109,15 @@ const modo = (modoTxt ?? "").toUpperCase();
 const USO =
   "Uso: borrar-huerfanos.ts SIMULAR <informe-documentos.csv> <informe-ficheros.csv> <carpeta-plan> [agentes=1,2]\n" +
   "                         APLICAR <plan-huerfanos.json> <carpeta-de-copias>\n" +
-  "                         DESHACER <carpeta-de-la-copia>";
+  "                         DESHACER <carpeta-de-la-copia> [solo=media:88,1870,…] [APLICAR]";
 if (!["SIMULAR", "APLICAR", "DESHACER"].includes(modo)) throw new Error(USO);
+// DESHACER: `solo=` elige documentos; sin la palabra APLICAR, solo enseña qué haría.
+const extras = modo === "DESHACER" ? args.slice(1) : [];
+const soloTxt = extras.find((a) => a.startsWith("solo="))?.slice("solo=".length);
+const aplicarDeshacer = extras.includes("APLICAR");
+const raros = extras.filter((a) => !a.startsWith("solo=") && a !== "APLICAR");
+if (raros.length) throw new Error(`Argumentos no válidos: ${raros.join(" ")}\n${USO}`);
+const escribe = modo === "APLICAR" || aplicarDeshacer;
 
 const uri = process.env.DATABASE_URI;
 const host = partesDeConexion(uri)?.host;
@@ -108,7 +126,7 @@ const token = process.env.BLOB_READ_WRITE_TOKEN ?? "";
 const almacen = almacenDeToken(token);
 if (!almacen) throw new Error("Falta BLOB_READ_WRITE_TOKEN (o no es un token de Blob).");
 console.log(`Base: ${host} · almacén: ${almacen} · modo ${modo}`);
-if (modo !== "SIMULAR") exigirAlmacen("[borrado]");
+if (escribe) exigirAlmacen("[borrado]");
 
 /*
  * MODO DE PRUEBA, SOLO EN EL PREVIEW (`HUERFANOS_PRUEBA=1`): las filas QA- recién creadas saldrían
@@ -526,7 +544,7 @@ try {
     );
     console.log("APLICAR terminado. Para deshacer: DESHACER con esa carpeta.");
   } else {
-    // DESHACER
+    // DESHACER <copia> [solo=media:88,1870,…] [APLICAR]. Sin APLICAR, SOLO LEE y enseña qué haría.
     const [carpeta] = args;
     if (!carpeta) throw new Error(USO);
     const m = JSON.parse(
@@ -536,59 +554,105 @@ try {
     if (m.host !== host || m.almacen !== almacen) {
       throw new Error("La base o el almacén no son los de la copia: no se hace nada.");
     }
-    for (const f of m.ficheros) {
+    // Qué se restaura: todo, o solo los documentos de `solo=` (con sus ficheros; ningún suelto).
+    const seleccion = soloTxt ? leerSeleccion(soloTxt) : null;
+    if (seleccion) {
+      const enCopia = new Set(m.documentos.map((d) => clave(d.tabla, d.id)));
+      const fuera = seleccion.filter((k) => !enCopia.has(k));
+      if (fuera.length) throw new Error(`PARA: no están en la copia: ${fuera.join(", ")}.`);
+    }
+    const elegidos = seleccion ? new Set(seleccion) : null;
+    const docs = m.documentos.filter((d) => !elegidos || elegidos.has(clave(d.tabla, d.id)));
+    const fics = m.ficheros.filter((f) =>
+      elegidos ? f.documento !== null && elegidos.has(f.documento) : true,
+    );
+    for (const f of fics) {
       const b = fs.readFileSync(path.join(carpeta, f.archivo));
       if (b.length !== f.bytes || sha256(b) !== f.sha256)
         throw new Error(`PARA: la copia de ${f.ruta} está dañada.`);
     }
-    // 1. Ficheros primero (así ninguna fila vuelve apuntando a un fichero que no está).
+
+    // Estado de hoy. Lo que ya exista NO se toca: una fila con ese id se deja como está, y un
+    // fichero con esa ruta y otro tamaño no es el nuestro (su documento no se restaura).
     const hay = await rutasDelAlmacen();
-    let subidos = 0;
-    for (const f of m.ficheros) {
-      if (hay.get(f.ruta) === f.bytes) continue;
-      const r = await put(f.ruta, fs.readFileSync(path.join(carpeta, f.archivo)), {
-        access: "public",
-        token,
-        contentType: f.tipo,
-        addRandomSuffix: false,
-        allowOverwrite: false,
-      });
-      if (rutaNormal(r.pathname) !== f.ruta)
-        throw new Error(`PARA: ${f.ruta} se subió como ${r.pathname}.`);
-      subidos++;
-    }
-    // 2. Filas: cada documento con sus hijas, en una transacción.
-    await c.query("BEGIN");
-    let insertados = 0;
-    let saltados = 0;
-    for (const d of m.documentos) {
+    const estadoFichero = (f: CopiaFichero) =>
+      !hay.has(f.ruta) ? "falta" : hay.get(f.ruta) === f.bytes ? "ya está" : "OTRO FICHERO";
+    type Paso = { d: CopiaDocumento; fs: CopiaFichero[]; accion: string };
+    const pasos: Paso[] = [];
+    for (const d of docs) {
       if (!NOMBRE_SEGURO.test(d.tabla)) throw new Error("Copia no válida.");
+      const suyos = fics.filter((f) => f.documento === clave(d.tabla, d.id));
       const ya = (await c.query(`SELECT 1 FROM "${d.tabla}" WHERE id = $1`, [d.id])).rows.length;
-      if (ya) {
-        saltados++;
-        continue;
-      }
-      const orden = [
-        ...d.filas.filter((f) => f.tabla === d.tabla),
-        ...d.filas.filter((f) => f.tabla !== d.tabla),
-      ];
-      for (const f of orden) {
-        if (!NOMBRE_SEGURO.test(f.tabla)) throw new Error("Copia no válida.");
-        await c.query(
-          `INSERT INTO "${f.tabla}" SELECT * FROM json_populate_record(NULL::"${f.tabla}", $1::json)`,
-          [JSON.stringify(f.fila)],
-        );
-      }
-      insertados++;
+      const accion = ya
+        ? "ya existe: no se toca"
+        : suyos.some((f) => estadoFichero(f) === "OTRO FICHERO")
+          ? "NO SE RESTAURA: en su ruta hay otro fichero"
+          : "se restaura";
+      pasos.push({ d, fs: suyos, accion });
     }
-    await c.query("COMMIT");
-    const despues = await rutasDelAlmacen();
-    const faltan = m.ficheros.filter((f) => despues.get(f.ruta) !== f.bytes);
+    const sueltos = elegidos ? [] : fics.filter((f) => f.documento === null);
+
+    console.log(`${aplicarDeshacer ? "DESHACER" : "DESHACER (SIMULAR: no escribe nada)"}:`);
+    for (const p of pasos) {
+      console.log(`  ${p.d.tabla} ${p.d.id}: ${p.accion}`);
+      for (const f of p.fs)
+        console.log(`      ${f.ruta} · ${f.bytes} B · sha256 ${f.sha256} · ${estadoFichero(f)}`);
+    }
+    for (const f of sueltos)
+      console.log(`  suelto ${f.ruta} · ${f.bytes} B · sha256 ${f.sha256} · ${estadoFichero(f)}`);
+    const restaurar = pasos.filter((p) => p.accion === "se restaura");
+    const aSubir = [
+      ...restaurar.flatMap((p) => p.fs),
+      ...sueltos.filter((f) => estadoFichero(f) === "falta"),
+    ].filter((f) => estadoFichero(f) === "falta");
     console.log(
-      `DESHACER: ${subidos} ficheros subidos (${m.ficheros.length - subidos} ya estaban); ${insertados} documentos devueltos (${saltados} ya existían).`,
+      `Resumen: ${restaurar.length} de ${pasos.length} documentos a restaurar; ${aSubir.length} ficheros a subir (${mb(aSubir.reduce((s, f) => s + f.bytes, 0))} MB).`,
     );
-    if (faltan.length)
-      throw new Error(`${faltan.length} ficheros no están en el almacén tras deshacer.`);
+    if (!aplicarDeshacer) {
+      console.log("SIMULAR: no se ha escrito nada. Para restaurar, el mismo comando con APLICAR.");
+    } else {
+      // 1. Ficheros primero (así ninguna fila vuelve apuntando a un fichero que no está).
+      for (const f of aSubir) {
+        const r = await put(f.ruta, fs.readFileSync(path.join(carpeta, f.archivo)), {
+          access: "public",
+          token,
+          contentType: f.tipo,
+          addRandomSuffix: false,
+          allowOverwrite: false,
+        });
+        if (rutaNormal(r.pathname) !== f.ruta)
+          throw new Error(`PARA: ${f.ruta} se subió como ${r.pathname}.`);
+      }
+      // 2. Filas: cada documento con sus hijas, en una transacción.
+      await c.query("BEGIN");
+      let insertados = 0;
+      for (const { d } of restaurar) {
+        if ((await c.query(`SELECT 1 FROM "${d.tabla}" WHERE id = $1`, [d.id])).rows.length)
+          continue;
+        const orden = [
+          ...d.filas.filter((f) => f.tabla === d.tabla),
+          ...d.filas.filter((f) => f.tabla !== d.tabla),
+        ];
+        for (const f of orden) {
+          if (!NOMBRE_SEGURO.test(f.tabla)) throw new Error("Copia no válida.");
+          await c.query(
+            `INSERT INTO "${f.tabla}" SELECT * FROM json_populate_record(NULL::"${f.tabla}", $1::json)`,
+            [JSON.stringify(f.fila)],
+          );
+        }
+        insertados++;
+      }
+      await c.query("COMMIT");
+      const despues = await rutasDelAlmacen();
+      const faltan = [...restaurar.flatMap((p) => p.fs), ...sueltos].filter(
+        (f) => despues.get(f.ruta) !== f.bytes,
+      );
+      console.log(
+        `DESHACER: ${aSubir.length} ficheros subidos; ${insertados} documentos devueltos.`,
+      );
+      if (faltan.length)
+        throw new Error(`${faltan.length} ficheros no están en el almacén tras deshacer.`);
+    }
   }
 } catch (error) {
   await c.query("ROLLBACK").catch(() => {});

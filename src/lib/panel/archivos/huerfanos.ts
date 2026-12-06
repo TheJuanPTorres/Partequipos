@@ -284,3 +284,22 @@ export function leerCsv(texto: string): Record<string, string>[] {
   if (!cabecera) return [];
   return resto.map((f) => Object.fromEntries(cabecera.map((k, i) => [k, f[i] ?? ""])));
 }
+
+/**
+ * Lista de documentos para un DESHACER PARCIAL: `media:88,1870,1871` o, con varias colecciones,
+ * `media:88,1870,videos:3` (cada número va a la última colección nombrada). Devuelve claves
+ * `tabla:id`, sin repetir. Lanza un error con cualquier trozo que no entienda (no se adivina nada).
+ */
+export function leerSeleccion(texto: string): string[] {
+  const claves = new Set<string>();
+  let tabla: string | null = null;
+  for (const trozo of texto.split(",").map((t) => t.trim())) {
+    const m = /^(?:([a-z_][a-z0-9_-]*):)?(\d+)$/i.exec(trozo);
+    if (!m) throw new Error(`Selección no válida: «${trozo}» (se espera media:88,1870,…).`);
+    if (m[1]) tabla = m[1].toLowerCase().replace(/-/g, "_");
+    if (!tabla) throw new Error(`Selección no válida: «${trozo}» sin colección delante (media:…).`);
+    claves.add(`${tabla}:${Number(m[2])}`);
+  }
+  if (!claves.size) throw new Error("Selección vacía.");
+  return [...claves];
+}

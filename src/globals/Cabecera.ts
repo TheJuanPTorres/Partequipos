@@ -9,6 +9,7 @@ import {
   type Desplegable,
 } from "../lib/cabecera/apartados";
 import { enlaceDeFilaObligatorio, MAX_ENLACES_CABECERA } from "../lib/cabecera/enlaces";
+import { avisoField } from "../lib/fields/avisoField";
 import { validarEnlace } from "../lib/fields/reglasPortada";
 import { revalidarTodoElSitio } from "../lib/revalidation";
 import { escrituraContenido, lecturaContenido } from "../lib/seguridad/acceso";
@@ -105,6 +106,8 @@ export const Cabecera: GlobalConfig = {
     ],
   },
   fields: [
+    // Por qué Transporte e Industrial están así (Juan Pablo, 2026-12-06). Solo interfaz.
+    avisoField("avisoEnlacesMenu", "AvisoEnlacesMenu"),
     {
       name: "enlaces",
       type: "array",

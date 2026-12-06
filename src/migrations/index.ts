@@ -140,6 +140,7 @@ import * as migration_20261201_222639_seguridad_payload_3_90 from './20261201_22
 import * as migration_20261202_161710_categorias_video_tarjeta from './20261202_161710_categorias_video_tarjeta';
 import * as migration_20261203_011252_etiqueta_tipo_equipo from './20261203_011252_etiqueta_tipo_equipo';
 import * as migration_20261203_165533_widgets_paginas from './20261203_165533_widgets_paginas';
+import * as migration_20261205_024602_soporte_global from './20261205_024602_soporte_global';
 
 export const migrations = [
   {
@@ -850,6 +851,11 @@ export const migrations = [
   {
     up: migration_20261203_165533_widgets_paginas.up,
     down: migration_20261203_165533_widgets_paginas.down,
-    name: '20261203_165533_widgets_paginas'
+    name: '20261203_165533_widgets_paginas',
+  },
+  {
+    up: migration_20261205_024602_soporte_global.up,
+    down: migration_20261205_024602_soporte_global.down,
+    name: '20261205_024602_soporte_global'
   },
 ];

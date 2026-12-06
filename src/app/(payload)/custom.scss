@@ -1949,7 +1949,7 @@ html[data-theme="dark"] .pq-aviso {
   /*
    * Texto secundario del aviso. En claro, --pq-muted-foreground (#737373) sobre el fondo teñido
    * del aviso daba 4,41:1, bajo AA (medido en lo pintado, 2026-12-06, #692): se oscurece aquí, solo
-   * en el aviso, sin tocar el token global. En oscuro ya daba 9,66:1 y queda igual (abajo).
+   * en el aviso, sin tocar el token global. En oscuro ya daba 9,66:1 y queda igual (arriba).
    */
   --pq-aviso-texto: color-mix(in oklab, var(--pq-muted-foreground) 80%, black);
 

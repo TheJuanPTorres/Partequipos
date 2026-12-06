@@ -1939,9 +1939,19 @@ html[data-theme="dark"] :is(.auth-fields, .where-builder, .group-by-builder, .up
  * tono y no en el tono puro (el sistema pinta el ámbar puro, 2:1 sobre blanco):
  * es decorativo, pero así se distingue también con poca vista.
  * ========================================================================= */
+html[data-theme="dark"] .pq-aviso {
+  --pq-aviso-texto: var(--pq-muted-foreground);
+}
+
 .pq-aviso {
   --pq-aviso-tono: var(--pq-info);
   --pq-aviso-icono: var(--pq-info-foreground);
+  /*
+   * Texto secundario del aviso. En claro, --pq-muted-foreground (#737373) sobre el fondo teñido
+   * del aviso daba 4,41:1, bajo AA (medido en lo pintado, 2026-12-06, #692): se oscurece aquí, solo
+   * en el aviso, sin tocar el token global. En oscuro ya daba 9,66:1 y queda igual (arriba).
+   */
+  --pq-aviso-texto: color-mix(in oklab, var(--pq-muted-foreground) 80%, black);
 
   display: grid;
   grid-template-columns: 16px minmax(0, 1fr);
@@ -1982,7 +1992,7 @@ html[data-theme="dark"] :is(.auth-fields, .where-builder, .group-by-builder, .up
   }
 
   &__texto {
-    color: var(--pq-muted-foreground);
+    color: var(--pq-aviso-texto);
 
     p {
       margin: 0;

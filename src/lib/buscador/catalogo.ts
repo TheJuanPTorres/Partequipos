@@ -3,6 +3,7 @@ import { getPayload } from "payload";
 
 import { segmentoDeTipo } from "@/lib/repuestos/anidado";
 import { soloPublicado } from "@/lib/borradores";
+import { rutaDeCategoriaEntreTodas } from "@/lib/repuestos/subcategorias";
 import { rutas } from "@/lib/routes";
 import {
   conEquipoVisible,
@@ -284,11 +285,14 @@ export async function cargarDocumentos(): Promise<DocBusqueda[]> {
   }
 
   for (const c of categorias.docs as CategoriasTecnica[]) {
+    // Una subpágina («Filtros Donaldson» dentro de «Filtración») va bajo su categoría.
+    const ruta = rutaDeCategoriaEntreTodas(c, categorias.docs);
+    if (!ruta) continue;
     docs.push({
       id: `categoria-${c.id}`,
       clase: "categoria",
       titulo: c.nombre,
-      href: `${rutas.categoriaRepuestos(c.slug)}/`,
+      href: `${ruta}/`,
       detalle: "Categoría de repuestos",
       imagen: imagen(c.imagen),
       campos: { titulo: c.nombre, descripcion: texto(c.descripcion) },

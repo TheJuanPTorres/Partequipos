@@ -36,7 +36,7 @@ Hoy **Transporte** lleva al inicio del sitio (`/`) e **Industrial** está oculto
 4. Pulsa **Guardar**.
 5. Comprueba en el sitio que el enlace aparece en el menú de escritorio y en el del móvil, y que lleva a donde esperas.
 
-<!-- CAPTURA-PENDIENTE: aviso de B junto a «Enlaces del menú», cuando esté publicado. -->
+![Aviso sobre Transporte e Industrial, encima de «Enlaces del menú»](capturas/panel-config-aviso-1.jpg)
 
 <!-- ayuda: pie -->
 

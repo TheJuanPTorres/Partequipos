@@ -1,9 +1,15 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import type { CategoriasTecnica } from "@/payload-types";
 
-import { accesosDe, esCategoriaPrincipal, rutaDeCategoriaTecnica } from "./subcategorias";
+import {
+  accesosDe,
+  esCategoriaPrincipal,
+  rutaDeCategoriaEntreTodas,
+  rutaDeCategoriaTecnica,
+} from "./subcategorias";
 
 const filtracion = { id: 4, slug: "filtracion-para-maquinaria-pesada", nombre: "Filtración" };
 const cat = (c: Partial<CategoriasTecnica>) => c as CategoriasTecnica;
@@ -20,6 +26,34 @@ describe("páginas dentro de una categoría técnica", () => {
       rutaDeCategoriaTecnica(cat({ slug: "filtracion-para-maquinaria-pesada", padre: null })),
       "/repuestos-maquinaria-pesada-colombia/categoria-repuestos-para-maquinaria-pesada/filtracion-para-maquinaria-pesada",
     );
+  });
+
+  it("sin poblar (el buscador), la categoría de la que cuelga se busca entre todas", () => {
+    const BASE = "/repuestos-maquinaria-pesada-colombia/categoria-repuestos-para-maquinaria-pesada";
+    const todas = [
+      cat({ id: 4, slug: "filtracion-para-maquinaria-pesada", padre: null }),
+      cat({ id: 9, slug: "filtros-donaldson-maquinaria-pesada", padre: 4 }),
+      cat({ id: 5, slug: "sistema-hidraulico", padre: undefined }),
+      cat({ id: 6, slug: "huerfana", padre: 99 }),
+    ];
+    // La subpágina, bajo su categoría: es la dirección que daba 404 en el buscador.
+    assert.equal(
+      rutaDeCategoriaEntreTodas(todas[1]!, todas),
+      `${BASE}/filtracion-para-maquinaria-pesada/filtros-donaldson-maquinaria-pesada`,
+    );
+    // Las de primer nivel NO cambian: la misma dirección que antes.
+    for (const c of [todas[0]!, todas[2]!]) {
+      assert.equal(rutaDeCategoriaEntreTodas(c, todas), `${BASE}/${c.slug}`);
+      assert.equal(rutaDeCategoriaEntreTodas(c, todas), rutaDeCategoriaTecnica(c));
+    }
+    // Cuelga de una que no está: sin enlace, mejor que uno roto.
+    assert.equal(rutaDeCategoriaEntreTodas(todas[3]!, todas), null);
+  });
+
+  it("el buscador enlaza las categorías técnicas con esa regla, no como de primer nivel", () => {
+    const fuente = readFileSync("src/lib/buscador/catalogo.ts", "utf8");
+    assert.match(fuente, /rutaDeCategoriaEntreTodas\(c, categorias\.docs\)/);
+    assert.doesNotMatch(fuente, /rutas\.categoriaRepuestos\(/);
   });
 
   it("sin la categoría de la que cuelga poblada, sin dirección (mejor que un enlace roto)", () => {

@@ -44,6 +44,21 @@ export function rutaDeCategoriaTecnica(c: ConPadre): string | null {
 }
 
 /**
+ * Lo mismo cuando las categorías vienen SIN poblar (`depth: 0`, como en el buscador): la
+ * categoría de la que cuelga se busca por su id entre todas. Antes el buscador enlazaba toda
+ * categoría como si fuera de primer nivel, y la de una subpágina daba 404 (2026-12-06).
+ */
+export function rutaDeCategoriaEntreTodas(
+  c: ConPadre,
+  todas: readonly { id: number; slug?: string | null }[],
+): string | null {
+  const id = idDelPadre(c);
+  if (id === null) return rutaDeCategoriaTecnica(c);
+  const padre = todas.find((t) => t.id === id);
+  return padre ? rutaDeCategoriaTecnica({ slug: c.slug, padre }) : null;
+}
+
+/**
  * El ACCESO a una subpágina desde su categoría (el botón del menú bajo su baldosa y la franja
  * de la página de la categoría): su nombre, su dirección, su logo y el color de la marca con la
  * tinta que mejor se lee sobre él (AA garantizado, `tintaSobre`). Sin color, el de las marcas
